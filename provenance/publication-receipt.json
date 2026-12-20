@@ -1,0 +1,141 @@
+{
+  "format": "smem.publication-receipt/1",
+  "observed_at": "2026-12-20T15:58:30.464304+00:00",
+  "organization": "https://github.com/schall-ai",
+  "organization_plan": "free",
+  "repository": "https://github.com/schall-ai/smem",
+  "release": "https://github.com/schall-ai/smem/releases/tag/v0.1.0-preview.1",
+  "prerelease": true,
+  "tag_commit": "a8484a3a3e7ab43aafc36f78f2cb145f9cc0a4ef",
+  "qualified_source_map_sha256": "6bee0ae34a699017c8829aa9fa42fb8628a253b2e26f055e3112cc051b8df265",
+  "qualified_assets": [
+    {
+      "name": "SHA256SUMS",
+      "bytes": 305,
+      "sha256": "9f618450540cab55e6090e1d0e04ab6e4486d2ec683fa58dff83a0880458f35e"
+    },
+    {
+      "name": "SMEM-0.1.0-preview.1-macos-arm64.zip",
+      "bytes": 2415667,
+      "sha256": "292be024d06d05204da86bb14c527c8e8083ffbf670ad66f5d30c72ac4518b3a"
+    },
+    {
+      "name": "SMEM-0.1.0-preview.1-macos-x86_64.zip",
+      "bytes": 2443811,
+      "sha256": "153f103bbbb5c0a82b33c5f82de57332df5faa5d5a9f80a10fa17aee06bf7654"
+    },
+    {
+      "name": "SMEM-0.1.0-preview.1-source.zip",
+      "bytes": 1796932,
+      "sha256": "67e758afa27956a21745291d642a0ce019449687fab7f73718305db6cbde08c3"
+    }
+  ],
+  "documentation": "https://schall-ai.github.io/smem/",
+  "documentation_readback": {
+    "format": "smem.published-static-readback/1",
+    "files": 13,
+    "all_match": true,
+    "rows": [
+      {
+        "path": "index.html",
+        "http_status": 200,
+        "sha256": "fd921477d3856c0578057ac9c886bf63af44137e0cd17dbfce43164d87522195",
+        "expected_sha256": "fd921477d3856c0578057ac9c886bf63af44137e0cd17dbfce43164d87522195",
+        "matches": true
+      },
+      {
+        "path": "docs/index.html",
+        "http_status": 200,
+        "sha256": "92e7e4bd9a5214757114f203b60acbfa0cd3089e9dd27a169967e8a8aa8fdf99",
+        "expected_sha256": "92e7e4bd9a5214757114f203b60acbfa0cd3089e9dd27a169967e8a8aa8fdf99",
+        "matches": true
+      },
+      {
+        "path": "docs/assets/style.css",
+        "http_status": 200,
+        "sha256": "328d94f2cb2acdc6eec2d88c8f7e41234272f60a90f8d88535b795aa5289dd11",
+        "expected_sha256": "328d94f2cb2acdc6eec2d88c8f7e41234272f60a90f8d88535b795aa5289dd11",
+        "matches": true
+      },
+      {
+        "path": "docs/en/index.html",
+        "http_status": 200,
+        "sha256": "d258863dd7cb5ad7498de62bcc2959bd0052f526b7d5d23ae450969083375515",
+        "expected_sha256": "d258863dd7cb5ad7498de62bcc2959bd0052f526b7d5d23ae450969083375515",
+        "matches": true
+      },
+      {
+        "path": "docs/de/index.html",
+        "http_status": 200,
+        "sha256": "0ffe4067e2cbc3ee1419bd5ddaf25c5f2bf28f34bb468cecd374e04d91018212",
+        "expected_sha256": "0ffe4067e2cbc3ee1419bd5ddaf25c5f2bf28f34bb468cecd374e04d91018212",
+        "matches": true
+      },
+      {
+        "path": "docs/fr/index.html",
+        "http_status": 200,
+        "sha256": "d1717815393e2a1ff3650ded2d3df2bd956c5c54a83b0a4a77f156890ff385e0",
+        "expected_sha256": "d1717815393e2a1ff3650ded2d3df2bd956c5c54a83b0a4a77f156890ff385e0",
+        "matches": true
+      },
+      {
+        "path": "docs/es/index.html",
+        "http_status": 200,
+        "sha256": "b7d3240c786a0e348f740c9482a8c6437c4323148b0a599058f6d14d2bb968b1",
+        "expected_sha256": "b7d3240c786a0e348f740c9482a8c6437c4323148b0a599058f6d14d2bb968b1",
+        "matches": true
+      },
+      {
+        "path": "docs/it/index.html",
+        "http_status": 200,
+        "sha256": "4837d8af4563589877ebebba27ff2b3eb558c5ec0d665e1bb5b94bf47e6af50c",
+        "expected_sha256": "4837d8af4563589877ebebba27ff2b3eb558c5ec0d665e1bb5b94bf47e6af50c",
+        "matches": true
+      },
+      {
+        "path": "docs/pt/index.html",
+        "http_status": 200,
+        "sha256": "da6fc8eef0d9f889a537167d0610523a627e64d2be0826a8074e5eb4c3617588",
+        "expected_sha256": "da6fc8eef0d9f889a537167d0610523a627e64d2be0826a8074e5eb4c3617588",
+        "matches": true
+      },
+      {
+        "path": "docs/zh-Hans/index.html",
+        "http_status": 200,
+        "sha256": "07a9f623cb132eabffda6285fffa56ff43dbd0a807599eecab8361cd658083f3",
+        "expected_sha256": "07a9f623cb132eabffda6285fffa56ff43dbd0a807599eecab8361cd658083f3",
+        "matches": true
+      },
+      {
+        "path": "docs/ja/index.html",
+        "http_status": 200,
+        "sha256": "be3190bb16b44716c5047f60a49aa92f93b216e811c059bc3a975114b7a57750",
+        "expected_sha256": "be3190bb16b44716c5047f60a49aa92f93b216e811c059bc3a975114b7a57750",
+        "matches": true
+      },
+      {
+        "path": "docs/ko/index.html",
+        "http_status": 200,
+        "sha256": "6d05702f86b9a1d65b35b7eab78fff4d6e4150248947fef6e1179f3a45e7a237",
+        "expected_sha256": "6d05702f86b9a1d65b35b7eab78fff4d6e4150248947fef6e1179f3a45e7a237",
+        "matches": true
+      },
+      {
+        "path": "docs/ar/index.html",
+        "http_status": 200,
+        "sha256": "1ad86d7672bb0081e011b6e7260e7a5b96033bc7f9649cb41c9f217eeb809994",
+        "expected_sha256": "1ad86d7672bb0081e011b6e7260e7a5b96033bc7f9649cb41c9f217eeb809994",
+        "matches": true
+      }
+    ],
+    "new_builds": 0,
+    "new_product_tests": 0,
+    "new_models": 0
+  },
+  "cloud_builds": 0,
+  "cloud_tests": 0,
+  "native_adoption": false,
+  "import78_changed": false,
+  "human_translation_review": false,
+  "external_human_pilot": "pending"
+}

@@ -13,5 +13,13 @@
   "release_url": "https://github.com/schall-ai/smem/releases/tag/v0.1.0-preview.1",
   "released_at": "2026-12-20T15:53:17Z",
   "release_commit": "a8484a3a3e7ab43aafc36f78f2cb145f9cc0a4ef",
-  "documentation_state": "configured-awaiting-deployment"
+  "documentation_state": "published",
+  "publication_verified_at": "2026-12-20T15:58:30.464304+00:00",
+  "documentation_deployment": "https://github.com/schall-ai/smem/actions/runs/50646773074",
+  "documentation_readback": {
+    "languages": 10,
+    "files": 13,
+    "http_status": 200,
+    "all_match_prebuilt_bytes": true
+  }
 }

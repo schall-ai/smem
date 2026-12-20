@@ -2209,13 +2209,18 @@
       "license": "Apache-2.0"
     },
     {
+      "path": "provenance/publication-receipt.json",
+      "sha256": "568f47e19e5c6d824ab4b0a680c344f4c2be690daff42d01c13035add9dc319b",
+      "license": "Apache-2.0"
+    },
+    {
       "path": "provenance/qualified-source-map.json",
       "sha256": "6bee0ae34a699017c8829aa9fa42fb8628a253b2e26f055e3112cc051b8df265",
       "license": "Apache-2.0"
     },
     {
       "path": "publication.json",
-      "sha256": "a2b2862979d5453ef9e44a8928ee4e92e67d549401ff821df813936d564bba7f",
+      "sha256": "c52f07cdec0ec66e9889c76225b3278c4b844e3fe5f1076393e1a1afe0652929",
       "license": "Apache-2.0"
     },
     {
