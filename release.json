@@ -37,7 +37,7 @@
   ],
   "public_repository": "https://github.com/schall-ai/smem",
   "documentation_origin": "https://schall-ai.github.io/smem/",
-  "public_release": false,
+  "public_release": true,
   "external_human_pilot": "pending_external_participant",
   "human_language_review": "not_claimed",
   "publication_requires_reviewed_exact_artifact": true,

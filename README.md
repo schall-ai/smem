@@ -5,7 +5,7 @@ This developer preview freezes the existing exchange/1 and portable/1 profiles.
 The portable file is plaintext. Native encrypted .smem files keep their separate
 unchanged formats and Import78 compatibility contract.
 
-[Documentation](docs/index.html) · [Deutsch](docs/de/index.html) ·
+[Documentation](https://schall-ai.github.io/smem/) · [Deutsch](https://schall-ai.github.io/smem/docs/de/index.html) ·
 [Specification](SPECIFICATION.md) · [Release provenance](PUBLICATION.md)
 
 ## Start

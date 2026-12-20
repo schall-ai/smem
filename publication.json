@@ -1,13 +1,17 @@
 {
   "format": "smem.publication-state/1",
   "version": "0.1.0-preview.1",
-  "state": "authorized-for-publication",
-  "public_release": false,
+  "state": "published-prerelease",
+  "public_release": true,
   "repository": "https://github.com/schall-ai/smem",
   "documentation_origin": "https://schall-ai.github.io/smem/",
   "organization_decision": "schall-ai organization owned through gofilemaker",
   "security_contact": "info@gofilemaker.de",
   "package_registry_publication": false,
   "external_human_pilot": "pending",
-  "human_translation_review": "not_claimed"
+  "human_translation_review": "not_claimed",
+  "release_url": "https://github.com/schall-ai/smem/releases/tag/v0.1.0-preview.1",
+  "released_at": "2026-12-20T15:53:17Z",
+  "release_commit": "a8484a3a3e7ab43aafc36f78f2cb145f9cc0a4ef",
+  "documentation_state": "configured-awaiting-deployment"
 }

@@ -1,6 +1,6 @@
 {
   "format": "smem.published-source-manifest/1",
-  "state": "authorized-not-yet-pushed",
+  "state": "published-prerelease",
   "files": [
     {
       "path": ".github/workflows/pages.yml",
@@ -70,7 +70,7 @@
     },
     {
       "path": "LICENSE-INVENTORY.json",
-      "sha256": "fa3c90b0536386b70512878575719fb47c06bae1de60cd461f7f81d08de206f5",
+      "sha256": "1dfc7c1386e2cf133819b24b3268ae89e611f72802545a6de597874f9de23355",
       "bytes": 110723,
       "mode": 420
     },
@@ -136,8 +136,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "146b7990e02ed7f1335661839f073e5e87ca6392150609c87cc215b4d1a1144a",
-      "bytes": 3085,
+      "sha256": "c18e079a13a85f662a916b1b8dd7ff1d342ea030f9f2afeec55c61679023a19d",
+      "bytes": 3136,
       "mode": 420
     },
     {
@@ -2662,8 +2662,8 @@
     },
     {
       "path": "publication.json",
-      "sha256": "af5bf97c5cb1a31f437246e7f754e7e4678d1c88063199fa59c4999ce730af60",
-      "bytes": 506,
+      "sha256": "a2b2862979d5453ef9e44a8928ee4e92e67d549401ff821df813936d564bba7f",
+      "bytes": 747,
       "mode": 420
     },
     {
@@ -2674,8 +2674,8 @@
     },
     {
       "path": "release.json",
-      "sha256": "ebcecfe96886ee220b7e513f6bb39ed25c4019c8f35328d16b462f08733c60eb",
-      "bytes": 1035,
+      "sha256": "4c1c43d4df05dc90d310ab6c8b9d40fe26a6a7f394ffe666a98a38cc641c7dc7",
+      "bytes": 1034,
       "mode": 420
     },
     {
