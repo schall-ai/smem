@@ -1,0 +1,45 @@
+{
+  "format": "smem.release-scope/1",
+  "date": "2026-12-20",
+  "release": "0.1.0-preview.1",
+  "kind": "developer-preview",
+  "wire_versions": {
+    "exchange": 1,
+    "portable": 1,
+    "directory": 1,
+    "native": "unchanged"
+  },
+  "languages": [
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "zh-Hans",
+    "ja",
+    "ko",
+    "ar"
+  ],
+  "normative_language": "en",
+  "initial_binary_qualification": [
+    "macOS-arm64",
+    "macOS-x86_64-Rosetta"
+  ],
+  "rust_minimum": "1.89",
+  "python_minimum": "3.9",
+  "runtime_core_changed": false,
+  "native_adoption": false,
+  "import78_changed": false,
+  "native_source_schema_range": [
+    21,
+    37
+  ],
+  "public_repository": "https://github.com/schall-ai/smem",
+  "documentation_origin": "https://schall-ai.github.io/smem/",
+  "public_release": false,
+  "external_human_pilot": "pending_external_participant",
+  "human_language_review": "not_claimed",
+  "publication_requires_reviewed_exact_artifact": true,
+  "publication_state_authority": "publication.json"
+}

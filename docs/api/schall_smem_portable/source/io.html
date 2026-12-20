@@ -1,0 +1,57 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / io.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>io.rs</h1><pre><code><span id="L1">   1  //! Explicit-format streams and safe new-file publication. Never auto-selects.</span>
+<span id="L2">   2  use crate::{Bundle, Limits, codecs, registry::Registry, sha256};</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use std::{io::Read, path::Path, time::Instant};</span>
+<span id="L5">   5  /// Reads exact file bytes with cooperative budgets and observed mutation checks.</span>
+<span id="L6">   6  /// This is not an atomic filesystem snapshot or OS-I/O preemption.</span>
+<span id="L7">   7  pub fn read_bytes(path: &amp;Path, l: &amp;Limits) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L8">   8      use std::os::unix::fs::MetadataExt;</span>
+<span id="L9">   9      let start = Instant::now();</span>
+<span id="L10">  10      l.check(start)?;</span>
+<span id="L11">  11      let mut f = crate::files::input(path)?;</span>
+<span id="L12">  12      let before = f.metadata()?;</span>
+<span id="L13">  13      let bytes = codecs::read_bounded(&amp;mut f, l)?;</span>
+<span id="L14">  14      let after = f.metadata()?;</span>
+<span id="L15">  15      ensure!(</span>
+<span id="L16">  16          before.dev() == after.dev()</span>
+<span id="L17">  17              &amp;&amp; before.ino() == after.ino()</span>
+<span id="L18">  18              &amp;&amp; before.len() == after.len()</span>
+<span id="L19">  19              &amp;&amp; before.len() == bytes.len() as u64</span>
+<span id="L20">  20              &amp;&amp; before.mtime() == after.mtime()</span>
+<span id="L21">  21              &amp;&amp; before.mtime_nsec() == after.mtime_nsec()</span>
+<span id="L22">  22              &amp;&amp; before.ctime() == after.ctime()</span>
+<span id="L23">  23              &amp;&amp; before.ctime_nsec() == after.ctime_nsec()</span>
+<span id="L24">  24              &amp;&amp; after.nlink() == 1,</span>
+<span id="L25">  25          &quot;PORTABLE_SOURCE_CHANGED&quot;</span>
+<span id="L26">  26      );</span>
+<span id="L27">  27      l.check(start)?;</span>
+<span id="L28">  28      Ok(bytes)</span>
+<span id="L29">  29  }</span>
+<span id="L30">  30  pub fn read(format: &amp;str, input: impl Read, l: &amp;Limits) -&gt; Result&lt;Bundle&gt; {</span>
+<span id="L31">  31      let registry = Registry::default();</span>
+<span id="L32">  32      let adapter = registry</span>
+<span id="L33">  33          .get(format)</span>
+<span id="L34">  34          .context(&quot;PORTABLE_EXPLICIT_FORMAT_REQUIRED&quot;)?;</span>
+<span id="L35">  35      adapter.read(&amp;mut { input }, l)</span>
+<span id="L36">  36  }</span>
+<span id="L37">  37  pub fn write(format: &amp;str, b: &amp;Bundle, l: &amp;Limits) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L38">  38      let registry = Registry::default();</span>
+<span id="L39">  39      let adapter = registry</span>
+<span id="L40">  40          .get(format)</span>
+<span id="L41">  41          .context(&quot;PORTABLE_EXPLICIT_FORMAT_REQUIRED&quot;)?;</span>
+<span id="L42">  42      ensure!(adapter.descriptor().export, &quot;PORTABLE_IMPORT_ONLY&quot;);</span>
+<span id="L43">  43      adapter.write(b, l)</span>
+<span id="L44">  44  }</span>
+<span id="L45">  45  pub fn read_file(format: &amp;str, path: &amp;Path, l: &amp;Limits) -&gt; Result&lt;(Bundle, String)&gt; {</span>
+<span id="L46">  46      ensure!(</span>
+<span id="L47">  47          Registry::default().get(format).is_some(),</span>
+<span id="L48">  48          &quot;PORTABLE_EXPLICIT_FORMAT_REQUIRED&quot;</span>
+<span id="L49">  49      );</span>
+<span id="L50">  50      let bytes = read_bytes(path, l)?;</span>
+<span id="L51">  51      Ok((read(format, bytes.as_slice(), l)?, sha256(&amp;bytes)))</span>
+<span id="L52">  52  }</span>
+<span id="L53">  53  pub fn write_new(format: &amp;str, b: &amp;Bundle, path: &amp;Path, l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L54">  54      let bytes = write(format, b, l)?;</span>
+<span id="L55">  55      crate::files::publish(path, &amp;bytes, l)</span>
+<span id="L56">  56  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

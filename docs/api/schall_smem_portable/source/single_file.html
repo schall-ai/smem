@@ -1,0 +1,526 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / single_file.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>single_file.rs</h1><pre><code><span id="L1">   1  //! Portable snapshot carrier 1. No extraction, compression, native backend or apply.</span>
+<span id="L2">   2  use crate::{Bundle, Limits, codecs, directory, sha256};</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use serde::{Deserialize, Serialize};</span>
+<span id="L5">   5  use std::{</span>
+<span id="L6">   6      collections::{BTreeMap, BTreeSet},</span>
+<span id="L7">   7      fs::File,</span>
+<span id="L8">   8      io::{Read, Write},</span>
+<span id="L9">   9      path::Path,</span>
+<span id="L10">  10      time::{Duration, Instant},</span>
+<span id="L11">  11  };</span>
+<span id="L12">  12  pub const MAGIC: &amp;[u8; 8] = b&quot;SMEMP01\n&quot;;</span>
+<span id="L13">  13  pub const END: &amp;[u8; 8] = b&quot;SMEMEND\n&quot;;</span>
+<span id="L14">  14  pub const HEADER: usize = 32;</span>
+<span id="L15">  15  pub const FOOTER: usize = 72;</span>
+<span id="L16">  16  pub const MAX_INDEX: usize = 1024 * 1024;</span>
+<span id="L17">  17  pub const MAX_MEMBERS: usize = 4096;</span>
+<span id="L18">  18  pub const MAX_BYTES: usize = 64 * 1024 * 1024;</span>
+<span id="L19">  19  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L20">  20  #[serde(deny_unknown_fields)]</span>
+<span id="L21">  21  pub struct Entry {</span>
+<span id="L22">  22      pub path: String,</span>
+<span id="L23">  23      pub offset: u64,</span>
+<span id="L24">  24      pub bytes: u64,</span>
+<span id="L25">  25      pub sha256: String,</span>
+<span id="L26">  26  }</span>
+<span id="L27">  27  #[derive(Clone, Debug, Serialize, Deserialize)]</span>
+<span id="L28">  28  #[serde(deny_unknown_fields)]</span>
+<span id="L29">  29  pub struct Index {</span>
+<span id="L30">  30      pub format: String,</span>
+<span id="L31">  31      pub version: u32,</span>
+<span id="L32">  32      pub profile: String,</span>
+<span id="L33">  33      pub required: Vec&lt;String&gt;,</span>
+<span id="L34">  34      pub model_sha256: String,</span>
+<span id="L35">  35      pub entries: Vec&lt;Entry&gt;,</span>
+<span id="L36">  36  }</span>
+<span id="L37">  37  #[derive(Clone, Debug, Serialize, Deserialize)]</span>
+<span id="L38">  38  #[serde(deny_unknown_fields)]</span>
+<span id="L39">  39  pub struct Report {</span>
+<span id="L40">  40      pub format: String,</span>
+<span id="L41">  41      pub container_profile: String,</span>
+<span id="L42">  42      pub source_sha256: String,</span>
+<span id="L43">  43      pub index_sha256: String,</span>
+<span id="L44">  44      pub model_sha256: String,</span>
+<span id="L45">  45      pub file_bytes: usize,</span>
+<span id="L46">  46      pub members: usize,</span>
+<span id="L47">  47      pub fully_verified: bool,</span>
+<span id="L48">  48      pub database_backend: bool,</span>
+<span id="L49">  49      pub native_import: bool,</span>
+<span id="L50">  50      pub native_mapping: bool,</span>
+<span id="L51">  51      pub authentication: bool,</span>
+<span id="L52">  52      pub source_authority: bool,</span>
+<span id="L53">  53      pub lifecycle_applied: bool,</span>
+<span id="L54">  54      pub privacy_closure_verified: bool,</span>
+<span id="L55">  55      pub secret_safety_verified: bool,</span>
+<span id="L56">  56      pub writes_applied_to_host: bool,</span>
+<span id="L57">  57      pub optional_extension_semantics_checked: bool,</span>
+<span id="L58">  58      pub conformance_awarded: Option&lt;String&gt;,</span>
+<span id="L59">  59  }</span>
+<span id="L60">  60  pub struct Snapshot {</span>
+<span id="L61">  61      pub bundle: Bundle,</span>
+<span id="L62">  62      pub report: Report,</span>
+<span id="L63">  63  }</span>
+<span id="L64">  64  fn capped(l: &amp;Limits) -&gt; Limits {</span>
+<span id="L65">  65      let mut r = l.clone();</span>
+<span id="L66">  66      let d = Limits::default();</span>
+<span id="L67">  67      r.input_bytes = r.input_bytes.min(MAX_BYTES);</span>
+<span id="L68">  68      r.decoded_bytes = r.decoded_bytes.min(MAX_BYTES);</span>
+<span id="L69">  69      r.objects = r.objects.min(d.objects);</span>
+<span id="L70">  70      r.relations = r.relations.min(d.relations);</span>
+<span id="L71">  71      r.nodes = r.nodes.min(d.nodes);</span>
+<span id="L72">  72      r.depth = r.depth.min(d.depth);</span>
+<span id="L73">  73      r.string_bytes = r.string_bytes.min(d.string_bytes);</span>
+<span id="L74">  74      r.duration = r.duration.min(Duration::from_secs(30));</span>
+<span id="L75">  75      r</span>
+<span id="L76">  76  }</span>
+<span id="L77">  77  fn remaining(l: &amp;Limits, start: Instant) -&gt; Result&lt;Limits&gt; {</span>
+<span id="L78">  78      l.check(start)?;</span>
+<span id="L79">  79      let mut r = l.clone();</span>
+<span id="L80">  80      r.duration = l</span>
+<span id="L81">  81          .duration</span>
+<span id="L82">  82          .checked_sub(start.elapsed())</span>
+<span id="L83">  83          .context(&quot;PORTABLE_DEADLINE&quot;)?;</span>
+<span id="L84">  84      Ok(r)</span>
+<span id="L85">  85  }</span>
+<span id="L86">  86  fn core_only(b: &amp;Bundle) -&gt; Result&lt;()&gt; {</span>
+<span id="L87">  87      ensure!(</span>
+<span id="L88">  88          b.required</span>
+<span id="L89">  89              .iter()</span>
+<span id="L90">  90              .all(|c| crate::exchange::CAPABILITIES.contains(&amp;c.as_str())),</span>
+<span id="L91">  91          &quot;PORTABLE_REQUIRED_PROFILE_UNSUPPORTED&quot;</span>
+<span id="L92">  92      );</span>
+<span id="L93">  93      Ok(())</span>
+<span id="L94">  94  }</span>
+<span id="L95">  95  fn header(bytes: &amp;[u8], l: &amp;Limits) -&gt; Result&lt;(usize, usize, usize)&gt; {</span>
+<span id="L96">  96      ensure!(</span>
+<span id="L97">  97          bytes.len() &gt;= HEADER &amp;&amp; &amp;bytes[..8] == MAGIC,</span>
+<span id="L98">  98          &quot;PORTABLE_MAGIC&quot;</span>
+<span id="L99">  99      );</span>
+<span id="L100"> 100      ensure!(</span>
+<span id="L101"> 101          bytes[8..16] == [1, 0, 0, 0, 32, 0, 0, 0],</span>
+<span id="L102"> 102          &quot;PORTABLE_HEADER_VERSION_FLAGS&quot;</span>
+<span id="L103"> 103      );</span>
+<span id="L104"> 104      let n = usize::try_from(u64::from_le_bytes(bytes[16..24].try_into()?))</span>
+<span id="L105"> 105          .context(&quot;PORTABLE_LENGTH&quot;)?;</span>
+<span id="L106"> 106      let body = usize::try_from(u64::from_le_bytes(bytes[24..32].try_into()?))</span>
+<span id="L107"> 107          .context(&quot;PORTABLE_LENGTH&quot;)?;</span>
+<span id="L108"> 108      ensure!(n &gt; 0 &amp;&amp; n &lt;= MAX_INDEX, &quot;PORTABLE_INDEX_LIMIT&quot;);</span>
+<span id="L109"> 109      let total = HEADER</span>
+<span id="L110"> 110          .checked_add(n)</span>
+<span id="L111"> 111          .and_then(|v| v.checked_add(body))</span>
+<span id="L112"> 112          .and_then(|v| v.checked_add(FOOTER))</span>
+<span id="L113"> 113          .context(&quot;PORTABLE_LENGTH&quot;)?;</span>
+<span id="L114"> 114      ensure!(</span>
+<span id="L115"> 115          total &lt;= l.input_bytes &amp;&amp; total &lt;= MAX_BYTES,</span>
+<span id="L116"> 116          &quot;PORTABLE_FILE_LIMIT&quot;</span>
+<span id="L117"> 117      );</span>
+<span id="L118"> 118      Ok((n, body, total))</span>
+<span id="L119"> 119  }</span>
+<span id="L120"> 120  fn index(raw: &amp;[u8], body: usize, l: &amp;Limits) -&gt; Result&lt;Index&gt; {</span>
+<span id="L121"> 121      let start = Instant::now();</span>
+<span id="L122"> 122      let mut wire = l.clone();</span>
+<span id="L123"> 123      wire.depth = wire.depth.min(12);</span>
+<span id="L124"> 124      crate::lexical::parse(raw, &amp;wire).map_err(|_| anyhow::anyhow!(&quot;PORTABLE_INDEX_SYNTAX&quot;))?;</span>
+<span id="L125"> 125      let m: Index =</span>
+<span id="L126"> 126          serde_json::from_slice(raw).map_err(|_| anyhow::anyhow!(&quot;PORTABLE_INDEX_SHAPE&quot;))?;</span>
+<span id="L127"> 127      ensure!(</span>
+<span id="L128"> 128          m.format == &quot;smem.portable-index/1&quot;</span>
+<span id="L129"> 129              &amp;&amp; m.version == 1</span>
+<span id="L130"> 130              &amp;&amp; m.profile == &quot;smem.directory/1&quot;</span>
+<span id="L131"> 131              &amp;&amp; m.required == [&quot;smem.directory/1&quot;, &quot;smem.exchange/1&quot;],</span>
+<span id="L132"> 132          &quot;PORTABLE_REQUIRED_PROFILE_UNSUPPORTED&quot;</span>
+<span id="L133"> 133      );</span>
+<span id="L134"> 134      ensure!(</span>
+<span id="L135"> 135          crate::exchange::validate::digest(&amp;m.model_sha256)</span>
+<span id="L136"> 136              &amp;&amp; !m.entries.is_empty()</span>
+<span id="L137"> 137              &amp;&amp; m.entries.len() &lt;= MAX_MEMBERS,</span>
+<span id="L138"> 138          &quot;PORTABLE_INDEX_LIMIT&quot;</span>
+<span id="L139"> 139      );</span>
+<span id="L140"> 140      let mut end = 0u64;</span>
+<span id="L141"> 141      let mut previous = &quot;&quot;;</span>
+<span id="L142"> 142      let mut names = BTreeSet::new();</span>
+<span id="L143"> 143      for e in &amp;m.entries {</span>
+<span id="L144"> 144          l.check(start)?;</span>
+<span id="L145"> 145          directory::portable(&amp;e.path).map_err(|_| anyhow::anyhow!(&quot;PORTABLE_MEMBER_PATH&quot;))?;</span>
+<span id="L146"> 146          ensure!(</span>
+<span id="L147"> 147              e.path.as_str() &gt; previous</span>
+<span id="L148"> 148                  &amp;&amp; names.insert(e.path.to_ascii_lowercase())</span>
+<span id="L149"> 149                  &amp;&amp; crate::exchange::validate::digest(&amp;e.sha256),</span>
+<span id="L150"> 150              &quot;PORTABLE_MEMBER_IDENTITY&quot;</span>
+<span id="L151"> 151          );</span>
+<span id="L152"> 152          previous = &amp;e.path;</span>
+<span id="L153"> 153          ensure!(e.offset == end, &quot;PORTABLE_MEMBER_RANGE&quot;);</span>
+<span id="L154"> 154          end = end.checked_add(e.bytes).context(&quot;PORTABLE_MEMBER_RANGE&quot;)?;</span>
+<span id="L155"> 155          ensure!(end &lt;= body as u64, &quot;PORTABLE_MEMBER_RANGE&quot;);</span>
+<span id="L156"> 156      }</span>
+<span id="L157"> 157      for name in &amp;names {</span>
+<span id="L158"> 158          for (i, _) in name.match_indices(&#x27;/&#x27;) {</span>
+<span id="L159"> 159              ensure!(!names.contains(&amp;name[..i]), &quot;PORTABLE_MEMBER_PREFIX&quot;);</span>
+<span id="L160"> 160          }</span>
+<span id="L161"> 161      }</span>
+<span id="L162"> 162      ensure!(</span>
+<span id="L163"> 163          end == body as u64 &amp;&amp; names.contains(&quot;data.json&quot;) &amp;&amp; names.contains(&quot;smem.directory.json&quot;),</span>
+<span id="L164"> 164          &quot;PORTABLE_CLOSED_INVENTORY&quot;</span>
+<span id="L165"> 165      );</span>
+<span id="L166"> 166      Ok(m)</span>
+<span id="L167"> 167  }</span>
+<span id="L168"> 168  /// Deterministic complete snapshot; the inventory and member bytes are closed.</span>
+<span id="L169"> 169  pub fn encode(b: &amp;Bundle, limits: &amp;Limits) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L170"> 170      let l = capped(limits);</span>
+<span id="L171"> 171      let start = Instant::now();</span>
+<span id="L172"> 172      l.check(start)?;</span>
+<span id="L173"> 173      core_only(b)?;</span>
+<span id="L174"> 174      let package = directory::encode(b, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L175"> 175      ensure!(package.files.len() &lt;= MAX_MEMBERS, &quot;PORTABLE_INDEX_LIMIT&quot;);</span>
+<span id="L176"> 176      let mut entries = Vec::new();</span>
+<span id="L177"> 177      let mut body = Vec::new();</span>
+<span id="L178"> 178      for (path, data) in package.files {</span>
+<span id="L179"> 179          l.check(start)?;</span>
+<span id="L180"> 180          let next = body</span>
+<span id="L181"> 181              .len()</span>
+<span id="L182"> 182              .checked_add(data.len())</span>
+<span id="L183"> 183              .context(&quot;PORTABLE_LENGTH&quot;)?;</span>
+<span id="L184"> 184          ensure!(next &lt;= l.input_bytes, &quot;PORTABLE_FILE_LIMIT&quot;);</span>
+<span id="L185"> 185          entries.push(Entry {</span>
+<span id="L186"> 186              path,</span>
+<span id="L187"> 187              offset: body.len() as u64,</span>
+<span id="L188"> 188              bytes: data.len() as u64,</span>
+<span id="L189"> 189              sha256: sha256(&amp;data),</span>
+<span id="L190"> 190          });</span>
+<span id="L191"> 191          body.extend(data);</span>
+<span id="L192"> 192      }</span>
+<span id="L193"> 193      let m = Index {</span>
+<span id="L194"> 194          format: &quot;smem.portable-index/1&quot;.into(),</span>
+<span id="L195"> 195          version: 1,</span>
+<span id="L196"> 196          profile: &quot;smem.directory/1&quot;.into(),</span>
+<span id="L197"> 197          required: vec![&quot;smem.directory/1&quot;.into(), &quot;smem.exchange/1&quot;.into()],</span>
+<span id="L198"> 198          model_sha256: codecs::model_hash(b, &amp;remaining(&amp;l, start)?)?,</span>
+<span id="L199"> 199          entries,</span>
+<span id="L200"> 200      };</span>
+<span id="L201"> 201      let raw = serde_json::to_vec(&amp;m)?;</span>
+<span id="L202"> 202      ensure!(raw.len() &lt;= MAX_INDEX, &quot;PORTABLE_INDEX_LIMIT&quot;);</span>
+<span id="L203"> 203      let mut out = MAGIC.to_vec();</span>
+<span id="L204"> 204      out.extend_from_slice(&amp;[1, 0, 0, 0, 32, 0, 0, 0]);</span>
+<span id="L205"> 205      out.extend_from_slice(&amp;(raw.len() as u64).to_le_bytes());</span>
+<span id="L206"> 206      out.extend_from_slice(&amp;(body.len() as u64).to_le_bytes());</span>
+<span id="L207"> 207      header(&amp;out, &amp;l)?;</span>
+<span id="L208"> 208      out.extend(raw);</span>
+<span id="L209"> 209      out.extend(body);</span>
+<span id="L210"> 210      l.check(start)?;</span>
+<span id="L211"> 211      out.extend(sha256(&amp;out).as_bytes());</span>
+<span id="L212"> 212      out.extend(END);</span>
+<span id="L213"> 213      l.check(start)?;</span>
+<span id="L214"> 214      Ok(out)</span>
+<span id="L215"> 215  }</span>
+<span id="L216"> 216  /// Full frame/member/model verification. No partial result is certified; no extraction.</span>
+<span id="L217"> 217  pub fn decode(raw: &amp;[u8], limits: &amp;Limits) -&gt; Result&lt;Snapshot&gt; {</span>
+<span id="L218"> 218      let l = capped(limits);</span>
+<span id="L219"> 219      let start = Instant::now();</span>
+<span id="L220"> 220      l.check(start)?;</span>
+<span id="L221"> 221      let (n, body, total) = header(raw, &amp;l)?;</span>
+<span id="L222"> 222      ensure!(raw.len() == total, &quot;PORTABLE_FILE_LENGTH&quot;);</span>
+<span id="L223"> 223      let commit = total - FOOTER;</span>
+<span id="L224"> 224      ensure!(</span>
+<span id="L225"> 225          &amp;raw[total - 8..] == END &amp;&amp; sha256(&amp;raw[..commit]).as_bytes() == &amp;raw[commit..total - 8],</span>
+<span id="L226"> 226          &quot;PORTABLE_COMMIT&quot;</span>
+<span id="L227"> 227      );</span>
+<span id="L228"> 228      let m = index(&amp;raw[HEADER..HEADER + n], body, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L229"> 229      let content = &amp;raw[HEADER + n..commit];</span>
+<span id="L230"> 230      let mut files = BTreeMap::new();</span>
+<span id="L231"> 231      for e in &amp;m.entries {</span>
+<span id="L232"> 232          l.check(start)?;</span>
+<span id="L233"> 233          let a = usize::try_from(e.offset)?;</span>
+<span id="L234"> 234          let z = a</span>
+<span id="L235"> 235              .checked_add(usize::try_from(e.bytes)?)</span>
+<span id="L236"> 236              .context(&quot;PORTABLE_MEMBER_RANGE&quot;)?;</span>
+<span id="L237"> 237          let bytes = content.get(a..z).context(&quot;PORTABLE_MEMBER_RANGE&quot;)?;</span>
+<span id="L238"> 238          ensure!(sha256(bytes) == e.sha256, &quot;PORTABLE_MEMBER_HASH&quot;);</span>
+<span id="L239"> 239          files.insert(e.path.clone(), bytes);</span>
+<span id="L240"> 240      }</span>
+<span id="L241"> 241      let b = codecs::read_json(</span>
+<span id="L242"> 242          *files.get(&quot;data.json&quot;).context(&quot;PORTABLE_DATA&quot;)?,</span>
+<span id="L243"> 243          &amp;remaining(&amp;l, start)?,</span>
+<span id="L244"> 244      )?;</span>
+<span id="L245"> 245      core_only(&amp;b)?;</span>
+<span id="L246"> 246      let expected = directory::encode(&amp;b, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L247"> 247      ensure!(</span>
+<span id="L248"> 248          expected.files.len() == files.len(),</span>
+<span id="L249"> 249          &quot;PORTABLE_CLOSED_INVENTORY&quot;</span>
+<span id="L250"> 250      );</span>
+<span id="L251"> 251      for (name, bytes) in &amp;expected.files {</span>
+<span id="L252"> 252          l.check(start)?;</span>
+<span id="L253"> 253          ensure!(</span>
+<span id="L254"> 254              files.get(name).is_some_and(|got| *got == bytes.as_slice()),</span>
+<span id="L255"> 255              &quot;PORTABLE_DIRECTORY_BINDING&quot;</span>
+<span id="L256"> 256          );</span>
+<span id="L257"> 257      }</span>
+<span id="L258"> 258      let model = codecs::model_hash(&amp;b, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L259"> 259      ensure!(model == m.model_sha256, &quot;PORTABLE_MODEL_HASH&quot;);</span>
+<span id="L260"> 260      l.check(start)?;</span>
+<span id="L261"> 261      Ok(Snapshot {</span>
+<span id="L262"> 262          bundle: b,</span>
+<span id="L263"> 263          report: Report {</span>
+<span id="L264"> 264              format: &quot;smem.portable-inspection/1&quot;.into(),</span>
+<span id="L265"> 265              container_profile: &quot;smem.portable/1&quot;.into(),</span>
+<span id="L266"> 266              source_sha256: sha256(raw),</span>
+<span id="L267"> 267              index_sha256: sha256(&amp;raw[HEADER..HEADER + n]),</span>
+<span id="L268"> 268              model_sha256: model,</span>
+<span id="L269"> 269              file_bytes: total,</span>
+<span id="L270"> 270              members: m.entries.len(),</span>
+<span id="L271"> 271              fully_verified: true,</span>
+<span id="L272"> 272              database_backend: false,</span>
+<span id="L273"> 273              native_import: false,</span>
+<span id="L274"> 274              native_mapping: false,</span>
+<span id="L275"> 275              authentication: false,</span>
+<span id="L276"> 276              source_authority: false,</span>
+<span id="L277"> 277              lifecycle_applied: false,</span>
+<span id="L278"> 278              privacy_closure_verified: false,</span>
+<span id="L279"> 279              secret_safety_verified: false,</span>
+<span id="L280"> 280              writes_applied_to_host: false,</span>
+<span id="L281"> 281              optional_extension_semantics_checked: false,</span>
+<span id="L282"> 282              conformance_awarded: None,</span>
+<span id="L283"> 283          },</span>
+<span id="L284"> 284      })</span>
+<span id="L285"> 285  }</span>
+<span id="L286"> 286  /// Early header-length checks and bounded chunks; complete snapshot remains buffered.</span>
+<span id="L287"> 287  pub fn read(mut source: impl Read, limits: &amp;Limits) -&gt; Result&lt;Snapshot&gt; {</span>
+<span id="L288"> 288      let l = capped(limits);</span>
+<span id="L289"> 289      let start = Instant::now();</span>
+<span id="L290"> 290      l.check(start)?;</span>
+<span id="L291"> 291      let mut raw = vec![0; HEADER];</span>
+<span id="L292"> 292      read_exact(&amp;mut source, &amp;mut raw, &amp;l, start)?;</span>
+<span id="L293"> 293      let (_, _, total) = header(&amp;raw, &amp;l)?;</span>
+<span id="L294"> 294      raw.resize(total, 0);</span>
+<span id="L295"> 295      read_exact(&amp;mut source, &amp;mut raw[HEADER..], &amp;l, start)?;</span>
+<span id="L296"> 296      let mut extra = [0];</span>
+<span id="L297"> 297      l.check(start)?;</span>
+<span id="L298"> 298      ensure!(source.read(&amp;mut extra)? == 0, &quot;PORTABLE_TRAILING&quot;);</span>
+<span id="L299"> 299      decode(&amp;raw, &amp;remaining(&amp;l, start)?)</span>
+<span id="L300"> 300  }</span>
+<span id="L301"> 301  fn read_exact(r: &amp;mut impl Read, target: &amp;mut [u8], l: &amp;Limits, start: Instant) -&gt; Result&lt;()&gt; {</span>
+<span id="L302"> 302      let mut position = 0;</span>
+<span id="L303"> 303      while position &lt; target.len() {</span>
+<span id="L304"> 304          l.check(start)?;</span>
+<span id="L305"> 305          let end = (position + 65536).min(target.len());</span>
+<span id="L306"> 306          let n = match r.read(&amp;mut target[position..end]) {</span>
+<span id="L307"> 307              Err(e) if e.kind() == std::io::ErrorKind::Interrupted =&gt; continue,</span>
+<span id="L308"> 308              other =&gt; other?,</span>
+<span id="L309"> 309          };</span>
+<span id="L310"> 310          ensure!(n &gt; 0, &quot;PORTABLE_TRUNCATED&quot;);</span>
+<span id="L311"> 311          position += n;</span>
+<span id="L312"> 312      }</span>
+<span id="L313"> 313      Ok(())</span>
+<span id="L314"> 314  }</span>
+<span id="L315"> 315  pub fn read_file(path: &amp;Path, limits: &amp;Limits) -&gt; Result&lt;Snapshot&gt; {</span>
+<span id="L316"> 316      use std::os::unix::fs::MetadataExt;</span>
+<span id="L317"> 317      let l = capped(limits);</span>
+<span id="L318"> 318      let start = Instant::now();</span>
+<span id="L319"> 319      l.check(start)?;</span>
+<span id="L320"> 320      let mut f = crate::files::input(path)?;</span>
+<span id="L321"> 321      let before = f.metadata()?;</span>
+<span id="L322"> 322      ensure!(before.len() &lt;= l.input_bytes as u64, &quot;PORTABLE_FILE_LIMIT&quot;);</span>
+<span id="L323"> 323      let snapshot = read(&amp;mut f, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L324"> 324      let after = f.metadata()?;</span>
+<span id="L325"> 325      ensure!(</span>
+<span id="L326"> 326          before.dev() == after.dev()</span>
+<span id="L327"> 327              &amp;&amp; before.ino() == after.ino()</span>
+<span id="L328"> 328              &amp;&amp; before.len() == after.len()</span>
+<span id="L329"> 329              &amp;&amp; before.len() == snapshot.report.file_bytes as u64</span>
+<span id="L330"> 330              &amp;&amp; before.mtime() == after.mtime()</span>
+<span id="L331"> 331              &amp;&amp; before.mtime_nsec() == after.mtime_nsec()</span>
+<span id="L332"> 332              &amp;&amp; before.ctime() == after.ctime()</span>
+<span id="L333"> 333              &amp;&amp; before.ctime_nsec() == after.ctime_nsec()</span>
+<span id="L334"> 334              &amp;&amp; after.nlink() == 1,</span>
+<span id="L335"> 335          &quot;PORTABLE_SOURCE_CHANGED&quot;</span>
+<span id="L336"> 336      );</span>
+<span id="L337"> 337      l.check(start)?;</span>
+<span id="L338"> 338      Ok(snapshot)</span>
+<span id="L339"> 339  }</span>
+<span id="L340"> 340  /// Atomic no-replace move in an opened parent. Post-move sync errors mean uncertainty.</span>
+<span id="L341"> 341  pub fn write_new(b: &amp;Bundle, path: &amp;Path, limits: &amp;Limits) -&gt; Result&lt;Report&gt; {</span>
+<span id="L342"> 342      let l = capped(limits);</span>
+<span id="L343"> 343      let start = Instant::now();</span>
+<span id="L344"> 344      let bytes = encode(b, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L345"> 345      let report = decode(&amp;bytes, &amp;remaining(&amp;l, start)?)?.report;</span>
+<span id="L346"> 346      publish(path, &amp;bytes, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L347"> 347      Ok(report)</span>
+<span id="L348"> 348  }</span>
+<span id="L349"> 349  /// Lossless explicit stream export from a verified model to one new output file.</span>
+<span id="L350"> 350  pub fn export_new(format: &amp;str, b: &amp;Bundle, path: &amp;Path, limits: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L351"> 351      let l = capped(limits);</span>
+<span id="L352"> 352      let start = Instant::now();</span>
+<span id="L353"> 353      l.check(start)?;</span>
+<span id="L354"> 354      core_only(b)?;</span>
+<span id="L355"> 355      ensure!(</span>
+<span id="L356"> 356          [&quot;json&quot;, &quot;markdown&quot;, &quot;jsonl&quot;].contains(&amp;format),</span>
+<span id="L357"> 357          &quot;PORTABLE_EXPORT_FORMAT&quot;</span>
+<span id="L358"> 358      );</span>
+<span id="L359"> 359      let bytes = crate::io::write(format, b, &amp;remaining(&amp;l, start)?)?;</span>
+<span id="L360"> 360      publish(path, &amp;bytes, &amp;remaining(&amp;l, start)?)</span>
+<span id="L361"> 361  }</span>
+<span id="L362"> 362  fn publish(path: &amp;Path, bytes: &amp;[u8], l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L363"> 363      use std::os::{</span>
+<span id="L364"> 364          fd::{AsRawFd, FromRawFd},</span>
+<span id="L365"> 365          unix::ffi::OsStrExt,</span>
+<span id="L366"> 366      };</span>
+<span id="L367"> 367      let start = Instant::now();</span>
+<span id="L368"> 368      l.check(start)?;</span>
+<span id="L369"> 369      ensure!(</span>
+<span id="L370"> 370          cfg!(target_os = &quot;macos&quot;) &amp;&amp; path.is_absolute(),</span>
+<span id="L371"> 371          &quot;PORTABLE_PUBLICATION_PLATFORM&quot;</span>
+<span id="L372"> 372      );</span>
+<span id="L373"> 373      let parent = path.parent().context(&quot;PORTABLE_TARGET&quot;)?.canonicalize()?;</span>
+<span id="L374"> 374      let parent_name = std::ffi::CString::new(parent.as_os_str().as_bytes())?;</span>
+<span id="L375"> 375      let name = std::ffi::CString::new(path.file_name().context(&quot;PORTABLE_TARGET&quot;)?.as_bytes())?;</span>
+<span id="L376"> 376      ensure!(</span>
+<span id="L377"> 377          name.as_bytes() != b&quot;.&quot; &amp;&amp; name.as_bytes() != b&quot;..&quot;,</span>
+<span id="L378"> 378          &quot;PORTABLE_TARGET&quot;</span>
+<span id="L379"> 379      );</span>
+<span id="L380"> 380      let fd = unsafe {</span>
+<span id="L381"> 381          libc::open(</span>
+<span id="L382"> 382              parent_name.as_ptr(),</span>
+<span id="L383"> 383              libc::O_RDONLY | libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC,</span>
+<span id="L384"> 384          )</span>
+<span id="L385"> 385      };</span>
+<span id="L386"> 386      ensure!(fd &gt;= 0, &quot;PORTABLE_TARGET_DIRECTORY&quot;);</span>
+<span id="L387"> 387      let parent = unsafe { File::from_raw_fd(fd) };</span>
+<span id="L388"> 388      let stage = std::ffi::CString::new(format!(&quot;.smem-portable-{}&quot;, uuid::Uuid::new_v4()))?;</span>
+<span id="L389"> 389      let mut renamed = false;</span>
+<span id="L390"> 390      let mut created = false;</span>
+<span id="L391"> 391      let result = (|| -&gt; Result&lt;()&gt; {</span>
+<span id="L392"> 392          let fd = unsafe {</span>
+<span id="L393"> 393              libc::openat(</span>
+<span id="L394"> 394                  parent.as_raw_fd(),</span>
+<span id="L395"> 395                  stage.as_ptr(),</span>
+<span id="L396"> 396                  libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL | libc::O_NOFOLLOW | libc::O_CLOEXEC,</span>
+<span id="L397"> 397                  0o600,</span>
+<span id="L398"> 398              )</span>
+<span id="L399"> 399          };</span>
+<span id="L400"> 400          ensure!(fd &gt;= 0, &quot;PORTABLE_STAGE_CREATE&quot;);</span>
+<span id="L401"> 401          created = true;</span>
+<span id="L402"> 402          let mut output = unsafe { File::from_raw_fd(fd) };</span>
+<span id="L403"> 403          for chunk in bytes.chunks(65536) {</span>
+<span id="L404"> 404              l.check(start)?;</span>
+<span id="L405"> 405              output.write_all(chunk).context(&quot;PORTABLE_STAGE_WRITE&quot;)?;</span>
+<span id="L406"> 406              #[cfg(test)]</span>
+<span id="L407"> 407              checkpoint(&quot;during-write&quot;);</span>
+<span id="L408"> 408          }</span>
+<span id="L409"> 409          output.sync_all().context(&quot;PORTABLE_STAGE_SYNC&quot;)?;</span>
+<span id="L410"> 410          l.check(start)?;</span>
+<span id="L411"> 411          #[cfg(test)]</span>
+<span id="L412"> 412          checkpoint(&quot;before-rename&quot;);</span>
+<span id="L413"> 413          #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L414"> 414          {</span>
+<span id="L415"> 415              ensure!(</span>
+<span id="L416"> 416                  unsafe {</span>
+<span id="L417"> 417                      libc::renameatx_np(</span>
+<span id="L418"> 418                          parent.as_raw_fd(),</span>
+<span id="L419"> 419                          stage.as_ptr(),</span>
+<span id="L420"> 420                          parent.as_raw_fd(),</span>
+<span id="L421"> 421                          name.as_ptr(),</span>
+<span id="L422"> 422                          libc::RENAME_EXCL,</span>
+<span id="L423"> 423                      )</span>
+<span id="L424"> 424                  } == 0,</span>
+<span id="L425"> 425                  &quot;PORTABLE_TARGET_EXISTS_OR_RENAME_FAILED&quot;</span>
+<span id="L426"> 426              );</span>
+<span id="L427"> 427              renamed = true;</span>
+<span id="L428"> 428          }</span>
+<span id="L429"> 429          #[cfg(test)]</span>
+<span id="L430"> 430          checkpoint(&quot;after-rename&quot;);</span>
+<span id="L431"> 431          parent</span>
+<span id="L432"> 432              .sync_all()</span>
+<span id="L433"> 433              .context(&quot;PORTABLE_PUBLICATION_UNCERTAIN&quot;)?;</span>
+<span id="L434"> 434          Ok(())</span>
+<span id="L435"> 435      })();</span>
+<span id="L436"> 436      if created &amp;&amp; !renamed {</span>
+<span id="L437"> 437          unsafe { libc::unlinkat(parent.as_raw_fd(), stage.as_ptr(), 0) };</span>
+<span id="L438"> 438      }</span>
+<span id="L439"> 439      result</span>
+<span id="L440"> 440  }</span>
+<span id="L441"> 441  #[cfg(test)]</span>
+<span id="L442"> 442  fn checkpoint(point: &amp;str) {</span>
+<span id="L443"> 443      if std::env::var(&quot;SMEM_U04_CRASH_POINT&quot;).ok().as_deref() == Some(point) {</span>
+<span id="L444"> 444          std::process::exit(86);</span>
+<span id="L445"> 445      }</span>
+<span id="L446"> 446  }</span>
+<span id="L447"> 447  </span>
+<span id="L448"> 448  #[cfg(test)]</span>
+<span id="L449"> 449  mod tests {</span>
+<span id="L450"> 450      use super::*;</span>
+<span id="L451"> 451      use std::os::unix::fs::{MetadataExt, PermissionsExt};</span>
+<span id="L452"> 452      fn crash(name: &amp;str, point: &amp;str, expect_target: bool, expect_complete: bool) {</span>
+<span id="L453"> 453          if std::env::var(&quot;SMEM_U04_CRASH_POINT&quot;).is_ok() {</span>
+<span id="L454"> 454              let mut b = Bundle::default();</span>
+<span id="L455"> 455              b.extensions.push(crate::exchange::Extension {</span>
+<span id="L456"> 456                  namespace: &quot;test.crash/1&quot;.into(),</span>
+<span id="L457"> 457                  required: false,</span>
+<span id="L458"> 458                  raw: crate::Raw::new(&quot;application/octet-stream&quot;, &amp;vec![7; 128 * 1024]),</span>
+<span id="L459"> 459              });</span>
+<span id="L460"> 460              write_new(</span>
+<span id="L461"> 461                  &amp;b,</span>
+<span id="L462"> 462                  Path::new(&amp;std::env::var_os(&quot;SMEM_U04_CRASH_TARGET&quot;).unwrap()),</span>
+<span id="L463"> 463                  &amp;Limits::default(),</span>
+<span id="L464"> 464              )</span>
+<span id="L465"> 465              .unwrap();</span>
+<span id="L466"> 466              panic!(&quot;crash hook not reached&quot;);</span>
+<span id="L467"> 467          }</span>
+<span id="L468"> 468          let d = tempfile::tempdir().unwrap();</span>
+<span id="L469"> 469          let path = d.path().join(&quot;target&quot;);</span>
+<span id="L470"> 470          let result = std::process::Command::new(std::env::current_exe().unwrap())</span>
+<span id="L471"> 471              .args([&quot;--exact&quot;, name, &quot;--nocapture&quot;])</span>
+<span id="L472"> 472              .env(&quot;SMEM_U04_CRASH_POINT&quot;, point)</span>
+<span id="L473"> 473              .env(&quot;SMEM_U04_CRASH_TARGET&quot;, &amp;path)</span>
+<span id="L474"> 474              .output()</span>
+<span id="L475"> 475              .unwrap();</span>
+<span id="L476"> 476          assert_eq!(</span>
+<span id="L477"> 477              result.status.code(),</span>
+<span id="L478"> 478              Some(86),</span>
+<span id="L479"> 479              &quot;{}&quot;,</span>
+<span id="L480"> 480              String::from_utf8_lossy(&amp;result.stdout)</span>
+<span id="L481"> 481          );</span>
+<span id="L482"> 482          assert_eq!(path.exists(), expect_target);</span>
+<span id="L483"> 483          let files: Vec&lt;_&gt; = std::fs::read_dir(d.path())</span>
+<span id="L484"> 484              .unwrap()</span>
+<span id="L485"> 485              .map(|x| x.unwrap().path())</span>
+<span id="L486"> 486              .collect();</span>
+<span id="L487"> 487          assert_eq!(files.len(), 1);</span>
+<span id="L488"> 488          assert_eq!(</span>
+<span id="L489"> 489              std::fs::metadata(&amp;files[0]).unwrap().permissions().mode() &amp; 0o777,</span>
+<span id="L490"> 490              0o600</span>
+<span id="L491"> 491          );</span>
+<span id="L492"> 492          assert_eq!(std::fs::metadata(&amp;files[0]).unwrap().nlink(), 1);</span>
+<span id="L493"> 493          assert_eq!(</span>
+<span id="L494"> 494              read_file(&amp;files[0], &amp;Limits::default()).is_ok(),</span>
+<span id="L495"> 495              expect_complete</span>
+<span id="L496"> 496          );</span>
+<span id="L497"> 497      }</span>
+<span id="L498"> 498      #[test]</span>
+<span id="L499"> 499      fn abrupt_exit_during_write_leaves_no_public_target() {</span>
+<span id="L500"> 500          crash(</span>
+<span id="L501"> 501              &quot;single_file::tests::abrupt_exit_during_write_leaves_no_public_target&quot;,</span>
+<span id="L502"> 502              &quot;during-write&quot;,</span>
+<span id="L503"> 503              false,</span>
+<span id="L504"> 504              false,</span>
+<span id="L505"> 505          );</span>
+<span id="L506"> 506      }</span>
+<span id="L507"> 507      #[test]</span>
+<span id="L508"> 508      fn abrupt_exit_before_rename_keeps_complete_stage_private() {</span>
+<span id="L509"> 509          crash(</span>
+<span id="L510"> 510              &quot;single_file::tests::abrupt_exit_before_rename_keeps_complete_stage_private&quot;,</span>
+<span id="L511"> 511              &quot;before-rename&quot;,</span>
+<span id="L512"> 512              false,</span>
+<span id="L513"> 513              true,</span>
+<span id="L514"> 514          );</span>
+<span id="L515"> 515      }</span>
+<span id="L516"> 516      #[test]</span>
+<span id="L517"> 517      fn abrupt_exit_after_rename_leaves_complete_single_link_target() {</span>
+<span id="L518"> 518          crash(</span>
+<span id="L519"> 519              &quot;single_file::tests::abrupt_exit_after_rename_leaves_complete_single_link_target&quot;,</span>
+<span id="L520"> 520              &quot;after-rename&quot;,</span>
+<span id="L521"> 521              true,</span>
+<span id="L522"> 522              true,</span>
+<span id="L523"> 523          );</span>
+<span id="L524"> 524      }</span>
+<span id="L525"> 525  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

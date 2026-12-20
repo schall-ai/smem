@@ -1,0 +1,3226 @@
+{
+  "format": "smem.public-preview-final-source-map/1",
+  "version": "0.1.0-preview.1",
+  "inputs": [
+    {
+      "path": "CHANGELOG.html",
+      "sha256": "6de474318688f0f2bc0dd162afac743c943af8cc9622da705e989fdb64f4ebca",
+      "bytes": 1047,
+      "mode": 420
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "e76661291d9052406e03018c2989af53a7022757c7626e9398370ee5696821d6",
+      "bytes": 513,
+      "mode": 420
+    },
+    {
+      "path": "CONTRIBUTING.html",
+      "sha256": "74e0914c58cb76a32bcfd1b75163b7664c425fef5988bd93ca6a607f022401fe",
+      "bytes": 1450,
+      "mode": 420
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "cf3cd39e0800333ed7aad7740ddbc90089827b4e8cef922b8dbc77b8296c0c89",
+      "bytes": 913,
+      "mode": 420
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "4f96e51956141575b8d7fdcf8b4034273931a384cf16a0688f3d7e49d19f030e",
+      "bytes": 11216,
+      "mode": 420
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "c59b159a96e9c04bb85950072cc4bd5d222b431e70329f6dcf7a0b004866b433",
+      "bytes": 208,
+      "mode": 420
+    },
+    {
+      "path": "GOVERNANCE.md",
+      "sha256": "f1395a8d0abacae5b5eb04788f6f076d7363be6a47bb180624d638e37fd4f63e",
+      "bytes": 1431,
+      "mode": 420
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "mode": 420
+    },
+    {
+      "path": "LICENSE-INVENTORY.json",
+      "sha256": "b21bea5ec4c42347cf4c617aa6b89b5f403db8c4128051120161f0018e5d87f1",
+      "bytes": 109530,
+      "mode": 420
+    },
+    {
+      "path": "LICENSES/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "mode": 420
+    },
+    {
+      "path": "LICENSES/CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "bytes": 18657,
+      "mode": 420
+    },
+    {
+      "path": "LICENSES/CC0-1.0.txt",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "bytes": 7048,
+      "mode": 420
+    },
+    {
+      "path": "LICENSING.html",
+      "sha256": "073f6be981777f7c50736626838208cf788727e7b6d0b87c4db28b46520ccfdb",
+      "bytes": 1575,
+      "mode": 420
+    },
+    {
+      "path": "LICENSING.md",
+      "sha256": "307636e4e480a6ad2ca960c5217a6f9aec9c5b60e679c963d820ba7ba0a3d2ce",
+      "bytes": 996,
+      "mode": 420
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "73e26d44f3afb2c5afb8269acaccf58a23b9f94713837316bf3b957b0c145220",
+      "bytes": 386,
+      "mode": 420
+    },
+    {
+      "path": "PILOT.html",
+      "sha256": "d345aa99885d9628488acbb82ce24f9592240bfb6d091539582eb6b4bd9d37d3",
+      "bytes": 2481,
+      "mode": 420
+    },
+    {
+      "path": "PILOT.md",
+      "sha256": "85d55f4636dbee6066cbe13a857e1d54209efe530506ce6da4985f03399c23a7",
+      "bytes": 1814,
+      "mode": 420
+    },
+    {
+      "path": "README.html",
+      "sha256": "c5d7ab0b5d8f33ad3a88afe2334bc8b880ee42a50aebbf0925a102378b750470",
+      "bytes": 3572,
+      "mode": 420
+    },
+    {
+      "path": "README.md",
+      "sha256": "94fd482290cdb67fdf881b17d233cf943543a14047c84481aa1bccb7f9b2b45b",
+      "bytes": 2853,
+      "mode": 420
+    },
+    {
+      "path": "SECURITY.html",
+      "sha256": "7126370ced71c586603c33b6bfb9ede8c344bf528eb8178b99615bab8cc145b2",
+      "bytes": 1387,
+      "mode": 420
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "97af4fbe6a0144fb4cd843c3f33caf87e95fbe9dbf77487bad3b1d2ea29055fc",
+      "bytes": 854,
+      "mode": 420
+    },
+    {
+      "path": "SPECIFICATION.html",
+      "sha256": "581c5f6c9fdf80194ec7715a7bf2763629e923f1b95731e5f6f6ad8c1f0c375b",
+      "bytes": 5327,
+      "mode": 420
+    },
+    {
+      "path": "SPECIFICATION.md",
+      "sha256": "6f2838f94f9ce67fd0ee7b34016974824966a1829fd3cc8bb4eb574003d0a91b",
+      "bytes": 4434,
+      "mode": 420
+    },
+    {
+      "path": "THIRD_PARTY.html",
+      "sha256": "ce532aabc1e75ed20ab451c0fa57945f865cff99b2219aa150f01d5a240191e9",
+      "bytes": 1268,
+      "mode": 420
+    },
+    {
+      "path": "THIRD_PARTY.md",
+      "sha256": "fea2a6524354aa806c8312c8e81a81abe3aae6407330542cb43921d18cadeef1",
+      "bytes": 732,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/Cargo.toml",
+      "sha256": "db9243d5b8bc482760a4d4dee6beb24624a5cedfb9adba13816ee5ad61ecfe0e",
+      "bytes": 298,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/README.md",
+      "sha256": "a654a79eb0273decb2fd99102925544477a8b4b29d435a10d8a78d1e748122e2",
+      "bytes": 550,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/edit-merge.schema.json",
+      "sha256": "142d0ad594911b4f30179fa8bca36534b45e509dcdcfc5f0e5d145417b4a7932",
+      "bytes": 15224,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/jsonl-record.schema.json",
+      "sha256": "e38c84c746422f1b545b69e238422f44df6a3991a8b291b8a7f42b02ff18ad4e",
+      "bytes": 17689,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/platform.schema.json",
+      "sha256": "8f6b2f08b0a1bd112324c72ede93879c7f041cf9c4bece5b6d62ea4b09275769",
+      "bytes": 25802,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/portable-memory-analysis.schema.json",
+      "sha256": "ee4b55832eef09831cfc6b7368b050927eb1a8b4342303fd1660f0e01523fa82",
+      "bytes": 6068,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/probe.schema.json",
+      "sha256": "fb63606f4cc740b9f7243ae06edeb52f187d18151dc63b2d28e297d41e3edfda",
+      "bytes": 2944,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/codecs.rs",
+      "sha256": "90fec5becda729525bc4218b52feb9df487f0b4314322a877864a60dbdbb906c",
+      "bytes": 6932,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/edit.rs",
+      "sha256": "6155a839378547fd2404ea5670d12f091bd9f55a2b867cd478011e7d017d8c94",
+      "bytes": 6329,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/jsonl.rs",
+      "sha256": "d44a0fad7a76defbd8f000ffdef1844510e7b3410f96f2be4c4a0ea5a225d8e9",
+      "bytes": 6645,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/lexical.rs",
+      "sha256": "cce6c4f7a88553bcab3dd4a492cb18e2fef860d3fce3b4e1344bed91ea387fa8",
+      "bytes": 5927,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/lib.rs",
+      "sha256": "05705f27b1bb2e06f5399f113b46fdaa93d182d6f58dcedb69acd33e119d8fef",
+      "bytes": 431,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/merge.rs",
+      "sha256": "4b3d5dddcb5f024f3f5b04cc812669e36ba5f7a942cab18d4bf8e3f87e6dcf87",
+      "bytes": 14797,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/model.rs",
+      "sha256": "fe2f10a89d7d026706a82c1638949f83ef4802e31e7a4a3aa463c1d15eb6609d",
+      "bytes": 6781,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/platform/mod.rs",
+      "sha256": "f75b78a50ba1f0e68a7ed890dc21a57c4dc5f2f463aa65e46c408e6dcbfd237a",
+      "bytes": 28118,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/platform/plan.rs",
+      "sha256": "a9cc9ad876aeb5a407ae6277febcfa8597e5d6bda6ff5719f2efdeb94157b38f",
+      "bytes": 23970,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/portable_memory/mod.rs",
+      "sha256": "835e177b490a41841f595c56e55217cc6ae26e24651bd576b7c5bb66aae70f39",
+      "bytes": 30277,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/portable_memory/shapes.rs",
+      "sha256": "da625fa3916435a7b26b6a8cbff3abfc5a1f51d8945bf4133ee198e0473a2479",
+      "bytes": 25090,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/probe.rs",
+      "sha256": "3d8f32a40086d466733786f3cc7e80129195ffee3f6bd81c621ab4e058c871df",
+      "bytes": 20755,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/registry.rs",
+      "sha256": "c5f1e05fb4d8347a5e0ff37a34503e64c7a433f84dd3c71ab0afb632e6f7f19c",
+      "bytes": 5621,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/validate.rs",
+      "sha256": "7520fb962fb256ba717cdfc6b00345329e955cbab7c9a54211830827fb9c28b6",
+      "bytes": 11173,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/edit_merge.rs",
+      "sha256": "710b33923f6c4ef18de74104b340ccde2d0f06a025a08f032ec782280e9f4a51",
+      "bytes": 8947,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/exchange.rs",
+      "sha256": "8333fc138c3eb4e1a078a61c8945891cf3b94f5f10c9fa08fc54dfbe01888fe1",
+      "bytes": 10703,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/jsonl.rs",
+      "sha256": "52392e4782db9d2be4ea215147e70199bc20f4f1a0f31a01b87bac2c15848fa7",
+      "bytes": 5263,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/platform.rs",
+      "sha256": "2bbdc57c2212cabd7ea3098f90bd04296febac701f02839e79e629974cbc7c1e",
+      "bytes": 14117,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/portable_memory.rs",
+      "sha256": "1f65b2df005186f797b2351943da97087c10bf27b6f45490cc03b8d531e9e380",
+      "bytes": 12354,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/probe.rs",
+      "sha256": "ecb825337c8f14b6cbad1b18746688dd6d68e5d8623e6b1d5e2b3d8ddc8a4af4",
+      "bytes": 9406,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/Cargo.toml",
+      "sha256": "669c9a03241efccb8cc014f0a480fbc2ce3d754485a9155bcdecdc0d8b5552bb",
+      "bytes": 447,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/README.md",
+      "sha256": "a654a79eb0273decb2fd99102925544477a8b4b29d435a10d8a78d1e748122e2",
+      "bytes": 550,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/capabilities.schema.json",
+      "sha256": "0bd80ce789028184c7ed4936668629b3bcfb60a57a067afaedf3f9e16854274c",
+      "bytes": 2847,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/portable-file.schema.json",
+      "sha256": "6f9025243fbb59c60f6b4d50b1287a7e06f092d4097b837cc24c38e61a11ed5c",
+      "bytes": 3925,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/directory.rs",
+      "sha256": "c77872b0c9d477b0bd088dd160926d280b1fdd7bf5ce7577ded39c45c477766b",
+      "bytes": 16635,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/files.rs",
+      "sha256": "0a9632b5d57e3b21b4665ac4933cc39efa1b25b8709a526c4e141b4c63a2483a",
+      "bytes": 1839,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/io.rs",
+      "sha256": "e9204c8bece4ced36b196f0b73a8d50c65e3fabaef8ede7ff3cb93b2343318e6",
+      "bytes": 2236,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/lib.rs",
+      "sha256": "3c1c894000712dadf277e31a23d85680b70a3a51be01895069c183bdf012ad9f",
+      "bytes": 540,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/main.rs",
+      "sha256": "427ba4f672490344e71bb9a7f8818d8104028a6590452407c3dcb179796acb7e",
+      "bytes": 13211,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/platform.rs",
+      "sha256": "ada166c0a58b6aaebbe25e5c2e31e9197f5d3972d0a3a831ac49161940d9b4d6",
+      "bytes": 7115,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/portable_memory.rs",
+      "sha256": "b5088469e0838b1aef4212c9ba65b5e35b1368af31d234e9408945a0b77e6ca1",
+      "bytes": 17265,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/portable_memory_view.rs",
+      "sha256": "e9bae55a6db232412ae76de2eda9090ed5bfc57c44a12c46fd725aba83758af0",
+      "bytes": 1443,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/probe.rs",
+      "sha256": "b576d4ed053e680429109257d50c4a6fe09ba84a849f6aa1a3d0b9035e137fe8",
+      "bytes": 7904,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/single_file.rs",
+      "sha256": "5ed15d63acf971fa9e745db2716e74bc87f08da0362b766e9252bed00db4b060",
+      "bytes": 18413,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/tests/sdk.rs",
+      "sha256": "58298d7ad38eb85ad07c000e257349f52a20670e8c957d04df4a2cf806dadc25",
+      "bytes": 5774,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/tests/single_file.rs",
+      "sha256": "35160de8692f1449ae670ab3efb7a76037c2fd36b52095872c9c6877ba30393d",
+      "bytes": 11546,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/index.html",
+      "sha256": "72ff12da4902c48d73f1d28287d3eee92af5476610a34b823597f961efd91945",
+      "bytes": 23911,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/codecs.html",
+      "sha256": "e70e529858c4852e325c8ec2b3c708bfb050b9ac81ef85f223b18f0029742c5c",
+      "bytes": 14201,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/edit.html",
+      "sha256": "fa3d76fac7f5d76c1e675efe37c683afe0919f54ff772f544b17b4c88c28fc2a",
+      "bytes": 13300,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/jsonl.html",
+      "sha256": "3bd9e1636cd30b173bde7c16c10e71288cd018f297c53702b235cb546ec2a33c",
+      "bytes": 13750,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/lexical.html",
+      "sha256": "440310ba43a4d928253885800d5b63813b064771e39131cfbfb2f886d54970d9",
+      "bytes": 12671,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/lib.html",
+      "sha256": "a63b1f139cd9457fca14b6f84fadacd52b7320989acc9db8f4dbf7a9214a2164",
+      "bytes": 1658,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/merge.html",
+      "sha256": "c35bbc6497be1a75aea0e2888f70e5d417571072542364e73a30f9c38813fe49",
+      "bytes": 30213,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/model.html",
+      "sha256": "31336481e07bc89bc5f09b9eff19378069df06f48714d46101d4af4e82d0e837",
+      "bytes": 15182,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/platform/mod.html",
+      "sha256": "fbd752b22b4bf872092967fd7bb97f3b689ecc0bdb7211944cf59118a3978f8d",
+      "bytes": 55481,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/platform/plan.html",
+      "sha256": "c9bd49827a953689f2798ab071a366957cb7d74aff1eba76d0d80db77c7c1bdf",
+      "bytes": 47682,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/portable_memory/mod.html",
+      "sha256": "52a0e8dfa8b27cfb926bfe6f7574c1dc302d9eca49a1e2a71d15386814115c22",
+      "bytes": 61324,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/portable_memory/shapes.html",
+      "sha256": "83b1a4d7a7d47e71e1a70f66eae0707c241af8aded00088195f12896fae96345",
+      "bytes": 47140,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/probe.html",
+      "sha256": "afd9819924ba81f987d7da0d711d51404005ea9121be9a93a0eab3d256ac2105",
+      "bytes": 41458,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/registry.html",
+      "sha256": "f8b63d5ff43c3b0e737b7ba9b36924e8737862688f05ec8b70179699e24c430b",
+      "bytes": 11855,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_exchange/source/validate.html",
+      "sha256": "b2f928624ed11a03e4de7b66c3940fce71a3a9469c52cf9864c617c2c83ae91a",
+      "bytes": 23508,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/index.html",
+      "sha256": "862bd86ad541689f183199a93b3bfb9e6af2bbfcf79e68c24f465448bbad58fc",
+      "bytes": 9372,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/directory.html",
+      "sha256": "e70090817f39a2fe8b03b6bf3abcdf1cafbf541dcb013ddfcbca31815a461516",
+      "bytes": 32577,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/files.html",
+      "sha256": "269a1e1cc9d20080e0b50562dee187e3722b9a8441efd88cb4a5a78ebaae026e",
+      "bytes": 4279,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/io.html",
+      "sha256": "5079a6301b22f618bfa3890ee0daf4a72cb1369cd3d125cb899ca760d004da45",
+      "bytes": 4639,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/lib.html",
+      "sha256": "f9f75e9da9b8d370047f1e4a6b16cc5345e15ba91c2ee6c08391e7d7ee18c094",
+      "bytes": 1610,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/main.html",
+      "sha256": "0b782e32889deb03bca0fbb7a118898bc1a7c44d245dae0b4097c4a801bf8d42",
+      "bytes": 23869,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/platform.html",
+      "sha256": "fc3961c4f633753d68822ca4ec0a0123fe50bf96468e03d39b6cba1459a66f33",
+      "bytes": 14031,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/portable_memory.html",
+      "sha256": "0ece4f9fde90ed669aef4c23b63421a2beefd6e702dc4a13eff6ff9d14367181",
+      "bytes": 34775,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/portable_memory_view.html",
+      "sha256": "4231985023fcfe248c6c31f96fcf0f48e85e3a715f06d7bc06a844960b18f161",
+      "bytes": 3586,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/probe.html",
+      "sha256": "c07406056f78449178454118933de10bb7046ffb96002e35f5edb1a0b003dbe2",
+      "bytes": 15672,
+      "mode": 420
+    },
+    {
+      "path": "docs/api/schall_smem_portable/source/single_file.html",
+      "sha256": "34f3292f7eaedecaf404a59d2cc73ad499899ed7116a3190e5ffb4e8cf5c2f28",
+      "bytes": 35945,
+      "mode": 420
+    },
+    {
+      "path": "docs/ar/handbook.md",
+      "sha256": "d5b13f351e015a524c94dfff7deb1da371f8e1fb3307a1420e66b21e505d837b",
+      "bytes": 19408,
+      "mode": 420
+    },
+    {
+      "path": "docs/ar/index.html",
+      "sha256": "1ad86d7672bb0081e011b6e7260e7a5b96033bc7f9649cb41c9f217eeb809994",
+      "bytes": 29373,
+      "mode": 420
+    },
+    {
+      "path": "docs/assets/style.css",
+      "sha256": "328d94f2cb2acdc6eec2d88c8f7e41234272f60a90f8d88535b795aa5289dd11",
+      "bytes": 1302,
+      "mode": 420
+    },
+    {
+      "path": "docs/de/handbook.md",
+      "sha256": "13a133f3247b4fdb29e28e47cc736a64dea558110302e21eddcd90c70546ec41",
+      "bytes": 22086,
+      "mode": 420
+    },
+    {
+      "path": "docs/de/index.html",
+      "sha256": "0ffe4067e2cbc3ee1419bd5ddaf25c5f2bf28f34bb468cecd374e04d91018212",
+      "bytes": 26115,
+      "mode": 420
+    },
+    {
+      "path": "docs/en/handbook.md",
+      "sha256": "de6c298ebb396580412a417f79293e90cb17f2c381cd93ae1d1aa324dffcd8eb",
+      "bytes": 20931,
+      "mode": 420
+    },
+    {
+      "path": "docs/en/index.html",
+      "sha256": "d258863dd7cb5ad7498de62bcc2959bd0052f526b7d5d23ae450969083375515",
+      "bytes": 24972,
+      "mode": 420
+    },
+    {
+      "path": "docs/es/handbook.md",
+      "sha256": "f36d0b43bf4475decd4eb6e4518d894561275fadaf0580a2cc4941555f22d1c5",
+      "bytes": 16340,
+      "mode": 420
+    },
+    {
+      "path": "docs/es/index.html",
+      "sha256": "b7d3240c786a0e348f740c9482a8c6437c4323148b0a599058f6d14d2bb968b1",
+      "bytes": 20329,
+      "mode": 420
+    },
+    {
+      "path": "docs/fr/handbook.md",
+      "sha256": "6d844c4f139843dbe1918055e932b944ae6f6da421cddff8495603c9ab716e4c",
+      "bytes": 20069,
+      "mode": 420
+    },
+    {
+      "path": "docs/fr/index.html",
+      "sha256": "d1717815393e2a1ff3650ded2d3df2bd956c5c54a83b0a4a77f156890ff385e0",
+      "bytes": 24400,
+      "mode": 420
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "92e7e4bd9a5214757114f203b60acbfa0cd3089e9dd27a169967e8a8aa8fdf99",
+      "bytes": 1743,
+      "mode": 420
+    },
+    {
+      "path": "docs/it/handbook.md",
+      "sha256": "a89e214fc629a868734053d8ce8551a609a4b414599403fd7afd6b64cb3cf8cc",
+      "bytes": 14176,
+      "mode": 420
+    },
+    {
+      "path": "docs/it/index.html",
+      "sha256": "4837d8af4563589877ebebba27ff2b3eb558c5ec0d665e1bb5b94bf47e6af50c",
+      "bytes": 18234,
+      "mode": 420
+    },
+    {
+      "path": "docs/ja/handbook.md",
+      "sha256": "e3f5803b38f0f499c03a4eb2ac06251e1367fdce95b723fd9681ae2a0a2c59ae",
+      "bytes": 15593,
+      "mode": 420
+    },
+    {
+      "path": "docs/ja/index.html",
+      "sha256": "be3190bb16b44716c5047f60a49aa92f93b216e811c059bc3a975114b7a57750",
+      "bytes": 19519,
+      "mode": 420
+    },
+    {
+      "path": "docs/ko/handbook.md",
+      "sha256": "4d4237fb3457a5b4559f8b1a3cb90484e5212b0313719050393183b36fad84b8",
+      "bytes": 15340,
+      "mode": 420
+    },
+    {
+      "path": "docs/ko/index.html",
+      "sha256": "6d05702f86b9a1d65b35b7eab78fff4d6e4150248947fef6e1179f3a45e7a237",
+      "bytes": 19203,
+      "mode": 420
+    },
+    {
+      "path": "docs/open-smem/specification/jsonl-directory-adapters-v1.md",
+      "sha256": "09958c89979faefe1267c0e3802fd0ce4f666b6867d7d65b0d02644fb8bc5325",
+      "bytes": 7110,
+      "mode": 420
+    },
+    {
+      "path": "docs/open-smem/specification/platform-memory-projection-v0.md",
+      "sha256": "5f92b369c803ad9115402a19cff1e99772973c82ac3939758d50c7df82ce1a08",
+      "bytes": 14905,
+      "mode": 420
+    },
+    {
+      "path": "docs/open-smem/specification/portable-single-file-v1.md",
+      "sha256": "034f9a02a81742b872cf37eb1e0f52514c8d30df0233dbd7899e73ffeec1bcae",
+      "bytes": 11040,
+      "mode": 420
+    },
+    {
+      "path": "docs/open-smem/specification/semantic-exchange-v1.md",
+      "sha256": "ae54ff7b3fae72ad3b73bbfc612c337bc0aa6746a4059108df223c227d7ba0d5",
+      "bytes": 8164,
+      "mode": 420
+    },
+    {
+      "path": "docs/open-smem/specification/semantic-exchange-v1.schema.json",
+      "sha256": "5b238150fb9dace13086d0252d66dc91bd739a74fe73407b91ef97924f8e1957",
+      "bytes": 13963,
+      "mode": 420
+    },
+    {
+      "path": "docs/pt/handbook.md",
+      "sha256": "1fcaccf26485a5f93895df9f9367c21fd2ca4acf12d0df08162bf9a0f59c8deb",
+      "bytes": 14481,
+      "mode": 420
+    },
+    {
+      "path": "docs/pt/index.html",
+      "sha256": "da6fc8eef0d9f889a537167d0610523a627e64d2be0826a8074e5eb4c3617588",
+      "bytes": 18381,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/bounded-format-probes-v1.html",
+      "sha256": "a7fa4281525f028224f403bd1e012dfc00abc620996a7c6f5116442ff6e0d4c6",
+      "bytes": 8328,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/bounded-format-probes-v1.md",
+      "sha256": "df035062d6327edd25ff708bf42c5adaeaf3c4f502af8f659cfb5859b8728b1e",
+      "bytes": 6884,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/independent-validator-v1.html",
+      "sha256": "2aa6e7eea89f315ba3a482e6fcd624963bfb5d7477803234bbe7fc2e70fbb167",
+      "bytes": 10883,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/independent-validator-v1.md",
+      "sha256": "b26fdea2dac15d9152b3730b66284ac3e1beabbee926d62898ea376c83fc7073",
+      "bytes": 9599,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/json-markdown-adapters-v1.html",
+      "sha256": "9d4b942254470a11db8522dc334399133b520a3a25709e9fba36797e84d55aee",
+      "bytes": 12417,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/json-markdown-adapters-v1.md",
+      "sha256": "653a3630f04c63fdbb6d4843c6366ab05b16b0d265dcc66b2d62ef0fffe8219f",
+      "bytes": 10536,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/jsonl-directory-adapters-v1.html",
+      "sha256": "7a99313a9f44d74af95cd3fd8f0e19f5db5e451004d90080e6530f790eb6c6f3",
+      "bytes": 8562,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/jsonl-directory-adapters-v1.md",
+      "sha256": "09958c89979faefe1267c0e3802fd0ce4f666b6867d7d65b0d02644fb8bc5325",
+      "bytes": 7110,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/platform-memory-projection-v0.html",
+      "sha256": "a0958778c82e9177d857291b38164c1ed9811ee7ee302cb2b14f2058b54a099f",
+      "bytes": 16628,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/platform-memory-projection-v0.md",
+      "sha256": "5f92b369c803ad9115402a19cff1e99772973c82ac3939758d50c7df82ce1a08",
+      "bytes": 14905,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-memory-inspection-v1.html",
+      "sha256": "25f44bc61e15ae89107bb8d04569a9847eeb4c0e0517366d563c5eeb2f246cf2",
+      "bytes": 9438,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-memory-inspection-v1.md",
+      "sha256": "cb4bd201e90674704869d829613dc0dc7903c0dd680926a8a4318235bb9fbf30",
+      "bytes": 8067,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-memory-view-v1.html",
+      "sha256": "d14437342b2df996814297b08e0c82218679d6c5032b6936102633a1993de36d",
+      "bytes": 10092,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-memory-view-v1.md",
+      "sha256": "f9192a36834969a49774b1a7ccd96f80f08119246e444246e5545e26a1ef6416",
+      "bytes": 8799,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-sdk-v1.html",
+      "sha256": "e8c54a43c3e31cf25a7383c41240a7406ae57f6703272b9fa17c13c486037cbd",
+      "bytes": 8772,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-sdk-v1.md",
+      "sha256": "e2366a522ddddf0a8512bafbfd3a9be97a23ba09b6890648337ea7cd074ac270",
+      "bytes": 7475,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-single-file-v1.html",
+      "sha256": "d2935954f6ea29173066d028d7c220d37781659bdeea0bdc5ede2ff7749933a3",
+      "bytes": 12815,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-single-file-v1.layout.json",
+      "sha256": "358d31c4d92caf31744392f8945a7f09d80a63e1262bf45a66469cdcf6f347af",
+      "bytes": 789,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/portable-single-file-v1.md",
+      "sha256": "034f9a02a81742b872cf37eb1e0f52514c8d30df0233dbd7899e73ffeec1bcae",
+      "bytes": 11040,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/semantic-exchange-v1.html",
+      "sha256": "2301a30464a1933dd3d58f4ca718f4c33d5ed99424df1d979a354db715ce7762",
+      "bytes": 10232,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/semantic-exchange-v1.md",
+      "sha256": "ae54ff7b3fae72ad3b73bbfc612c337bc0aa6746a4059108df223c227d7ba0d5",
+      "bytes": 8164,
+      "mode": 420
+    },
+    {
+      "path": "docs/spec/semantic-exchange-v1.schema.json",
+      "sha256": "5b238150fb9dace13086d0252d66dc91bd739a74fe73407b91ef97924f8e1957",
+      "bytes": 13963,
+      "mode": 420
+    },
+    {
+      "path": "docs/translations.json",
+      "sha256": "6d1fca02cb779acc1b455b033ca5c9eaaf8f6d2b84c17a8abe4ce3fbbb01f4b0",
+      "bytes": 5419,
+      "mode": 420
+    },
+    {
+      "path": "docs/zh-Hans/handbook.md",
+      "sha256": "09593c63316042f8dd03f8f36c560f61ffe164f9a7c79cc6b0cd2b5898b7ec91",
+      "bytes": 12754,
+      "mode": 420
+    },
+    {
+      "path": "docs/zh-Hans/index.html",
+      "sha256": "07a9f623cb132eabffda6285fffa56ff43dbd0a807599eecab8361cd658083f3",
+      "bytes": 16616,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/ar.md",
+      "sha256": "33e6d409cb7b00d8b6ecdaa4fc7b9262f2fe3226613bcd34ac9aa7a822c292d9",
+      "bytes": 17348,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/de.md",
+      "sha256": "f94dddb8dce01b7bbd0e07f33e42ae0f8da472e3addee4189e93f8b423aa9be6",
+      "bytes": 20039,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/en.md",
+      "sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "bytes": 18893,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/es.md",
+      "sha256": "9042831849181b343b47d445ba86e1b11f6bd429d03c555812902dbd98b2244c",
+      "bytes": 14298,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/fr.md",
+      "sha256": "2a1b6116fdb2ca2bda112640cc12ad3737f721a854ef5e44985a7b336ed9cf4b",
+      "bytes": 18031,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/glossary.json",
+      "sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "bytes": 2100,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/it.md",
+      "sha256": "7936aca5a1d9354b4365a8ce37ec568d89046939b10b3a5c7a9704fdd9f3c16d",
+      "bytes": 12135,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/ja.md",
+      "sha256": "3ec4d529b27447e7d8f8e3278edd3d538b6563d64dc5ad81ea442c5661440a70",
+      "bytes": 13567,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/ko.md",
+      "sha256": "25b01805b5ff3c0f1b4b40d220e5edf3b00526b12ce84fc8d8b41e32e998f598",
+      "bytes": 13323,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/languages.json",
+      "sha256": "b17be48cbc06db356b22d18e28445356eb154031ff8aba07b4afff83bbd27ff5",
+      "bytes": 1338,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/pt.md",
+      "sha256": "75cab5bd597ba0b01971f0af074d9899da84621b69b4ac33fceafdd766e99183",
+      "bytes": 12436,
+      "mode": 420
+    },
+    {
+      "path": "docs-source/zh-Hans.md",
+      "sha256": "83df79d5553168fddee89cc2682dc63a0092e5bcf7751fd1c5cd2ba6ac778960",
+      "bytes": 10740,
+      "mode": 420
+    },
+    {
+      "path": "examples/hello.bundle.json",
+      "sha256": "fe713c0739bc7bd3ecd88e5da75b307a2eed7a816c309f2505bc857f50611206",
+      "bytes": 51711,
+      "mode": 420
+    },
+    {
+      "path": "examples/minimal-consumer/Cargo.toml",
+      "sha256": "2c7a0eae3c3110a12f10e2f83098c30dba8e51b19c8c1ae95b9ed71db46c0b42",
+      "bytes": 200,
+      "mode": 420
+    },
+    {
+      "path": "examples/minimal-consumer/src/main.rs",
+      "sha256": "89afdb8fcfc06e716347d31b50e9206dc56b01ce7f4db3ec6dcd2ed4b9bc956e",
+      "bytes": 1059,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/Cargo.lock",
+      "sha256": "cdf1d8b3103321da8a7e6e05f9b9baa8ac1ac4c60613fc1daf26255fad87b66f",
+      "bytes": 9277,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/Cargo.toml",
+      "sha256": "b1e9b25ba6ca9dba000291dc6348b4d6e03662f1100c28c4e63bbce13e14d154",
+      "bytes": 202,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/README.md",
+      "sha256": "a654a79eb0273decb2fd99102925544477a8b4b29d435a10d8a78d1e748122e2",
+      "bytes": 550,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/src/main.rs",
+      "sha256": "4bdd1ac9cae7461752f41547674218df27852c5ed907425c49f1795999b953da",
+      "bytes": 7536,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/tests/test_cli.py",
+      "sha256": "352f002416fe89f511f53e76f4e0666746e3a326027dc8d76b9d79dbb4133fa3",
+      "bytes": 9958,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/platform-memory-v0/request.json",
+      "sha256": "8483707729db4af000551e39dc550d1735dec3ffdf15a9c4cc7c74f98bad26f3",
+      "bytes": 3043,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/platform-memory-v0/source.json",
+      "sha256": "b8fd07b7c517c2be87d789643424d708384d7bfc2f9b352ab759e33afdcd70ac",
+      "bytes": 60956,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/absolute.smemp",
+      "sha256": "6a9b33b6e4d21112c5219b4fd09c7b77457c728df7354cc81150fd76c82c85eb",
+      "bytes": 41476,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/backslash.smemp",
+      "sha256": "b599494d9ec63d3a29fde42e2af7c727c817a480a3daee9b33cf4513389dd53b",
+      "bytes": 41473,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/bad-reference.smemp",
+      "sha256": "9028f76ae159d3c622ecc2b6db9ad18aee2181ef4b0887c0f8445d6dc412a540",
+      "bytes": 41549,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/body-overflow.smemp",
+      "sha256": "288118c9a5b2e5c541eaa78a21266eb2a3131aee466b22928e3b66554c4f9286",
+      "bytes": 32,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/bool-offset.smemp",
+      "sha256": "09c559c33a6da4e3339291990e8c206d8cab381865159dea55f1f094b06647b4",
+      "bytes": 41548,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/case-alias.smemp",
+      "sha256": "2ab277ec1b065479481bb9f12f48570bde73647919c0309a390db3149df81877",
+      "bytes": 41610,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/cases.json",
+      "sha256": "70874e9e5921d5834baa78f177b54f9b27cc96a469eff4efccb93fe8903299e0",
+      "bytes": 11580,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/concatenated.smemp",
+      "sha256": "a77f6a4ba765055b30f4fd2161a84d2ec3a995ea28016ed2d9602551b4a92ec6",
+      "bytes": 83088,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/device.smemp",
+      "sha256": "a04f873267cc3a4fdd0a233b4efadd10b4d759bed9a443ade494ec026cfba8d2",
+      "bytes": 41476,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/dot.smemp",
+      "sha256": "a7c7c67354c5bdbd9b8ba84fcffa8316f4e8c4fea32c38a34c3fe3593e5f02cb",
+      "bytes": 41474,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/duplicate-decoded-key.smemp",
+      "sha256": "84320551a2203ffd66123c1355924b9f7435c89091b39444d19bc9aa2fb6ef02",
+      "bytes": 41561,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/duplicate-path.smemp",
+      "sha256": "488bd2405604bad6217539a24d153addb33e874344c2c98fa2b999a84723e449",
+      "bytes": 41610,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/false-commit.smemp",
+      "sha256": "d2709f8788522b159691b49a8c0eddc003eb91e6975bed3ba727b980761649ee",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/flags-compression.smemp",
+      "sha256": "facf0c9cdcdb4cdcd715e09ae0c27c0482b333dc304b219d461a97b0ef873957",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/float-offset.smemp",
+      "sha256": "2386068bce2b897755cc8b03d82c2ca5a4b465390f33e779edca729a0168404c",
+      "bytes": 41546,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/foreign-directory-writer.smemp",
+      "sha256": "c999056027df4807bdd45ad17e28d24bc37d9947dc8f9ace1adb4cdabf5f8886",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/foreign-empty-writer.smemp",
+      "sha256": "a9fe95cb15c31dd662159cec25843f93d05d6b96f16dbb62967c69d5e294b3c4",
+      "bytes": 1111,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/foreign-index-member-order.smemp",
+      "sha256": "ce0771bf8ed22bbe413e1d15a465dec47c28afb6bde7b7430d06b4125eebd633",
+      "bytes": 42215,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/future-index.smemp",
+      "sha256": "dc8608064276bd9dfecc0979857a2fc25b1de7b907c530ca5ae6377273394dbe",
+      "bytes": 41545,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/future-required.smemp",
+      "sha256": "3df059af8a255f7b5bb278380c8f70664bf506ca678db6b2aec95da2145c358b",
+      "bytes": 41518,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/future-version.smemp",
+      "sha256": "22d5c993f6d76aa43c55f47cf2c3fcc1ed64b379e5c3e697ce4db6ef475b611a",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/gap.smemp",
+      "sha256": "d14886ba534357f0c2521d22a35a28e09b00a93ab05209e3a37e187bd55443c1",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/header-length.smemp",
+      "sha256": "6a9cd80f6b4cad1808ec6799dfc9587c980a210643423ee168cfa5d915fdd461",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/index-huge.smemp",
+      "sha256": "284d20f5a5c3fda3ef5061c025b0d8dbcee148493e30fcd5d99df1ba938564f5",
+      "bytes": 32,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/index-zero.smemp",
+      "sha256": "bfb91e64e0bd566dcc1a75722620baaed63d1bf10dc886012bf0bcbf2bcb00fc",
+      "bytes": 32,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/inventory.json",
+      "sha256": "5fee36c9a62cc81e9abcd5baab6456f94075b7c5f741c2d16efed39b532c52e9",
+      "bytes": 9349,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/magic.smemp",
+      "sha256": "9dd32a1f16bd94b43260a4ebfa194b62c0ba86ec39514ceced536325c49aa4e7",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/member-hash.smemp",
+      "sha256": "1351e3a57f585eba62c5a1fde34a12ea6ba030977bdb25f1c78b1c7a50291ed0",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/missing-data.smemp",
+      "sha256": "cd5ed805fd9aa5f05c1514ce72a4af45f853e66007f66bc61180d87bc5a30c68",
+      "bytes": 9048,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/missing-view.smemp",
+      "sha256": "7017edb6a26e1e8663762a0f5e666b1629a7fd2136d8fc4443a8bcb7da344cb8",
+      "bytes": 41100,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/model-hash.smemp",
+      "sha256": "efffb3f58facda720b08203b621bdc64a08876c7bd073079396584f950d5c593",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/native-not-portable.smemp",
+      "sha256": "b4ac82c2a12100c4c3555649e487c3c6aeb062dfef6cf99e9f298e6b52b30cfe",
+      "bytes": 166,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/native-profile.smemp",
+      "sha256": "6c661d8c26a90803ae8512459e36504c966ba0ef04c7572722952025bc8a5994",
+      "bytes": 41534,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/negative-size.smemp",
+      "sha256": "d607695cc7ee7254a4b3e23b80ea26697124b56ba5e1bf58fd39b34ac1ca78f5",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/nonascii.smemp",
+      "sha256": "512e2de007ff8a5d60478fa0dc5daafe2d96725875966c34bd5e1398134b24dc",
+      "bytes": 41475,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/noncanonical-directory-manifest.smemp",
+      "sha256": "1f47ae8c5dedd23da1ac58cc432129c211330bbf22fa47359f67c071921003ac",
+      "bytes": 41545,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/overlap.smemp",
+      "sha256": "af1fbbe52a0b3fb712ebc531256542b73afda9ad97c0fb1eb993e9d6b8b09ca2",
+      "bytes": 41543,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/path-depth.smemp",
+      "sha256": "096864c082ab74bdb05bd53b67030f5f76f0efc2f71b957ad6d9e1bbf7530a95",
+      "bytes": 41502,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/platform-memory-snapshot.smemp",
+      "sha256": "4bcdddd262eaee7109219cbcd5a20b219c80e9dd8418a7a82db5a0d0d610be52",
+      "bytes": 60897,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/prefix-collision.smemp",
+      "sha256": "90a38a8835e02d0f1fc05fd3a098b3a8affcd14d3cdbdcb3aebd6b489304806b",
+      "bytes": 41464,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/range-overflow.smemp",
+      "sha256": "7af16fca0bfebdb38542d4ba4aae7e5f6bee09ab813b6ff640b25d659a304093",
+      "bytes": 41562,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/stale-view-with-new-outer-hashes.smemp",
+      "sha256": "fd0ccf72a20153d449337da769159ebf886ce83a440bcda500c25405087cc124",
+      "bytes": 41551,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/trailing.smemp",
+      "sha256": "0389eeb28dce6875b27e317a094341a5198b72b0687db165bb5c2c84df1054f9",
+      "bytes": 41545,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/traversal.smemp",
+      "sha256": "ea459ea751f3926b9e4704d22294716988ce5f7b3ce7ddacfebd026f8a0ee37c",
+      "bytes": 41478,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-0.smemp",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-20772.smemp",
+      "sha256": "cd79ffb1175f150558c3d4b5ff91673adf686f6ff079f06afd96ce9a2d069fa3",
+      "bytes": 20772,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-31.smemp",
+      "sha256": "635052c4dbfb0eefe9349c1feea1c38b54187aff99593c13fe4b3b944cd2dff2",
+      "bytes": 31,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-32.smemp",
+      "sha256": "a45c0b5f2bd4ae41e9b056c7b8e63624a93fc70e68507c0b8249d7d54426702a",
+      "bytes": 32,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-41472.smemp",
+      "sha256": "303ffbd832d4d0a50759e7589feb336b7aaa26f4d78f9918095cad93d8f0f08c",
+      "bytes": 41472,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-41543.smemp",
+      "sha256": "5e7d9bda8497fe46abee1f4c13413b4dcb3710be0cc68c67acf2ae69a2c0d492",
+      "bytes": 41543,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/truncated-7.smemp",
+      "sha256": "b8dad093ee405d4db6471cd2876385b7eff0f83351d2dbcb58c18e73206fc79e",
+      "bytes": 7,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unknown-compression.smemp",
+      "sha256": "f92fcbf47e642fc6844a134aefa8a57cc73680d57f30b15f8c7314859901baa5",
+      "bytes": 41568,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unknown-key.smemp",
+      "sha256": "6e40dbd79f713e2c6839a281859a6756d3b04b1c086e9ff64610b872a5cc22a8",
+      "bytes": 41575,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unknown-link-type.smemp",
+      "sha256": "969bdc151626ed7bad5034f185263a106bbe9f131c33e7b881def4315bc3ee47",
+      "bytes": 41566,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unlisted-body.smemp",
+      "sha256": "11c0a60059348fa8da3d32f1b5651a35f7525492c242958f105985403e388bd4",
+      "bytes": 41545,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unlisted-member.smemp",
+      "sha256": "d51246eda252e6bfaa70f22eaefc82d0f8fc99daa703d9a27344ed69cc1432d2",
+      "bytes": 41685,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unsorted.smemp",
+      "sha256": "7c42c930ef99966d11dd5021503b92e62dd4f7b22604319f3f46201d2ee17833",
+      "bytes": 41544,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/unsupported-native-capability.smemp",
+      "sha256": "3c02db509a3115a50732c9018e369d78e12feeb1fcea836aff5eeafc5d59d840",
+      "bytes": 41570,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/whole-file-limit.smemp",
+      "sha256": "186acb405fb2c52eff17a19a9f23ffdb615708735f2711dad4f329b1d42c0748",
+      "bytes": 32,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/zero-members.smemp",
+      "sha256": "531258050dd619d64f5022b6643f63acb822b16590249bf6d2c19c321a077933",
+      "bytes": 38846,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-file-v1/zip-not-portable.smemp",
+      "sha256": "34928848cbb94582307f7c0bb49def1bab64989814a44a41024b386da060a23f",
+      "bytes": 41642,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/fixtures/portable-memory-view-v1.json",
+      "sha256": "ba45232a766f2d9cb713f8196701d588eeb4ce9bf41f09cf7cf1438872796ecc",
+      "bytes": 13418,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/profiles/macpaw-portable-memory/1.1.0-f341f0703d73/pin.json",
+      "sha256": "c2ee6b62e2185b34571b1b725a417a74a6a47ee4babf7a1e6d3e3b6fa8ec4c78",
+      "bytes": 24954,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/README.md",
+      "sha256": "ca02fa244a32a22ca5cad6fa07a7c1618e8c439a5a4bc0ea040c29f869fd6cba",
+      "bytes": 1334,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/__main__.py",
+      "sha256": "8788a1b4e47f5537e350d0c924e2bf59d0a7c1a637270371900a1826456e36f2",
+      "bytes": 43,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/cases.json",
+      "sha256": "21c5bd91f7d740d7a0caed50d0d0c9614ed6bc9fb8af94c6d4a6d52e8ca002b4",
+      "bytes": 27418,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/context/request.json",
+      "sha256": "5c9ce9298eb77291283067c8798c2789b0acb29e3fb7ea58103af9a30b604d1d",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/context/source.json",
+      "sha256": "c1d556220ed4c8005d837a7f1c7686e39be20f531786489c6e4b2b6bfe5fc97c",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/CHECKSUMS",
+      "sha256": "b96e169ea8bf9584769668b864147fb5565d44c382b8122236eb19c8d94b1410",
+      "bytes": 1648,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/audit/log.jsonl",
+      "sha256": "98045248033dd69cedd3c81298234cdfd51e84ae6db424f6920a18832aba38e3",
+      "bytes": 83,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/audit/tombstones.jsonl",
+      "sha256": "c9d463b8e89e863a4be81f37c13a43e140be12b8dc3f8b89de38385c358c2a91",
+      "bytes": 323,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/embeddings/public.model.vec",
+      "sha256": "942e1e2a66a427b6551732f758bc314f22b9cdec9365a3425c9184de299392b5",
+      "bytes": 3,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/category.jsonl",
+      "sha256": "5ac0d87d560b54461986cce85c6f46197faf650458617aa1cc49b8ff0a13f5f7",
+      "bytes": 45,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/chunk.jsonl",
+      "sha256": "a05809ec8c14c09ac5314f4408189c156ad13891539ea8eb63c5568394acaecb",
+      "bytes": 95,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/community.jsonl",
+      "sha256": "fec224d1613c1b825d67ee0f1033cc2543164a4a7b47a54b87b837fbc267da5d",
+      "bytes": 88,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/context.jsonl",
+      "sha256": "33964ed06119edb699762b483c5e99aeca4200e46092ba59f58eb126d10f8dfb",
+      "bytes": 88,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/core.jsonl",
+      "sha256": "b57a3a81d3a1a90a62ba933830620d09aa76d861a14386df277abfa65c4ad721",
+      "bytes": 62,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/edge.jsonl",
+      "sha256": "0c4fbe24fa7c1768452c8f18984870b5a3a63633fc1982a20cbf041fc559baa1",
+      "bytes": 213,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/entity.jsonl",
+      "sha256": "a021d135ac6d410fc5cc80234782485a73e26760d170e79933d89df42c85c5e5",
+      "bytes": 149,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/episode.jsonl",
+      "sha256": "8f0444b4b171bc6848bfbaf683bd56f0c12e1add4c69ccd2db6b0f6f05f8774b",
+      "bytes": 478,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/episodeLink.jsonl",
+      "sha256": "c7d595d913c9f5ab82187b507ee820a0954aa12d36d5e494fe230c10d930041b",
+      "bytes": 89,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/fact.jsonl",
+      "sha256": "114d3d4ba80be43e3b2e9f7a3d0ba34bdd6c620259571bd84e4be8c8959232c0",
+      "bytes": 219,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/factLink.jsonl",
+      "sha256": "9463db46635b6a26021f8a0b660f89ff7be46f715211f164359d31c82be0f09a",
+      "bytes": 99,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/preference.jsonl",
+      "sha256": "de0c3c3ff501411ff4e8abc51957041761a24a416111364a03b4841aebb69cb8",
+      "bytes": 40,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/procedure.jsonl",
+      "sha256": "4e1055975c9ad9529bc9d1a445d641c37d2a28366d787ed12e8cb214defa1f46",
+      "bytes": 124,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/resource.jsonl",
+      "sha256": "fc95d9e150d468beb3786596cdf5fbefbf2e9e1916c33ea688e23f4ebc6942c1",
+      "bytes": 181,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/secretRef.jsonl",
+      "sha256": "b822da88158b9c11d2cf0053df5b67f2e1440407828bb9fb1b2ad2765e24e5db",
+      "bytes": 187,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/items/vendorKind.jsonl",
+      "sha256": "efa8c5dfe88fcf66e828fcf35e012964a3bef90f0766eda06c513b4bdcb80069",
+      "bytes": 61,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/foreign/manifest.json",
+      "sha256": "fc6fa709301dadee5d0a0c8b04c9db772d56058e5115ff56eac7d2398ff4cbd3",
+      "bytes": 2945,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/selected/note.md",
+      "sha256": "f2e4c552e230d1b884ae4824797c83d2ad442a414e4008bf16dfbee493b48f65",
+      "bytes": 76,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/directories/selected/smem-markdown-manifest.json",
+      "sha256": "b5539f32d96e7ebd2fdbc73257452d0794cdb44aba943c145001ceffe1401bf7",
+      "bytes": 264,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-jsonl.dat",
+      "sha256": "e218308b84ead0fc5ab03c41291668993bb047bb5ef001f65022ace3da31df3e",
+      "bytes": 36233,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-markdown.dat",
+      "sha256": "c05607e93e9b045b8fc69e099cbd523ecc7091adfd65354da4488f133f388f2d",
+      "bytes": 81569,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-badge.json",
+      "sha256": "bd892ca309abfc309301c2ad7d4c06153f3a25b06c72e995a72cb81a0acbbd62",
+      "bytes": 6030,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-bool-as-number.json",
+      "sha256": "b785ed7f7d860951db5c7be21c538503664727e69cf3bfb827640db06a26a386",
+      "bytes": 6026,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-extra.json",
+      "sha256": "c1e9dfb580991588eeae1d8c66b0081f54b68136ae9cb8bfd2250a105f8ad793",
+      "bytes": 6043,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-findings.json",
+      "sha256": "da0e994b1530da4f2c155f628ea94a35b19243c0cc326df378846da7687fd941",
+      "bytes": 4941,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-hash.json",
+      "sha256": "a0a16e277c22e41f08481c909f4689e6a896b55e458add7d2c491036cd5f2107",
+      "bytes": 6030,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-id.json",
+      "sha256": "8f45283597ef342c78137b0b066732e0776bf98389b0e97c4b564dcc53f2f513",
+      "bytes": 6030,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-losses.json",
+      "sha256": "c885e6ec4b7d4918c802eae9af5b9e27be996c68dd49909f663a66eb4b5937a7",
+      "bytes": 6061,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-native-flag.json",
+      "sha256": "f897b996389dc7b8fe08048d2e5678ca249d6b279a340e7cb46093b2e9c69c76",
+      "bytes": 6029,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-privacy-flag.json",
+      "sha256": "646487eceaa57560818d5bc92a9e178d91693d078a9d1c563dd54127bc86cff8",
+      "bytes": 6029,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-request.json",
+      "sha256": "ddddadb784a7d53939ac83bdec9c4c4434ff5ac22f6001a9cbdc67a66fa3ca54",
+      "bytes": 6030,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-plan-status.json",
+      "sha256": "e6826324c1d067205aa354cf7cba494a9edc811d40979a9ce59e03f90d3934a8",
+      "bytes": 6022,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/bad-prefix.jsonl",
+      "sha256": "5e211e8355e4e50da98274b040d6966c05ae51bc92481532509451e640c5e8f4",
+      "bytes": 36234,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/carrier.json",
+      "sha256": "fe713c0739bc7bd3ecd88e5da75b307a2eed7a816c309f2505bc857f50611206",
+      "bytes": 51711,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/carrier.jsonl",
+      "sha256": "1a601f4e40c0b6f6f6d497e2bd343419638f8e167cdb895343ed6074d7bb3694",
+      "bytes": 36234,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/carrier.markdown",
+      "sha256": "b0b7b23fe9b08ce94a43789a5506590b1fd37a81030011948150219594d40692",
+      "bytes": 81569,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/assets/d22101871533bae32fa90c9d51addded74d2ca858c8008afcac94756c3bfa0d8.bin",
+      "sha256": "d22101871533bae32fa90c9d51addded74d2ca858c8008afcac94756c3bfa0d8",
+      "bytes": 25,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/data.json",
+      "sha256": "fe713c0739bc7bd3ecd88e5da75b307a2eed7a816c309f2505bc857f50611206",
+      "bytes": 51711,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/smem.directory.json",
+      "sha256": "709d894b5348b28cc5ac030459ce9668c1dc5b1560f66b46313cc9b3fb7dc6b6",
+      "bytes": 3304,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/010cdc1b52312d1d76870cc1b8dc4cbf6ed8c7a49e11c8794fa13d30b05080ff.md",
+      "sha256": "4bbbf051d549d24f7246793b43ea708e1eed90912be89965adb389b74a6a8791",
+      "bytes": 241,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/0379d7c142b7d74ab0d63fb9e6e679a56473c7c228de8cd2ff116de2330482f7.md",
+      "sha256": "35715b2eebc6fc615183f165b621da714d1725854dbbf9a941051a657e362ddc",
+      "bytes": 232,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/08b634a29fcc58d642b1ebfbe5ad49e1b42d0695b6028490ead099d429b713b5.md",
+      "sha256": "2a75d4915c0ad83fd30858aee2075cd5e502a0a75a1d39ca346b075c7e6b8d75",
+      "bytes": 235,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/1be3c24ddc067e3b9402f3477f31d3cffefbde3aedcac277d09df672c6462e82.md",
+      "sha256": "6766cb61bbd2533e5047470c625dcc606e4e13ef9d016c906f6777a1892521c9",
+      "bytes": 226,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/300e79f95e043c2604d56ddb79ae18786549cb69dd12b7749bcbada431d27545.md",
+      "sha256": "b23c70df1e7eaf946336dd44b1a012883b104dff37e4bafa20234f68abd68862",
+      "bytes": 244,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/721167943e185a5805753fb55ad98f139e2f980364fe54fa11267fddae0d031b.md",
+      "sha256": "aa891407afff1d03b8ea7a5159f6f946aba76b191e887ed8ca9d105202dcbb5c",
+      "bytes": 241,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/8922fd9efc81ce05ef8818fcfcdce8132c0732d5055e097fad82e9bfe02d1d40.md",
+      "sha256": "41f6b10b2ad52a66b257337ec55bce5e2e1c63722248dfa95af3aa702d3fc66f",
+      "bytes": 217,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/9baf3834a51ef47a52e0408e7556aa3ee4cc9cbbf62e39ab02fdeaf2d0f23e1f.md",
+      "sha256": "321df4b3f065f2d30663a66f61f1a094e8fa178fb20a790dcd2df33d7b0f6896",
+      "bytes": 256,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/a26518879dfce45057ad3751cf47bf54c199f9e58314ab0639b92637be20e47c.md",
+      "sha256": "02e6497d8eb1322d8f7b4787f1c9e8fbaf3e1fa45d06873034e427eefea2496e",
+      "bytes": 220,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/d940fcd090275ce3f608d485900c35797e64504322a6b3e86cf6f971c70dc7a6.md",
+      "sha256": "01ce834f4ae7c2122eaf19356b6af14227a8fc945c3087bbfb2127b8424beb33",
+      "bytes": 235,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/e1e36bb30d9308b696b2e913270ad4140ab443104268c8fa526abcc98106393a.md",
+      "sha256": "d25eef5f2adce8dda3b452c37d7eb8a5b2c82a0c0254617abc59e7f4bf5f1fbe",
+      "bytes": 256,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/directory/views/e373f7e554574a896d38520967c96b851f7d85cb653a905bbb6fb702e8366fc1.md",
+      "sha256": "d82fc466fc079949fcbf8454ff9170afe0129e4f5860b8cd119db48ec8312906",
+      "bytes": 232,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-ancestors.json",
+      "sha256": "53bf975f6ddd784359cbe6fa2cc97aa4d4b74927c4da4759d01ae95ef7c0db3d",
+      "bytes": 2490,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-full.json",
+      "sha256": "1afef735ef9bd8c6c26241afcf1da98146f953104a0a54db803eee712228f5a2",
+      "bytes": 6031,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-missing-dataset.json",
+      "sha256": "349a3a186e970cdedfed0e0815d2bbf517270668fcaabca4560d38b126bf3185",
+      "bytes": 6175,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-reordered.json",
+      "sha256": "fac680cc74e14d04f66b524cb11fd38f4674111cb5fb84d7200048b46a9642f8",
+      "bytes": 6030,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-stale-transitive.json",
+      "sha256": "3c29625087679dcc6f2f0b4dd202a913b25338e6914dcd9b25dfef1f3f3ba806",
+      "bytes": 6162,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-subset-blocked.json",
+      "sha256": "0d3da877fbdde0947cab92f9783fc948324c1f3d696d22b5a63423b50af53d68",
+      "bytes": 2599,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-text.json",
+      "sha256": "2ee5b611d6546e687786e71d90fde578eef1241ffabc1bdc27f1341865d3ae3a",
+      "bytes": 6462,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/plan-unresolved-graph.json",
+      "sha256": "84a3c87fc577c6499bd8a24b52fcfc5d6b846e9c0e537a2f7428680d5d9ca260",
+      "bytes": 6301,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated/platform-exchange.json",
+      "sha256": "4c466dd0537a00ea2607dc88da5201295b6b6e6634a2cfcf94f0e94fd9cfdfa2",
+      "bytes": 36914,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-ancestors-request.json",
+      "sha256": "9c40c72162855a370ac5d0feb6eab0ef8d8e83427f3ee17640dce0bf2b0b6d86",
+      "bytes": 275,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-ancestors-source.json",
+      "sha256": "c1d556220ed4c8005d837a7f1c7686e39be20f531786489c6e4b2b6bfe5fc97c",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-full-request.json",
+      "sha256": "5c9ce9298eb77291283067c8798c2789b0acb29e3fb7ea58103af9a30b604d1d",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-full-source.json",
+      "sha256": "c1d556220ed4c8005d837a7f1c7686e39be20f531786489c6e4b2b6bfe5fc97c",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-missing-dataset-request.json",
+      "sha256": "5c9ce9298eb77291283067c8798c2789b0acb29e3fb7ea58103af9a30b604d1d",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-missing-dataset-source.json",
+      "sha256": "c2c8fd15bf5f38c3624370d71906fcf2e6e5060907aaccc40e1864c6011642fc",
+      "bytes": 30698,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-stale-transitive-request.json",
+      "sha256": "5c9ce9298eb77291283067c8798c2789b0acb29e3fb7ea58103af9a30b604d1d",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-stale-transitive-source.json",
+      "sha256": "19371e69950e9f1a5f1d4191d7146a39d976fd59abf8c15845dc70f087be1562",
+      "bytes": 30709,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-subset-blocked-request.json",
+      "sha256": "858bff8d75b989d04b94228d433d3e5f34eac7e80367b6195e034044eba17da8",
+      "bytes": 262,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-subset-blocked-source.json",
+      "sha256": "c1d556220ed4c8005d837a7f1c7686e39be20f531786489c6e4b2b6bfe5fc97c",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-text-request.json",
+      "sha256": "5ccf8885b5f5319a75067c5edbcaaa712d15ca6c862777187537026163dc3079",
+      "bytes": 2062,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-text-source.json",
+      "sha256": "c1d556220ed4c8005d837a7f1c7686e39be20f531786489c6e4b2b6bfe5fc97c",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-unresolved-graph-request.json",
+      "sha256": "5c9ce9298eb77291283067c8798c2789b0acb29e3fb7ea58103af9a30b604d1d",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/generated-context/plan-unresolved-graph-source.json",
+      "sha256": "77c4698f6c2f6f4771e7a4e36de9821a64569d8dc59b019995db56ff1b45ec89",
+      "bytes": 30700,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-duplicate.json",
+      "sha256": "70b36d61b688296687bb412f52278015cb3be46247945c0b9d44ffaad854c155",
+      "bytes": 16515,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-external-inert.json",
+      "sha256": "abba5d6c2f49da845701eabe9eea9f78b5560d77b9c4811a936215f66ad704d8",
+      "bytes": 16344,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-hash.json",
+      "sha256": "ada47a8ad37075f73b6acc2e1d26bfaa8007dd6dc4a206bab28dfd95e59720aa",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-omitted.json",
+      "sha256": "f23530ccf09cf41c18f78e3fff4561f05406b72e0213db0b16ab6d3b39cea377",
+      "bytes": 16293,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-presence.json",
+      "sha256": "59121aee24e53083863c5e8b04639ec93475c941c575eb4fe14a29bf15eb9c65",
+      "bytes": 16311,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-reference.json",
+      "sha256": "9134c480cee20406e720e9ba90152fbcf54d77e81816b075202174793ed3473d",
+      "bytes": 16378,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/asset-size.json",
+      "sha256": "9e94fb94726df67c64e66d1554d60a0c4429bd7c2ca708178587affdf3203ae2",
+      "bytes": 16311,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/bad-time-unit.json",
+      "sha256": "3d16ef114c529c5b6662e7740f03965865f9ab6b1fc04d9d1348415540f41675",
+      "bytes": 16314,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/binary-padding.json",
+      "sha256": "d03982655e4897dfddaeabcda154855fc677438690d96fabdc81fdea2a8fb788",
+      "bytes": 16351,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/bom.json",
+      "sha256": "c4f6b577ed56cf7fd0a14b55b60fc4cbc37934154221540a19618bd085c02070",
+      "bytes": 16315,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/bool-number.json",
+      "sha256": "bbdc15555e70e5f07bf43b237ffcdea6a1cbf688868b834c4ca2b16885b5bc4c",
+      "bytes": 16345,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/boolean-version.json",
+      "sha256": "6f11ce86f2273789f5a71062eca16a8d02d6e63143c2e6fd992725c3715401c4",
+      "bytes": 16315,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/control-identity.json",
+      "sha256": "c6a31ac8a0fbf67858eb88f056e2ad674a611bc56c305cbf15235ded9ab98895",
+      "bytes": 16304,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/core-empty.json",
+      "sha256": "dda719baccadc49d302d508eb404bc13fcf520389939caae8effa0daa31fb6c7",
+      "bytes": 167,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/core-valid-rich.json",
+      "sha256": "db45e38d6963a996420b4e2846fa3f6ede904fbcbf8d6a9c080bf929e36d51e5",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/deep-json.json",
+      "sha256": "38e8171f97f9f0f121d82bfc254dacf1348a049b3aaa7ae36344e1cf0e19f889",
+      "bytes": 195,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/duplicate-capability.json",
+      "sha256": "fb0d7e11398b640e3229b6cfb511d161c72241b96bdb02ea3e8448dd5471fbe5",
+      "bytes": 16325,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/duplicate-escaped.json",
+      "sha256": "6ece28f021cff2adcc881496e045332ff02ab8fbf83fe8256683a0c4b43995a1",
+      "bytes": 32,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/duplicate-object.json",
+      "sha256": "4362ccf3a5c6f23e01774f065d101a9e0917319086f8c356985f48bd19133a86",
+      "bytes": 17433,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/duplicate-revision.json",
+      "sha256": "0bf6f5ee7e4f4f273dff76bd7d6fb5fcc28854eb89b5a29bf71656e54afa3758",
+      "bytes": 17086,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/duplicate-scope.json",
+      "sha256": "01861ca798dbcd3ffc5bdbdaf9e05a5b76b9473764499f159882870b53d6a7da",
+      "bytes": 16420,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/empty-binary.json",
+      "sha256": "8c02a0b3611f6e9f4bb2597391ffcb38432cf08eed4105d9f1576ca71db2f1f0",
+      "bytes": 16348,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/empty-identity.json",
+      "sha256": "a1221520dd7f3858703326d9b316cc3236d52a6b14059777ee8ac13c1433e278",
+      "bytes": 16299,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/empty-predicate.json",
+      "sha256": "72caf018e101f1178770974b02a95f24853f6330e04c5d79ca20936b7666d0f3",
+      "bytes": 16308,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/empty-revision.json",
+      "sha256": "54669e2ab8a1c6d87a3760b57781d4d4d8256fd747fc1cfd132ebd7051dc9b35",
+      "bytes": 16310,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/evidence-missing.json",
+      "sha256": "c25cdc0c9aa332d4fc5372014439b546f92bfd07da198d4d10ebb63a7fa3de2d",
+      "bytes": 16305,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/evidence-revision.json",
+      "sha256": "f53e93473543be4aa11a91f964cf1ac57991425f6b499d0fc08ba48c1c1ec7b6",
+      "bytes": 16316,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/evidence-unresolved-inert.json",
+      "sha256": "e968ccce74012d44e9133daa68ad8bd36f10d50b1476b6fe9aba4c84a2eea800",
+      "bytes": 16304,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/extension-duplicate.json",
+      "sha256": "a9e9a51be09ec61ee428718a07e6450fc26a7d51210e221c864b95df6000fcd5",
+      "bytes": 16565,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/extension-hash.json",
+      "sha256": "b5549253f2190202b72722119b20c2c9d5c92283d8a771ee5bf3d7bbcb358d6e",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/extension-required.json",
+      "sha256": "31831967ecc4a43ce02dc0e5db66dbaa98f2e6c52653f83442c770d75b5bd82d",
+      "bytes": 16311,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/extension-unknown-inert.json",
+      "sha256": "db45e38d6963a996420b4e2846fa3f6ede904fbcbf8d6a9c080bf929e36d51e5",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/float-nan.json",
+      "sha256": "c0c22ef6499a137bfcb98ed04e4687304b2265adc4d8fed776d04355ee023e25",
+      "bytes": 16365,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/float-negative-zero.json",
+      "sha256": "ff6a11aa65ea45ab79f877d4cd4c9348c415f34b074b7d6e8cc69056bc50ca9c",
+      "bytes": 16365,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/float-upper.json",
+      "sha256": "2334a5ec983254279354c7ec398f8c65b6022ef3d7bd5ee00cf23ef523dc0e37",
+      "bytes": 16365,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/fraction-version.json",
+      "sha256": "57abe0d840ec4ca46e36cd24bac9c3320dc73406dff04ea7b01c3584ff877f63",
+      "bytes": 16314,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/future-core.json",
+      "sha256": "bf1f098e8d6a21b8dd6984afd2f2f967f1de99ab7bbe0647a97dee7d843e3032",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/huge-decimal.json",
+      "sha256": "4232fd8ea8b1a303335ccc840fe279973a164986f95cbf3a907258ff944bfcb5",
+      "bytes": 16355,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/huge-integer.json",
+      "sha256": "6fc6c6df317e7bf976a1deb959822018f3a76deb2edb60665ddfbcd558023c4c",
+      "bytes": 16378,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/integer-exponent.json",
+      "sha256": "5b20e2480fcc6d9df5b2dfe59b22239760e34be73667196e985a9dceed4246ba",
+      "bytes": 16352,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/integer-fraction.json",
+      "sha256": "7605957aa353e566fd3295d5f41ed7f9e082e0c660e468c3f4a9dd97793c81db",
+      "bytes": 16352,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/invalid-decimal.json",
+      "sha256": "6a5f54d979f74bfb25896a9f60ee20d08090cd4a1f9d150a5939778cee250004",
+      "bytes": 16357,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/invalid-utf8.json",
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+      "bytes": 1,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/missing-core-capability.json",
+      "sha256": "d5bf8f316a6e958b24e39e0f8dd4ad628dd851b033a4d9f54045b0248323cf84",
+      "bytes": 16300,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/missing-optional.json",
+      "sha256": "399d8ed7fe9c701b4dc6034b288dc64767fcde49905eb8ffaf760dab40249afd",
+      "bytes": 9244,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/nan-token.json",
+      "sha256": "50f6f985e57e457a05aa5b5cbb99b534e5e0ddac9be6cb8773951d03815bde42",
+      "bytes": 15,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/native-capability.json",
+      "sha256": "adb33618b5b3d7c8f630bd1d7d402b33634141e4b6b1897086aebd2a429060ab",
+      "bytes": 16333,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/native-rejected.json",
+      "sha256": "7cffbd04618d290b25c0162137f0fbe01e9f6c2a210f2dcbe396c290da7a02a2",
+      "bytes": 192,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/negative-zero.json",
+      "sha256": "9f0037233f488732fd538d2f21ed7b7a6e909e930f9c27971e0b044fba1fa545",
+      "bytes": 16354,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/no-revisions.json",
+      "sha256": "f1db09b6131afcf738337f4719ed0bf2db8d40d2f9d9967dee98803eff89dde5",
+      "bytes": 15539,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/non-calendar-time-inert.json",
+      "sha256": "77020fb27be496258942d5a25053acd249a57aeba12ee1190ed020c5a4903dc4",
+      "bytes": 16316,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/null-explicit.json",
+      "sha256": "464cf9d1d7ce454f1f584fd4912bc11938668d08fed515c9a8cc2d7ad34c1fba",
+      "bytes": 16348,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/null-invalid.json",
+      "sha256": "d5162c85860a25491b5c354fc2277c126a86c88d7d643060a0e1a84949199179",
+      "bytes": 16349,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-ancestry-coverage.json",
+      "sha256": "00115da5863815ad0579dab99c2112abde30e0c024115f7398d5c4cb0c4a14b8",
+      "bytes": 30666,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-ancestry-cycle.json",
+      "sha256": "aa28e4b126d3912417f4e4cb3d04e9fa5a5ebb56b12a1f07b0adb7d8381bb70d",
+      "bytes": 30705,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-ancestry-missing.json",
+      "sha256": "2ce16cf0191ee75fe968c21bf4d4524cb2448b1b87afeb512a55b323ef2ccb5a",
+      "bytes": 30705,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-dependency-external-inert.json",
+      "sha256": "7bfa75e22f1d2227139b6b12f91c254c769c24b589d4c83d2c1f90ca2952aaee",
+      "bytes": 30700,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-dependency-kind.json",
+      "sha256": "e0b306526965e5fa961d4facdbbba416dc837ec26e056aaa0fb7ff8b3df65ac8",
+      "bytes": 30689,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-dependency-missing.json",
+      "sha256": "5507b0ed573e80c2ae42373e4b75db17d654734e370201740f96b0a19a7841a7",
+      "bytes": 30705,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-duplicate-record.json",
+      "sha256": "0c95f15d4f93bc9c1a828627636c6a758ad6725bb33c3fb9fe361184d57db5e3",
+      "bytes": 30699,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-extra.json",
+      "sha256": "f293d681300983bb38d1317e8b3b1de8a02f5329f0271927b7845332793b77d3",
+      "bytes": 30716,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-future.json",
+      "sha256": "d85b6dd4f7031c764ef1cb8c15a93782fa0c787d4bd75cda306da036e011431b",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-graph-lineage.json",
+      "sha256": "fe385bed6a55469880c28d440fba3a2426b86e8b999a580b55191a1e5e84cc4f",
+      "bytes": 30567,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-history-duplicate.json",
+      "sha256": "6df35263dfaca0bb8c02539292d55fa61344e7380e665f486bb4d2ea8ac87839",
+      "bytes": 30835,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-kind.json",
+      "sha256": "b7577d3403db32fe8315e03afabdc287592735b4e3f2fa68b93e47ea0fa98711",
+      "bytes": 30699,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-no-tests.json",
+      "sha256": "8a3ceab8a8576933c4d03d2b40617c665a324dab8d7535bf2151aca34521d23b",
+      "bytes": 30318,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-original-lineage.json",
+      "sha256": "605515b428bd76c70be3ec2248fab4553b02d119e027a2f6409db9b2ad0e5c3f",
+      "bytes": 30702,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-representation-cycle.json",
+      "sha256": "6a2078f9adc873a8704171cc2d9601a78f98418bfb2d697dbfc927bd8bb853e3",
+      "bytes": 30709,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-representation-duplicate.json",
+      "sha256": "9ae8d0dd8592768800cd56998f0810d38898c79c205effe740af51e44fbcd91f",
+      "bytes": 31237,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-representation-missing.json",
+      "sha256": "27a346841952a406f540f4cf95ce4e34103f8a2bcd49c31ccda4602c2ab87199",
+      "bytes": 30709,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-test-binding.json",
+      "sha256": "3876be007ff7a3b563f7363ee7d9c5764998e17ff91f60ab808bce5ceb1fbda1",
+      "bytes": 30639,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-test-not-run.json",
+      "sha256": "686faad5d477b05cdcfbebd8a180f024aa7dd92131aa3703c4af1cf8cf5d0349",
+      "bytes": 30640,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-training-missing.json",
+      "sha256": "1c8c6ec47b845ae20e42fb3f7aaec9848d4c30412b53c0d175ba053933641609",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-unavailable-valid.json",
+      "sha256": "b7a809bb3b266a47dd8bf7f2fb0e6572f4632d2c63398f0d3c03e4b721cc6dfb",
+      "bytes": 30495,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-unsupported-valid.json",
+      "sha256": "60f5f7e5b0f2d5cbae6b60da89dfea5035f0996b4b1a331fd013d9d883b3c4a2",
+      "bytes": 30490,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-valid.json",
+      "sha256": "c1d556220ed4c8005d837a7f1c7686e39be20f531786489c6e4b2b6bfe5fc97c",
+      "bytes": 30701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/platform-vector-binding.json",
+      "sha256": "7beacfd024ff8092b7ec39650b669b5d8ea6416ed2e324ced4357d91dea049e6",
+      "bytes": 30699,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/raw-base64.json",
+      "sha256": "0e2057af178f12d26404db327e737b2bafd5c416fc949b612c5b61f4d20a2781",
+      "bytes": 16266,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/raw-hash.json",
+      "sha256": "408e79acd20a7b930806bd0e19a626ab4ec1f56f6c4c8fdd8fd3f7b013470e38",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/raw-media.json",
+      "sha256": "d4f49b8020a8aea327c4478206fe672483c509f4223b4c4eb03e7f1dc97a880e",
+      "bytes": 16302,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/relation-duplicate.json",
+      "sha256": "b1cfdfa47f396889e5e33270ee48493c4240e8913e0413be4909e84639e52cc3",
+      "bytes": 16656,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/relation-id-object-separate.json",
+      "sha256": "333cfeb140ed56fcd8584e0ac43ee51223522b88faa3aa97ace58801ef7a7327",
+      "bytes": 16315,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/relation-missing.json",
+      "sha256": "054735d9d02a64b6ca73648ffdd50da708d0009916f8c3f00927e39efacbb200",
+      "bytes": 16300,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/relation-unresolved-inert.json",
+      "sha256": "d94dce2a16aef768042351a8912f3a60473c50d9a0db4ec4967819bec4c753bf",
+      "bytes": 16299,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/request-duplicate.json",
+      "sha256": "b3198bb89f6b21cf3460e248ad615bfd9aca470af779ced2736027ec8a2b5e2f",
+      "bytes": 2198,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/request-empty.json",
+      "sha256": "0c05e83a6280020678ecf600c1aafd4a26726c69dfe5e05003ac00cd82c533b9",
+      "bytes": 541,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/request-external-selection.json",
+      "sha256": "81630b4f707bd57c53628be4a016b11c41a5c98d367cf600ee9c8da555c3d2ce",
+      "bytes": 2068,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/request-future.json",
+      "sha256": "7f2ab739e2d3948b18fd6ebfb1d171b64d8794f68be84611af5c24a4db06d1c8",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/request-unknown-representation.json",
+      "sha256": "09e9b0be5d6a295c4eeb1af7a5a5b31eb9d28652b6514bc10c7ae58bc8a79e37",
+      "bytes": 2078,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/request-valid.json",
+      "sha256": "5c9ce9298eb77291283067c8798c2789b0acb29e3fb7ea58103af9a30b604d1d",
+      "bytes": 2069,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/root-extra.json",
+      "sha256": "d41f7c29fd2ff7de1c63b395bf702e4d4218f2d1296045c6b4e41e3d1c92e76c",
+      "bytes": 16325,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/root-missing.json",
+      "sha256": "6750a675420eba7ad29846475d0406d8bf14462d6dfab1fd939a1d74b998df9f",
+      "bytes": 1347,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/scope-delete.json",
+      "sha256": "e7028d981210adf673f7bd90c7aa58c434b19cbe4a6b5bb12bd83b89e2005f5b",
+      "bytes": 16311,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/scope-missing.json",
+      "sha256": "280c791c5e1bfb0d222d6149bc4a52d0beaf05964796bcd4a360f0b786290e9a",
+      "bytes": 16303,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/surrogate.json",
+      "sha256": "a8b05779e772a7a6905a0d80a0a846af580c659ddc6ff8a9008f26b234dc1d19",
+      "bytes": 16288,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/trailing-json.json",
+      "sha256": "360aa572f5fb0762a73a11f406175b831162f2c6aa460150f91d5f577a4693c6",
+      "bytes": 16314,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/typed-depth.json",
+      "sha256": "70ca58e2d81b3726f13f5c988b2f92b4341658baf44ab83fb5e47d2a7c730144",
+      "bytes": 17253,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/unknown-capability.json",
+      "sha256": "58d94127af6b825ab08e48486d52f4870eda679333d5669e4d5441f746d0ee79",
+      "bytes": 16323,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/unknown-current.json",
+      "sha256": "fb0e65ad5b10e7eb49a6629575b2fca0b4ff965fbaa9d9525eae938e04af79d5",
+      "bytes": 16317,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/unknown-kind.json",
+      "sha256": "6f7153b220a792bd093a435774dcfe67646ed5ff604f808bdd1eb596d543583d",
+      "bytes": 16313,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/unknown-value-type.json",
+      "sha256": "91146c3ec3426a4481cc43d803ea9d9db1d75e9fb2a33bead8da3b84765e6de4",
+      "bytes": 16354,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-digest.json",
+      "sha256": "710c55c6b79eb832ee7308c72b2e3cfc4a25df9b4844053cdc67b00abbbcbbfc",
+      "bytes": 16292,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-distinct-preprocessing.json",
+      "sha256": "6e2f291f096e1d07ef1b4b91d52e4cb383294513fa15bf33969e9f4a1c4d0ffb",
+      "bytes": 16604,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-duplicate.json",
+      "sha256": "1a5299814228adcdd9fdedc472d5f00a6f9e0c010dabe611f3c64d58c8b59053",
+      "bytes": 16602,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-encoding.json",
+      "sha256": "b38dc6329e9a421d7ff95f04c752b2c1e93943196471be91831a5839e010aa94",
+      "bytes": 16314,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-model.json",
+      "sha256": "6e9ce0904078dbf5b11fa250a63cf3afea8c4c50c962216851709b76c50994da",
+      "bytes": 16289,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-nan.json",
+      "sha256": "32fabc101135b7fce85de2d6f3bc7fb4b69c1f3b1e7a9a4856f3663f26ef9528",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-over.json",
+      "sha256": "089ab4dafd22a5a164f6e31ad0f4d2f6c5b86a8154eb7cb8795726389d8407bc",
+      "bytes": 16316,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-revision.json",
+      "sha256": "1e573378d94ca627678b91b7c79f918066beb824423116eb339dc5cde7413105",
+      "bytes": 16316,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-size.json",
+      "sha256": "5f779d5747f6110188f648da95ed652553fb66ad1d889d401a75a1c1199f8a7f",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-subject.json",
+      "sha256": "e7f733108dc35d9bb324b1f783db81be2f2ffa8e98d28f40b6f1d54a85fa79a2",
+      "bytes": 16300,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus/inputs/vector-zero.json",
+      "sha256": "a20afc714fda35a1af507f0c01033bf78860b4121e055803466286493350c454",
+      "bytes": 16312,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/corpus-inventory.json",
+      "sha256": "2e72074a0640b48711f739e8299a2058b4a6f818b6331473e56dd44c2f8047dc",
+      "bytes": 33034,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/profiles.json",
+      "sha256": "fca6b6d51df957688f91869e77264d9ab924baa3f6da0f84c0c3930af6a7a1aa",
+      "bytes": 1583,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/report.schema.json",
+      "sha256": "c6fc971f942cc14dc2366757fb856f68e7aeb99029f6574b3b80da52319cea6a",
+      "bytes": 4948,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/__init__.py",
+      "sha256": "708dabedaed1403fa072bf52b90f5ae90dfa73fc438ea467fc5e263c91822b74",
+      "bytes": 217,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/api.py",
+      "sha256": "0c7bfceadd5d4b8d8c3aa83efd65e7e0445477f01b5012562deddedb0fa979b2",
+      "bytes": 6631,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/base.py",
+      "sha256": "712d4a27f9590806d3cb9f260fdd2e26a7d5c61ead792dfcf5aafce2f4320de6",
+      "bytes": 7701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/cli.py",
+      "sha256": "f908f1e8fae27402107f4403ad15aa356f3494bdf2531c211bf3baf1d42a11ec",
+      "bytes": 1363,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/containers.py",
+      "sha256": "7ba6f3d3976899a897c7e89d15fc8d1f57f5134c2967bfb8c2cd8e37240b8b5a",
+      "bytes": 6226,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/exchange.py",
+      "sha256": "32d7fc904946a18450dee1e90f2ff64eff84e5bc92187dc880aa305f31c1916a",
+      "bytes": 11147,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/platform.py",
+      "sha256": "a1eff549af97695e9b1fd3de2f7972f772dc0c57de3f0db84c347dd74ee4c1a7",
+      "bytes": 17288,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/single_file.py",
+      "sha256": "12db5bcfcc606a33a5b6e91aef44ba6dbc1fe38d36ae1bae4f9950b13cd8b48b",
+      "bytes": 2629,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/tests/test_validator.py",
+      "sha256": "85252a08afaee9e098e63a6e1ed140cdda914bd105b5a3ea27f7edb48e7df74b",
+      "bytes": 4856,
+      "mode": 420
+    },
+    {
+      "path": "publication.json",
+      "sha256": "612b3ff8062d1be32aa1dad6cdea879b4ded9dc0a80c1f0263178356893d165f",
+      "bytes": 445,
+      "mode": 420
+    },
+    {
+      "path": "qualification.json",
+      "sha256": "cd2ad799297cfe021d295e79f9b72ea1989cfbc19f1340913eff02c62d0622cb",
+      "bytes": 3967,
+      "mode": 420
+    },
+    {
+      "path": "release.json",
+      "sha256": "67c9357265a148889433a3baffca80fa20f8216b6340ab4e1bb9d2598075d66f",
+      "bytes": 920,
+      "mode": 420
+    },
+    {
+      "path": "schemas/directory.schema.json",
+      "sha256": "d81002ddc59073ebb203eca97e5fabdd5963203280b8aa55038744a60d88d0f9",
+      "bytes": 3638,
+      "mode": 420
+    },
+    {
+      "path": "schemas/portable-memory-inspection.schema.json",
+      "sha256": "b20dfd11f4f1427ce257599523ae28dde12711cfea71f37e454ee8eb4dde5b41",
+      "bytes": 4141,
+      "mode": 420
+    },
+    {
+      "path": "schemas/portable-memory-view.schema.json",
+      "sha256": "69af0056e63ce68b994a4c1bcc3d1f92efe127501fb9c39ff14dc2295d022cb5",
+      "bytes": 498,
+      "mode": 420
+    },
+    {
+      "path": "smem-validate.pyz",
+      "sha256": "489f6ff1d73e17b2169e48cdacd02a1130fcb5bf831640c809bc340c8b7ddb76",
+      "bytes": 66399,
+      "mode": 420
+    },
+    {
+      "path": "third-party/dependency-license-inventory.json",
+      "sha256": "e6e9c087df9f9e34eb6694bc2d3147b7835253a99b46973d3c57669bf83b096d",
+      "bytes": 25336,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/anyhow/1.0.104/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/anyhow/1.0.104/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/base64/0.22.1/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/base64/0.22.1/LICENSE-MIT",
+      "sha256": "0dd882e53de11566d50f8e8e2d5a651bcf3fabee4987d70f306233cf39094ba7",
+      "bytes": 1076,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/bitflags/2.13.2/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/bitflags/2.13.2/LICENSE-MIT",
+      "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+      "bytes": 1071,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/block-buffer/0.10.4/LICENSE-APACHE",
+      "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "bytes": 10849,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/block-buffer/0.10.4/LICENSE-MIT",
+      "sha256": "d5c22aa3118d240e877ad41c5d9fa232f9c77d757d4aac0c2f943afc0a95e0ef",
+      "bytes": 1082,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/bumpalo/3.20.3/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/bumpalo/3.20.3/LICENSE-MIT",
+      "sha256": "65f94e99ddaf4f5d1782a6dae23f35d4293a9a01444a13135a6887017d353cee",
+      "bytes": 1059,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/cfg-if/1.0.5/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/cfg-if/1.0.5/LICENSE-MIT",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/cpufeatures/0.2.17/LICENSE-APACHE",
+      "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "bytes": 10849,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/cpufeatures/0.2.17/LICENSE-MIT",
+      "sha256": "ae9baa7beea910273c2f384c2a6b721fb7bd02bda3436074a1072e4ee689f985",
+      "bytes": 1082,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/crypto-common/0.1.7/LICENSE-APACHE",
+      "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "bytes": 10849,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/crypto-common/0.1.7/LICENSE-MIT",
+      "sha256": "3521672491a3479422d5fe1aca6645dd2984090f85da6e5205abfb18fb7a6897",
+      "bytes": 1065,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/digest/0.10.7/LICENSE-APACHE",
+      "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "bytes": 10849,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/digest/0.10.7/LICENSE-MIT",
+      "sha256": "9e0dfd2dd4173a530e238cb6adb37aa78c34c6bc7444e0e10c1ab5d8881f63ba",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/errno/0.3.14/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/errno/0.3.14/LICENSE-MIT",
+      "sha256": "8764a597675778ddfd4e25f81b08a05dbcf089ac05662df7613fe67f150e3aa2",
+      "bytes": 1054,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/fastrand/2.5.0/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/fastrand/2.5.0/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/futures-core/0.3.34/LICENSE-APACHE",
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+      "bytes": 10874,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/futures-core/0.3.34/LICENSE-MIT",
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+      "bytes": 1094,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/futures-task/0.3.34/LICENSE-APACHE",
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+      "bytes": 10874,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/futures-task/0.3.34/LICENSE-MIT",
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+      "bytes": 1094,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/futures-util/0.3.34/LICENSE-APACHE",
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+      "bytes": 10874,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/futures-util/0.3.34/LICENSE-MIT",
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+      "bytes": 1094,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/generic-array/0.14.7/LICENSE",
+      "sha256": "c09aae9d3c77b531f56351a9947bc7446511d6b025b3255312d3e3442a9a7583",
+      "bytes": 1107,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/getrandom/0.4.3/LICENSE-APACHE",
+      "sha256": "aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf",
+      "bytes": 10849,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/getrandom/0.4.3/LICENSE-MIT",
+      "sha256": "523a42c25d245dde9c015f882cec7f4555aad883382a6cf19b4b7d9b2cd5419b",
+      "bytes": 1130,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/itoa/1.0.18/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/itoa/1.0.18/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/js-sys/0.3.106/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/js-sys/0.3.106/LICENSE-MIT",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/libc/0.2.190/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/libc/0.2.190/LICENSE-MIT",
+      "sha256": "123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e",
+      "bytes": 1066,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/memchr/2.8.3/COPYING",
+      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
+      "bytes": 126,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/memchr/2.8.3/LICENSE-MIT",
+      "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
+      "bytes": 1081,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/memchr/2.8.3/UNLICENSE",
+      "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
+      "bytes": 1211,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/once_cell/1.21.4/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/once_cell/1.21.4/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/pin-project-lite/0.2.17/LICENSE-APACHE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "bytes": 10174,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/pin-project-lite/0.2.17/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/proc-macro2/1.0.107/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/proc-macro2/1.0.107/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/quote/1.0.47/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/quote/1.0.47/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/rustix/1.1.6/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/rustix/1.1.6/LICENSE-Apache-2.0_WITH_LLVM-exception",
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "bytes": 12243,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/rustix/1.1.6/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/rustversion/1.0.23/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/rustversion/1.0.23/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde/1.0.229/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde/1.0.229/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde_core/1.0.229/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde_core/1.0.229/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde_derive/1.0.229/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde_derive/1.0.229/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde_json/1.0.151/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/serde_json/1.0.151/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/sha2/0.10.9/LICENSE-APACHE",
+      "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "bytes": 10849,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/sha2/0.10.9/LICENSE-MIT",
+      "sha256": "b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1",
+      "bytes": 1138,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/slab/0.4.12/LICENSE",
+      "sha256": "8ce0830173fdac609dfb4ea603fdc002c2f4af0dc9b1a005653f5da9cf534b18",
+      "bytes": 1055,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/syn/3.0.6/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/syn/3.0.6/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/tempfile/3.27.0/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/tempfile/3.27.0/LICENSE-MIT",
+      "sha256": "8b427f5bc501764575e52ba4f9d95673cf8f6d80a86d0d06599852e1a9a20a36",
+      "bytes": 1056,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/typenum/1.20.1/LICENSE",
+      "sha256": "db11fec9946737df39ca3898d9cd8c10ec6f6c3a884a6802b0ad0b81b4e8f23a",
+      "bytes": 17,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/typenum/1.20.1/LICENSE-APACHE",
+      "sha256": "516b24e051bf5630880ebbd55c40a25ce9552ebaf8970a53e8976eb70e522406",
+      "bytes": 10835,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/typenum/1.20.1/LICENSE-MIT",
+      "sha256": "a825bd853ab71619a4923d7b4311221427848070ff44d990da39b0b274c1683f",
+      "bytes": 1083,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/unicode-ident/1.0.26/LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "bytes": 9723,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/unicode-ident/1.0.26/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/unicode-ident/1.0.26/LICENSE-UNICODE",
+      "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1",
+      "bytes": 1995,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/uuid/1.27.0/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/uuid/1.27.0/LICENSE-MIT",
+      "sha256": "436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d",
+      "bytes": 1157,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/version_check/0.9.5/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/version_check/0.9.5/LICENSE-MIT",
+      "sha256": "b7e650f3fce5c53249d1cdc608b54df156a97edd636cf9d23498d0cfe7aec63e",
+      "bytes": 1085,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen/0.2.129/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen/0.2.129/LICENSE-MIT",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen-macro/0.2.129/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen-macro/0.2.129/LICENSE-MIT",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen-macro-support/0.2.129/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen-macro-support/0.2.129/LICENSE-MIT",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen-shared/0.2.129/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "bytes": 10847,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/wasm-bindgen-shared/0.2.129/LICENSE-MIT",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "bytes": 1057,
+      "mode": 420
+    },
+    {
+      "path": "third-party/licenses/zmij/1.0.23/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "bytes": 1023,
+      "mode": 420
+    },
+    {
+      "path": "third-party/macpaw-portable-memory/LICENSE",
+      "sha256": "68d3e6ffdf533723c929fdaccd75e5685e6badb422d4afc08579c4490e692561",
+      "bytes": 1072,
+      "mode": 420
+    },
+    {
+      "path": "third-party/macpaw-portable-memory/license-review.json",
+      "sha256": "ff1336d8634cad002eccb56efdcfe9ca6a2714cd40fc121e0fe9fdc7dbe2bc5e",
+      "bytes": 13100,
+      "mode": 420
+    },
+    {
+      "path": "tools/build_docs.py",
+      "sha256": "c7262baec4ba29bf15c6316e3081ae3a94284c20b4ff76352fd8aff1324a68b1",
+      "bytes": 11995,
+      "mode": 420
+    },
+    {
+      "path": "tools/check_corpus.py",
+      "sha256": "0a7c5fbc2352c070145a72160faf0929900621405267588635607b290a627b92",
+      "bytes": 1202,
+      "mode": 420
+    },
+    {
+      "path": "tools/check_docs.py",
+      "sha256": "ca795b5bc79071cf91c1b7d36443a610d592fe1639ab9a0ea034d82b5ab9f67e",
+      "bytes": 2099,
+      "mode": 420
+    }
+  ],
+  "normal_compile_map_sha256": "3c51d982efb3a6f94449febcc47bb439dddc2a8b296388de11ed60c132f94d82",
+  "actual_lock_sha256": "4f96e51956141575b8d7fdcf8b4034273931a384cf16a0688f3d7e49d19f030e",
+  "runtime_core_changed": false,
+  "native_adoption": false
+}

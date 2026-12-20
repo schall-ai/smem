@@ -1,0 +1,22 @@
+{
+  "profile": "smem.portable/1",
+  "version": 1,
+  "magic_hex": "534d454d5030310a",
+  "header_bytes": 32,
+  "footer_bytes": 72,
+  "end_hex": "534d454d454e440a",
+  "integer_endianness": "little",
+  "max_file_bytes": 67108864,
+  "max_index_bytes": 1048576,
+  "max_members": 4096,
+  "index_encoding": "UTF8 JSON; no BOM or duplicates; closed fields",
+  "body": "contiguous complete generated smem.directory/1 members in ASCII path order",
+  "footer_digest": "64 lowercase ASCII hex SHA256(header+index+body)",
+  "source_sha256": "SHA256(entire file including footer)",
+  "compression": false,
+  "encryption": false,
+  "extraction": false,
+  "native_adoption": false,
+  "unknown_required": "fail_closed",
+  "canonical_model_hash": "existing exchange pretty serde serialization+LF; not JCS"
+}

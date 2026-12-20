@@ -1,0 +1,290 @@
+{
+  "review_date": "2026-12-01",
+  "status": "repository_license_bytes_bound_and_file_scope_reviewed",
+  "repository_commit": "f341f0703d739edfdf94eba58e66a4cc7c925df7",
+  "spdx_identifier": "MIT",
+  "copyright": "Copyright (c) 2026 MacPaw Way Ltd.",
+  "license_path": "upstream/LICENSE",
+  "license_sha256": "68d3e6ffdf533723c929fdaccd75e5685e6badb422d4afc08579c4490e692561",
+  "selected_source_files": 45,
+  "file_scope_basis": "The repository LICENSE grants software and associated documentation; no separate overriding license notices were observed in the selected spec/schema/fixture/RFC files. This is a technical source review, not a patent/trademark or global release clearance.",
+  "selected_files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "2899c39f01f1f9435eb97ce28f702af708522bbf0989f2d2564f97affc045a92",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/README.md",
+      "sha256": "b96fdd562c56cf7192c8ce07ba0d4e9c638772dc6e40ead1aaf3891cf54ac875",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample-1.1.mem/CHECKSUMS",
+      "sha256": "d9b8b8899dec2e16182a36cd377fe786cddae4b4e12b16c537b218c64340a6fd",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample-1.1.mem/items/context.jsonl",
+      "sha256": "ad795d191c686a6a8afdf4ff0586fdffa3265ccdaf1887bf40da2bd826888370",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample-1.1.mem/items/episode.jsonl",
+      "sha256": "663704e69bdaa1d9a4b697c3efa99ebf3a44a695c105988a745915b5f725b92f",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample-1.1.mem/manifest.json",
+      "sha256": "66434f069e0650a60a341cf1c5a15591709ee2e0360a038088ddd0cfd5277cc3",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/CHECKSUMS",
+      "sha256": "77b01d5139f3986aee4fb34b54132a3e161c5516601d1231d4103bf94e307674",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/audit/tombstones.jsonl",
+      "sha256": "1c7a4081b2f8601c37633442837f62acc9d7afbc39de68f5024f77d092a40b8d",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/items/edge.jsonl",
+      "sha256": "a46150e36da3bed28dead6afc6c14d39c6737758389c5ceb4a2638825bb77869",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/items/entity.jsonl",
+      "sha256": "7473a09c9fec9ec42f7a1497314b7aa1477d16a827332d7f257605b2490cd44b",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/items/episode.jsonl",
+      "sha256": "67ef60b8686b8d5cfdde69700fc54ddb513caa97480c81228dcac11a6a737de5",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/items/vendorThing.jsonl",
+      "sha256": "83654ab56d668010b6d8957ec8f3888c6df14d1ff031b62f20908af1e44e1243",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/fixtures/sample.mem/manifest.json",
+      "sha256": "7fca0b2599c74925ee669bbe6b5d9b62e3ab752b3b17484b320bd6525c466bae",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/README.md",
+      "sha256": "b0fcf7f030925c6941b3b4be2fc3f741d122430924c2c2c933893411d24154b8",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/canonical-json.json",
+      "sha256": "e4b5d2ae6fcead1678c3994010c5019a57b5e560084c9ab04ceb2bf7952757d5",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/signed.mem/CHECKSUMS",
+      "sha256": "f0b9de853957db3c363a28b68c02dc188ef4e42153a752079560a0e0f83d703d",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/signed.mem/items/entity.jsonl",
+      "sha256": "02fa4aeb215972e2fdc342786c701242f7f964332224623b3f328c7f077c9668",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/signed.mem/items/episode.jsonl",
+      "sha256": "83965f8c65e582b8bd6372f92b42c82e67c0ba52eb6b49ada7e8ca7234f048b9",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/signed.mem/manifest.json",
+      "sha256": "4105b9c0f4520d56e634cd9fcc627a1937176241e2ca5b8353e505540de90988",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Conformance/vectors/signed.mem/manifest.sig",
+      "sha256": "a06f634be512dd0f03b9ba7b5702a941d669f392bdc93cdb9713ef211c78c3a1",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "GOVERNANCE.md",
+      "sha256": "6203395018f190fd84448e5de014e2b0c794eb625151e0fae67fe22294a3c32e",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "68d3e6ffdf533723c929fdaccd75e5685e6badb422d4afc08579c4490e692561",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "README.md",
+      "sha256": "3116871bc04d8d9d6a6b82515b9f4f99cf4a815c13de037057988eaf484b8f27",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/category.schema.json",
+      "sha256": "ca33737e8767414946140319b1ccc522f771483f193bb8275817d2b65994fc17",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/chunk.schema.json",
+      "sha256": "2b3b39d0498dd93eac5fd9f1eb65d89df6df493660173275d65c4ac6ece86206",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/community.schema.json",
+      "sha256": "b81ca13b806bc193b4311524b086608b8a75ef0f0a329180fb68a3c422eb6844",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/context.schema.json",
+      "sha256": "47149cae70956fe76e0a26845919e451d4366002e1095f25ad52eacab286f269",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/core.schema.json",
+      "sha256": "e7cee0b48063b65f69b5f7067360843fac047dfa47971c3afd4e391ec4cf989d",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/edge.schema.json",
+      "sha256": "062fc37c4e4408326f51f7eb15a29deb5229949082535daa172ed7c36b8ca278",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/entity.schema.json",
+      "sha256": "18efef874d020663882a4e6caa2c180d56e783e3a824d4ecaf8be0cd751e3428",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/episode.schema.json",
+      "sha256": "0ae1d84d071bd4f24aef116a9d4e8c9fdb6f9945e890a1265a39d878602b7d6e",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/episodeLink.schema.json",
+      "sha256": "2567749087dd5410847020be986898950c88af597b371d00e8db686868e6c47d",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/fact.schema.json",
+      "sha256": "0ad5f86482afa93bc8f1954c77e0979ee66f4369b161bc55bb4cee3a728f8ba9",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/factLink.schema.json",
+      "sha256": "362caf5351bcd0253f67ee51e189877845facd8ab9eb9c2fbd1fc51ba4a5f63c",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/log.schema.json",
+      "sha256": "2f423d3ea5ca23ffce027b66710610804d374bfc4fed294bbf894e84d3b4b4c2",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/manifest.schema.json",
+      "sha256": "75f1e53c2785e492783bed62be3da517b6a6eb4bdbacd2de68d91a65feb61001",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/preference.schema.json",
+      "sha256": "3754bce2c85dcb4f37097a59be3610b79e0ced6aca9fa3a734ba91f2270615e5",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/procedure.schema.json",
+      "sha256": "4ad5404398d352a21f98615d3967bf2b378e4a535efe0221a749ad28343574a6",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/resource.schema.json",
+      "sha256": "e5edd1704fa4e31fabf0dc37d7132cf24108260d3c328007c67b2c9d60c5de89",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/secretRef.schema.json",
+      "sha256": "7dfefebc835ff53df9a177b729d871844288823f0d9ebf51e36b87e92fd343cb",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Schemas/tombstone.schema.json",
+      "sha256": "1b50fee5fc8356b30c95b2a688e503a400fa78dc5002ac5e3788c4c3e2134b53",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Spec/portable-memory-spec.md",
+      "sha256": "38de567c6ba6561a3284f16aa5daf42fd97dc8874ff112bb47b291ba5177ce13",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Spec/rfcs/0001-scopes-and-visibility.md",
+      "sha256": "f91e902acaaf32a51c9e71e39fbe3852888845221f500c3bf3f7ab6f065c88ab",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Spec/rfcs/0002-ext-for-all-kinds.md",
+      "sha256": "08d1d38ffb3faa2c4f0b86f207a36880e8033c9727aaae532e0fe506db6d0e69",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    },
+    {
+      "path": "Spec/rfcs/0003-provenance-typing.md",
+      "sha256": "273827acda455f331d1ba3aea9a338603f292a52a4123eda3166e1a27c898ec3",
+      "basis": "repository-default MIT; preserve LICENSE and copyright",
+      "file_specific_override_observed": false
+    }
+  ],
+  "attribution_and_permission_text_preserved": true,
+  "upstream_files_modified": false,
+  "relicensed_as_cc0_or_apache": false,
+  "private_test_key_included": false,
+  "upstream_executable_code_included": false,
+  "product_sources_relicensed": false,
+  "public_release": false
+}

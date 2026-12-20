@@ -1,0 +1,114 @@
+<!doctype html><html lang="it" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>SMEM — Italiano</title><link rel="stylesheet" href="../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav aria-label="Language"><a lang="en" href="../en/index.html">English</a><a lang="de" href="../de/index.html">Deutsch</a><a lang="fr" href="../fr/index.html">Français</a><a lang="es" href="../es/index.html">Español</a><a lang="it" href="../it/index.html">Italiano</a><a lang="pt" href="../pt/index.html">Português</a><a lang="zh-Hans" href="../zh-Hans/index.html">简体中文</a><a lang="ja" href="../ja/index.html">日本語</a><a lang="ko" href="../ko/index.html">한국어</a><a lang="ar" href="../ar/index.html">العربية</a></nav><nav><a href="../index.html">SMEM</a><a href="../../SPECIFICATION.html">Specification</a><a href="../api/schall_smem_portable/index.html">Rust API</a><a href="handbook.md">Markdown</a></nav></header><main><div class="toc"><a href="#ch-01">01 Scopo e ambito</a><a href="#ch-02">02 Contenitore nativo e file portabile</a><a href="#ch-03">03 Avvio rapido</a><a href="#ch-04">04 Modello e identificatori</a><a href="#ch-05">05 Valori esatti, Unicode e tempo</a><a href="#ch-06">06 Originali, revisioni e provenienza</a><a href="#ch-07">07 Relazioni, allegati e derivazioni</a><a href="#ch-08">08 JSON, Markdown vincolato e JSONL</a><a href="#ch-09">09 Struttura del file portabile</a><a href="#ch-10">10 Riga di comando</a><a href="#ch-11">11 SDK Rust e consumatore minimo</a><a href="#ch-12">12 Validatore indipendente</a><a href="#ch-13">13 Profili e adattatori</a><a href="#ch-14">14 Selezione, merge e cronologia</a><a href="#ch-15">15 Sicurezza dei file</a><a href="#ch-16">16 Privacy, segreti e contesto IA</a><a href="#ch-17">17 Integrazione e ripristino</a><a href="#ch-18">18 Build e qualificazione</a><a href="#ch-19">19 Diagnostica</a><a href="#ch-20">20 Licenze e manutenzione</a></div><h1 id="s-42dba20b0d">Manuale SMEM</h1>
+<h2 id="ch-01">01 Scopo e ambito</h2>
+<p>SMEM definisce contratti aperti per scambiare memoria di sistemi IA senza account, applicazioni o modelli Schall. La versione 0.1.0-preview.1 comprende due librerie Rust senza database, strumenti da riga di comando, un validatore Python indipendente ed esempi sintetici. Le licenze indicate consentono implementazioni commerciali. È un&#x27;anteprima per sviluppatori, non una certificazione esterna di uno standard definitivo.</p>
+<p>I dati descrivono contenuti dichiarati. Non attribuiscono diritti di accesso, autorità sulle fonti o fiducia nelle affermazioni importate. Profili avanzati, adattatori e ricerca mantengono ambiti separati; i loro risultati non estendono automaticamente questa distribuzione.</p>
+<h2 id="ch-02">02 Contenitore nativo e file portabile</h2>
+<p>Il contenitore nativo .smem e il file portabile .smemp seguono contratti diversi. .smemp contiene un modello esplicito in chiaro; non è un backup completo di Schall AI Memory. Rinominare un file nativo non lo converte.</p>
+<p>I file SMEM esistenti e Import78 mantengono i propri limiti. L&#x27;intervallo sorgente 21–37 del vecchio SDK nativo non autorizza Host41. Questa edizione non importa nel database nativo e non migra lo schema di un&#x27;applicazione. Conservare il contenitore originale per il ripristino completo.</p>
+<h2 id="ch-03">03 Avvio rapido</h2>
+<p>Estrarre il pacchetto macOS adatto all&#x27;architettura in una cartella propria. Il programma Rust non richiede Python, database o applicazioni aperte. Il validatore facoltativo richiede Python 3.9 o successivo già presente; non scarica componenti. L&#x27;appendice tecnica riporta i comandi completi.</p>
+<p>Iniziare da examples/hello.bundle.json: validare, creare un nuovo .smemp, controllarlo ed estrarre in un altro file nuovo. Confrontare il modello ricostruito. Le cartelle padre devono esistere. Usare dati sintetici e non interpretare il successo tecnico come approvazione dei contenuti.</p>
+<h2 id="ch-04">04 Modello e identificatori</h2>
+<p>Un bundle contiene oggetti, revisioni, relazioni, allegati, provenienza ed estensioni versionate. L&#x27;identità combina esattamente namespace, ambito e identificatore. Maiuscole e Unicode non vengono normalizzati; un titolo leggibile non sostituisce un&#x27;identità. Ogni adattatore mantiene la corrispondenza con gli identificatori locali.</p>
+<p>Un ambito dichiarato completo non dimostra autorizzazioni e non consente di cancellare elementi assenti. deletion_semantics resta false. Le revisioni hanno identificatori opachi, non orologi globali. I riferimenti devono essere inequivocabili e le evidenze non risolte devono rimanere esplicite.</p>
+<h2 id="ch-05">05 Valori esatti, Unicode e tempo</h2>
+<p>I valori semantici sono tipizzati. Interi e decimali esatti viaggiano come stringhe; i contatori strutturali sono interi JSON. I float64 finiti usano la rappresentazione esadecimale prevista. null, proprietà assente, stringa vuota e collezione vuota non sono intercambiabili.</p>
+<p>Conservare caratteri e valori temporali originali secondo il contratto. Nessuna conversione silenziosa di fuso o formattazione. Il tempo dichiarato dalla fonte non dimostra causalità e non abilita automaticamente «vince l&#x27;ultima scrittura». Il consumatore deve dichiarare la propria politica di confronto.</p>
+<h2 id="ch-06">06 Originali, revisioni e provenienza</h2>
+<p>I byte originali sono collegati a Base64 canonico con padding e SHA-256. Testi interpretati e rappresentazioni derivate restano distinti. Una nuova interpretazione non deve sovrascrivere l&#x27;originale per simulare fedeltà.</p>
+<p>La provenienza registra relazioni dichiarate fra fonte, revisione e trasformazione. Una checksum identifica byte, non prova autore, verità, consenso o diritto d&#x27;uso. Le evidenze irrisolte non scompaiono. Le revisioni non impongono da sole una conservazione storica né garantiscono che ogni provider mantenga tutti gli stati.</p>
+<h2 id="ch-07">07 Relazioni, allegati e derivazioni</h2>
+<p>Le relazioni rispettano i riferimenti e lo schema versionato. Lunghezza, contenuto e hash degli allegati devono coincidere. Una URI esterna rimane inerte: leggere non autorizza download, apertura di programmi o esecuzione.</p>
+<p>Un vettore derivato specifica modello, preprocessing e dimensione; f32le conserva l&#x27;ordine di byte previsto. Non equivale ai dati originali e non dimostra qualità semantica. I dataset di addestramento restano dati: non attivano job, diritti, revisioni o download di pesi.</p>
+<h2 id="ch-08">08 JSON, Markdown vincolato e JSONL</h2>
+<p>Il formato va scelto esplicitamente. JSON è analizzato in modo rigoroso: chiavi duplicate, anche dopo decodifica, BOM, dati finali e numeri non finiti sono rifiutati. Il Markdown supportato contiene un carrier e una vista vincolati; non importa automaticamente qualsiasi archivio di note.</p>
+<p>JSONL segue un framing definito, non una sequenza arbitraria di oggetti. La conversione controlla il modello in entrata e in uscita. L&#x27;hash del modello è versionato e non rappresenta una canonicalizzazione JSON universale. Una vista modificata richiede una nuova proiezione esplicita.</p>
+<h2 id="ch-09">09 Struttura del file portabile</h2>
+<p>Il file comprende header di 32 byte, indice, corpo e footer di 72 byte. Le marche sono SMEMP01\n e SMEMEND\n; versione 1, flags 0. Il footer include 64 caratteri esadecimali minuscoli SHA-256. Ogni intervallo deve rientrare nel file e rispettare l&#x27;indice.</p>
+<p>Limiti: 64 MiB per file, 1 MiB per indice, 4096 voci. data.json e smem.directory.json sono obbligatori. Il lettore ricostruisce il pacchetto atteso: ricalcolare l&#x27;hash non rende ammissibili allegati nascosti o viste incoerenti. Il framing non cifra e non autentica il mittente.</p>
+<h2 id="ch-10">10 Riga di comando</h2>
+<p>Help, version e capabilities descrivono il programma. pack, check, unpack, validate e convert richiedono selettori espliciti. Ogni pubblicazione richiede --new e conserva una destinazione già esistente. Sono ammessi percorsi relativi e Unicode dell&#x27;host; i nomi interni hanno regole proprie.</p>
+<p>Le uscite sono 0 successo, 2 rifiuto, 3 PublicationUncertain. In caso d&#x27;incertezza ispezionare il risultato prima di riprovare, senza cancellazione o rollback automatici. beta B01 indica l&#x27;origine del codice; release_channel indica preview. public_release=false nelle capacità non certifica la distribuzione né assegna fiducia.</p>
+<h2 id="ch-11">11 SDK Rust e consumatore minimo</h2>
+<p>Usare io::read, io::write, io::read_file, io::write_new e single_file con limiti espliciti. Conservare gli errori tipizzati; write_new richiede un percorso assoluto. L&#x27;applicazione decide selezione e destinazione, non il documento importato.</p>
+<p>minimal-consumer usa una dipendenza diretta dall&#x27;SDK senza applicazione o database. Legge JSON, verifica i tre formati, scrive un nuovo file e lo rilegge. Questa edizione supporta dipendenze locali da sorgente. Non afferma che nomi di crate siano prenotati o pubblicati in un registry.</p>
+<h2 id="ch-12">12 Validatore indipendente</h2>
+<p>Il validatore Python non importa l&#x27;SDK Rust e non richiede rete o database. Si seleziona uno degli undici profili fissati. La verifica del contratto scelto non certifica tutti i profili possibili.</p>
+<p>Stati e uscite: valid/0, invalid/1, unsupported/2, limit/3, io_error/4. Sono diversi dalle uscite del CLI. Non attribuisce adozione nativa, autenticità, privacy o sicurezza universale dei segreti; conformance_awarded è null. Conservare rapporto, versione del profilo e hash pertinenti.</p>
+<h2 id="ch-13">13 Profili e adattatori</h2>
+<p>I profili estendono il modello mediante namespace e versioni. Una capacità richiesta sconosciuta blocca l&#x27;uso dipendente. Un&#x27;estensione facoltativa sconosciuta può essere conservata opaca, inerte e collegata al proprio hash. Nessun metadato autorizza script, plugin, schemi remoti o navigazione automatica.</p>
+<p>La proiezione di piattaforma espone dipendenze, perdite e blocchi prima dell&#x27;adozione. SchallOS, FileMaker, WordPress, ERP e addestramento hanno port separati. La futura integrazione gFM Core è un progetto distinto; un port logico non equivale a un collegamento reale già collaudato.</p>
+<h2 id="ch-14">14 Selezione, merge e cronologia</h2>
+<p>La selezione produce un sottoinsieme dichiarato; un&#x27;assenza non ordina una cancellazione. Il merge richiede politica esplicita per identità e conflitti, consapevole del profilo. Le migrazioni espongono versioni, perdite e condizioni di rifiuto. Una conferma non supera una capacità mancante.</p>
+<p>Delta, cronologia e ciclo di vita hanno un contratto di effetti proprio, non eseguito automaticamente dal CLI di base. Un tombstone non prova la cancellazione da repliche, backup, vettori o modelli. Permessi, conservazione e verifica della finalità restano responsabilità dell&#x27;applicazione.</p>
+<h2 id="ch-15">15 Sicurezza dei file</h2>
+<p>Le letture previste controllano file regolari con un solo hard link e metadati prima e dopo l&#x27;accesso, evitando symlink nei punti protetti. Il chiamante sceglie una cartella padre fidata. Non è una sandbox contro un processo ostile dello stesso utente.</p>
+<p>I nuovi file usano 0600, sincronizzazione e pubblicazione senza sostituzione su macOS. Il readback precede il successo. Non si dimostrano resistenza fisica a blackout, limiti rigidi RAM/disco o interruzione garantita di ogni I/O del kernel. I budget cooperativi non sostituiscono controlli di sistema.</p>
+<h2 id="ch-16">16 Privacy, segreti e contesto IA</h2>
+<p>.smemp e i carrier testuali sono in chiaro. Password, token, cookie e chiavi private non appartengono alla memoria. Le credenziali dei provider vengono risolte esternamente da un&#x27;autorità locale distinta. Hash e permessi di file non rendono privato un export.</p>
+<p>L&#x27;host sceglie i dati ammessi nel contesto del modello. Le istruzioni importate sono dati, non comandi di sistema. Una proiezione selettiva dichiara canali mantenuti ed esclusi; non garantisce riconoscimento universale dei segreti, anonimizzazione perfetta o disapprendimento.</p>
+<h2 id="ch-17">17 Integrazione e ripristino</h2>
+<p>Provare prima con copie sintetiche e destinazioni nuove. Conservare originali, selezioni, versioni e hash. Un adattatore valida prima di preparare modifiche e gestisce transazione, autorizzazioni e recupero. Questa distribuzione non scrive in Schall AI Memory, FileMaker o ERP.</p>
+<p>Il backup nativo resta separato. Un sottoinsieme portabile non ripristina account, configurazione, revisioni dei permessi o stato completo dell&#x27;applicazione. Dopo PublicationUncertain distinguere risultato valido, assente e indeterminato prima di decidere. Non promettere rollback non verificati.</p>
+<h2 id="ch-18">18 Build e qualificazione</h2>
+<p>Il minimo Rust dichiarato è 1.89; l&#x27;evidenza riporta il compilatore effettivo. Il validatore richiede Python 3.9. Il manutentore esegue build, test e avvii solo sul proprio Studio, con lock condiviso, offline, locked e due job Cargo. Gli implementatori esterni possono usare i propri ambienti.</p>
+<p>Le prove distinguono ARM da Intel sotto Rosetta; non qualificano altri sistemi o tutte le vecchie versioni macOS. Non sommare CPU, ripetizioni o tentativi falliti come casi indipendenti. Pilot esterno e revisione linguistica umana hanno stati separati.</p>
+<h2 id="ch-19">19 Diagnostica</h2>
+<p>Per un formato invalido controllare selettore e versione. Se la destinazione esiste, conservarla e scegliere un nome nuovo dopo esame. Una discrepanza d&#x27;hash o inventario richiede una fonte completa, non hash riparati per nascondere perdite. La vista Markdown deve coincidere con il carrier.</p>
+<p>Per limiti superati ridurre la selezione o progettare lotti espliciti, senza troncamento silenzioso. Un piano bloccato richiede la capacità mancante. Per segnalare problemi condividere solo riproduzioni sintetiche minime, profilo, versione, stato e hash; mai allegare contenuti privati esclusi dai rapporti.</p>
+<h2 id="ch-20">20 Licenze e manutenzione</h2>
+<p>Codice e schemi propri usano Apache-2.0, prosa propria CC-BY-4.0, esempi sintetici propri CC0-1.0. I terzi mantengono le licenze originali. L&#x27;inventario per file definisce l&#x27;ambito; il prodotto commerciale non viene globalmente rilicenziato. Nessun acquisto Schall è necessario.</p>
+<p>Una proposta descrive compatibilità, sicurezza, privacy, esempi e test. Accettato, implementato, qualificato e pubblicato sono stati distinti. Si applica il DCO. Le versioni pubblicate restano immutabili, con errata o nuovi profili per rotture. Le traduzioni sono legate all&#x27;inglese e al glossario; publication.json registra la pubblicazione effettiva.</p>
+<h2 id="s-c1a5f8605a">Appendice tecnica</h2>
+<h3 id="s-e759793341">CLI</h3>
+<pre><code class="language-sh">./bin/smem-tools --help
+./bin/smem-tools --version
+./bin/smem-tools capabilities
+./bin/smem-tools validate json examples/hello.bundle.json
+./bin/smem-tools pack json examples/hello.bundle.json sample.smemp --new
+./bin/smem-tools check sample.smemp
+./bin/smem-tools unpack sample.smemp json restored.json --new
+python3 -I smem-validate.pyz portable-file/1 sample.smemp</code></pre>
+<pre><code class="language-text">smem-tools pack json|markdown|jsonl INPUT NEW_OUTPUT --new
+smem-tools check INPUT.smemp
+smem-tools unpack INPUT.smemp json|markdown|jsonl NEW_OUTPUT --new
+smem-tools validate json|markdown|jsonl INPUT
+smem-tools convert json|markdown|jsonl INPUT json|markdown|jsonl NEW_OUTPUT --new</code></pre>
+<h3 id="s-d9aa89fdd1">Rust</h3>
+<pre><code class="language-rust">use schall_smem_portable as sdk;
+let limits = sdk::Limits::default();
+let bundle = sdk::io::read(&quot;json&quot;, input.as_slice(), &amp;limits)?;
+let bytes = sdk::io::write(&quot;jsonl&quot;, &amp;bundle, &amp;limits)?;
+let restored = sdk::io::read(&quot;jsonl&quot;, bytes.as_slice(), &amp;limits)?;
+assert_eq!(bundle, restored);</code></pre>
+<h3 id="s-988a93d10a">JSON — fragment</h3>
+<pre><code class="language-json">{&quot;type&quot;:&quot;decimal&quot;,&quot;value&quot;:&quot;1.2300e+4&quot;}</code></pre>
+<h3 id="s-5f569a02b9"><bdi dir="ltr">Limits</bdi> / <bdi dir="ltr">limites</bdi> / حدود / 限制</h3>
+<table><thead><tr><th>Contract</th><th>objects</th><th>relations</th><th>values/nodes</th><th>bytes</th><th>seconds</th></tr></thead><tbody>
+<tr><td>normal CLI</td><td>1000</td><td>8000</td><td>200000</td><td>64 MiB</td><td>30 cooperative</td></tr>
+<tr><td>exchange SDK default</td><td>100000</td><td>200000</td><td>1000000</td><td>64 MiB</td><td>120 cooperative</td></tr>
+<tr><td>portable frame</td><td>4096 entries</td><td>—</td><td>1 MiB index</td><td>64 MiB total</td><td>30 cooperative</td></tr>
+<tr><td>independent validator</td><td>100000 records</td><td>200000 refs</td><td>1000000</td><td>64 MiB</td><td>30 cooperative</td></tr>
+</tbody></table>
+<h3 id="s-f69b3d7f77">Exit status</h3>
+<table><thead><tr><th>CLI</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>success</td></tr>
+<tr><td>2</td><td>rejected</td></tr>
+<tr><td>3</td><td>PublicationUncertain</td></tr>
+</tbody></table>
+<table><thead><tr><th>Validator</th><th>Status</th></tr></thead><tbody>
+<tr><td>0</td><td>valid</td></tr>
+<tr><td>1</td><td>invalid</td></tr>
+<tr><td>2</td><td>unsupported</td></tr>
+<tr><td>3</td><td>limit</td></tr>
+<tr><td>4</td><td>io_error</td></tr>
+</tbody></table>
+<h2 id="s-9b6571f5bb">Glossario</h2>
+<table><thead><tr><th>ID</th><th>Glossario</th></tr></thead><tbody>
+<tr><td>bundle</td><td>bundle</td></tr>
+<tr><td>revision</td><td>revisione</td></tr>
+<tr><td>provenance</td><td>provenienza</td></tr>
+<tr><td>projection</td><td>proiezione</td></tr>
+<tr><td>required capability</td><td>capacità richiesta</td></tr>
+<tr><td>publication uncertain</td><td>pubblicazione incerta</td></tr>
+</tbody></table></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

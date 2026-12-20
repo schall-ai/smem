@@ -1,0 +1,206 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / edit.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>edit.rs</h1><pre><code><span id="L1">   1  //! Explicit append-only semantic revisions. No native-record or authority editing.</span>
+<span id="L2">   2  use crate::{codecs, *};</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use serde::{Deserialize, Serialize};</span>
+<span id="L5">   5  use std::{collections::BTreeSet, time::Instant};</span>
+<span id="L6">   6  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L7">   7  #[serde(deny_unknown_fields)]</span>
+<span id="L8">   8  pub struct FieldEdit {</span>
+<span id="L9">   9      pub key: String,</span>
+<span id="L10">  10      pub expected: Option&lt;Value&gt;,</span>
+<span id="L11">  11      pub value: Option&lt;Value&gt;,</span>
+<span id="L12">  12  }</span>
+<span id="L13">  13  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L14">  14  #[serde(deny_unknown_fields)]</span>
+<span id="L15">  15  pub struct ObjectEdit {</span>
+<span id="L16">  16      pub id: Identity,</span>
+<span id="L17">  17      pub expected_current: String,</span>
+<span id="L18">  18      pub title: Option&lt;String&gt;,</span>
+<span id="L19">  19      pub fields: Vec&lt;FieldEdit&gt;,</span>
+<span id="L20">  20      pub text: Option&lt;String&gt;,</span>
+<span id="L21">  21      pub data: Option&lt;Value&gt;,</span>
+<span id="L22">  22      pub note: String,</span>
+<span id="L23">  23  }</span>
+<span id="L24">  24  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L25">  25  #[serde(deny_unknown_fields)]</span>
+<span id="L26">  26  pub struct Request {</span>
+<span id="L27">  27      pub version: u32,</span>
+<span id="L28">  28      pub edits: Vec&lt;ObjectEdit&gt;,</span>
+<span id="L29">  29  }</span>
+<span id="L30">  30  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L31">  31  #[serde(deny_unknown_fields)]</span>
+<span id="L32">  32  pub struct Change {</span>
+<span id="L33">  33      pub id: Identity,</span>
+<span id="L34">  34      pub before: String,</span>
+<span id="L35">  35      pub after: String,</span>
+<span id="L36">  36      pub components: Vec&lt;String&gt;,</span>
+<span id="L37">  37  }</span>
+<span id="L38">  38  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L39">  39  #[serde(deny_unknown_fields)]</span>
+<span id="L40">  40  pub struct Plan {</span>
+<span id="L41">  41      pub format: String,</span>
+<span id="L42">  42      pub source_sha256: String,</span>
+<span id="L43">  43      pub request_sha256: String,</span>
+<span id="L44">  44      pub before_sha256: String,</span>
+<span id="L45">  45      pub result_sha256: String,</span>
+<span id="L46">  46      pub changes: Vec&lt;Change&gt;,</span>
+<span id="L47">  47      pub plan_id: String,</span>
+<span id="L48">  48  }</span>
+<span id="L49">  49  pub fn ordinary(b: &amp;Bundle) -&gt; Result&lt;()&gt; {</span>
+<span id="L50">  50      ensure!(</span>
+<span id="L51">  51          !b.required.iter().any(|c| c == NATIVE_ROUNDTRIP_CAPABILITY)</span>
+<span id="L52">  52              &amp;&amp; !b</span>
+<span id="L53">  53                  .extensions</span>
+<span id="L54">  54                  .iter()</span>
+<span id="L55">  55                  .any(|e| e.namespace == &quot;smem.native.semantic/1&quot;)</span>
+<span id="L56">  56              &amp;&amp; !b</span>
+<span id="L57">  57                  .objects</span>
+<span id="L58">  58                  .iter()</span>
+<span id="L59">  59                  .any(|o| o.fields.contains_key(&quot;native.record/1&quot;)),</span>
+<span id="L60">  60          &quot;EDIT_NATIVE_MAPPING_REQUIRED&quot;</span>
+<span id="L61">  61      );</span>
+<span id="L62">  62      Ok(())</span>
+<span id="L63">  63  }</span>
+<span id="L64">  64  pub fn digest&lt;T: Serialize&gt;(v: &amp;T) -&gt; Result&lt;String&gt; {</span>
+<span id="L65">  65      Ok(sha256(&amp;serde_json::to_vec(v)?))</span>
+<span id="L66">  66  }</span>
+<span id="L67">  67  fn build(b: &amp;Bundle, r: &amp;Request, source_sha: &amp;str, l: &amp;Limits) -&gt; Result&lt;(Bundle, Plan)&gt; {</span>
+<span id="L68">  68      let start = Instant::now();</span>
+<span id="L69">  69      validate(b, l)?;</span>
+<span id="L70">  70      ordinary(b)?;</span>
+<span id="L71">  71      ensure!(</span>
+<span id="L72">  72          crate::validate::digest(source_sha) &amp;&amp; r.version == 1 &amp;&amp; r.edits.len() &lt;= l.objects,</span>
+<span id="L73">  73          &quot;EDIT_REQUEST&quot;</span>
+<span id="L74">  74      );</span>
+<span id="L75">  75      let request_sha = digest(r)?;</span>
+<span id="L76">  76      let mut result = b.clone();</span>
+<span id="L77">  77      let mut seen = BTreeSet::new();</span>
+<span id="L78">  78      let mut changes = Vec::new();</span>
+<span id="L79">  79      for edit in &amp;r.edits {</span>
+<span id="L80">  80          l.check(start)?;</span>
+<span id="L81">  81          ensure!(</span>
+<span id="L82">  82              seen.insert(&amp;edit.id) &amp;&amp; edit.note.len() &lt;= l.string_bytes,</span>
+<span id="L83">  83              &quot;EDIT_REQUEST&quot;</span>
+<span id="L84">  84          );</span>
+<span id="L85">  85          let o = result</span>
+<span id="L86">  86              .objects</span>
+<span id="L87">  87              .iter_mut()</span>
+<span id="L88">  88              .find(|o| o.id == edit.id)</span>
+<span id="L89">  89              .context(&quot;EDIT_OBJECT_MISSING&quot;)?;</span>
+<span id="L90">  90          ensure!(o.current == edit.expected_current, &quot;EDIT_STALE_REVISION&quot;);</span>
+<span id="L91">  91          let current = o</span>
+<span id="L92">  92              .revisions</span>
+<span id="L93">  93              .iter()</span>
+<span id="L94">  94              .find(|v| v.id == o.current)</span>
+<span id="L95">  95              .context(&quot;EDIT_CURRENT&quot;)?</span>
+<span id="L96">  96              .clone();</span>
+<span id="L97">  97          let before = o.clone();</span>
+<span id="L98">  98          let mut components = Vec::new();</span>
+<span id="L99">  99          if let Some(title) = &amp;edit.title</span>
+<span id="L100"> 100              &amp;&amp; &amp;o.title != title {</span>
+<span id="L101"> 101                  o.title = title.clone();</span>
+<span id="L102"> 102                  components.push(&quot;title&quot;.into());</span>
+<span id="L103"> 103              }</span>
+<span id="L104"> 104          let mut fields = BTreeSet::new();</span>
+<span id="L105"> 105          for f in &amp;edit.fields {</span>
+<span id="L106"> 106              ensure!(fields.insert(&amp;f.key), &quot;EDIT_DUPLICATE_FIELD&quot;);</span>
+<span id="L107"> 107              ensure!(</span>
+<span id="L108"> 108                  o.fields.get(&amp;f.key) == f.expected.as_ref(),</span>
+<span id="L109"> 109                  &quot;EDIT_STALE_FIELD&quot;</span>
+<span id="L110"> 110              );</span>
+<span id="L111"> 111              if f.value.as_ref() != o.fields.get(&amp;f.key) {</span>
+<span id="L112"> 112                  match &amp;f.value {</span>
+<span id="L113"> 113                      Some(v) =&gt; {</span>
+<span id="L114"> 114                          o.fields.insert(f.key.clone(), v.clone());</span>
+<span id="L115"> 115                      }</span>
+<span id="L116"> 116                      None =&gt; {</span>
+<span id="L117"> 117                          o.fields.remove(&amp;f.key);</span>
+<span id="L118"> 118                      }</span>
+<span id="L119"> 119                  }</span>
+<span id="L120"> 120                  components.push(format!(&quot;field:{}&quot;, f.key));</span>
+<span id="L121"> 121              }</span>
+<span id="L122"> 122          }</span>
+<span id="L123"> 123          let text = edit.text.clone().or(current.text.clone());</span>
+<span id="L124"> 124          let data = edit.data.clone().or(current.data.clone());</span>
+<span id="L125"> 125          if text != current.text {</span>
+<span id="L126"> 126              components.push(&quot;text&quot;.into());</span>
+<span id="L127"> 127          }</span>
+<span id="L128"> 128          if data != current.data {</span>
+<span id="L129"> 129              components.push(&quot;data&quot;.into());</span>
+<span id="L130"> 130          }</span>
+<span id="L131"> 131          if components.is_empty() {</span>
+<span id="L132"> 132              continue;</span>
+<span id="L133"> 133          }</span>
+<span id="L134"> 134          let id = format!(</span>
+<span id="L135"> 135              &quot;edit:{}&quot;,</span>
+<span id="L136"> 136              digest(&amp;(</span>
+<span id="L137"> 137                  &quot;smem.semantic.edit/1&quot;,</span>
+<span id="L138"> 138                  &amp;before.id,</span>
+<span id="L139"> 139                  &amp;before.current,</span>
+<span id="L140"> 140                  &amp;o.title,</span>
+<span id="L141"> 141                  &amp;o.fields,</span>
+<span id="L142"> 142                  &amp;text,</span>
+<span id="L143"> 143                  &amp;data,</span>
+<span id="L144"> 144                  &amp;edit.note</span>
+<span id="L145"> 145              ))?</span>
+<span id="L146"> 146          );</span>
+<span id="L147"> 147          ensure!(</span>
+<span id="L148"> 148              !o.revisions.iter().any(|v| v.id == id),</span>
+<span id="L149"> 149              &quot;EDIT_REVISION_COLLISION&quot;</span>
+<span id="L150"> 150          );</span>
+<span id="L151"> 151          let mut provenance = current.provenance;</span>
+<span id="L152"> 152          provenance.push(Evidence {</span>
+<span id="L153"> 153              source: o.id.clone(),</span>
+<span id="L154"> 154              revision: Some(before.current.clone()),</span>
+<span id="L155"> 155              locator: format!(&quot;smem.semantic.edit/1:{request_sha}&quot;),</span>
+<span id="L156"> 156              unresolved: false,</span>
+<span id="L157"> 157          });</span>
+<span id="L158"> 158          o.revisions.push(Revision {</span>
+<span id="L159"> 159              id: id.clone(),</span>
+<span id="L160"> 160              original: None,</span>
+<span id="L161"> 161              text,</span>
+<span id="L162"> 162              data,</span>
+<span id="L163"> 163              times: current.times,</span>
+<span id="L164"> 164              provenance,</span>
+<span id="L165"> 165          });</span>
+<span id="L166"> 166          o.current = id.clone();</span>
+<span id="L167"> 167          changes.push(Change {</span>
+<span id="L168"> 168              id: o.id.clone(),</span>
+<span id="L169"> 169              before: before.current,</span>
+<span id="L170"> 170              after: id,</span>
+<span id="L171"> 171              components,</span>
+<span id="L172"> 172          });</span>
+<span id="L173"> 173      }</span>
+<span id="L174"> 174      validate(&amp;result, l)?;</span>
+<span id="L175"> 175      let mut plan = Plan {</span>
+<span id="L176"> 176          format: &quot;smem.semantic.edit-plan/1&quot;.into(),</span>
+<span id="L177"> 177          source_sha256: source_sha.into(),</span>
+<span id="L178"> 178          request_sha256: request_sha,</span>
+<span id="L179"> 179          before_sha256: codecs::model_hash(b, l)?,</span>
+<span id="L180"> 180          result_sha256: codecs::model_hash(&amp;result, l)?,</span>
+<span id="L181"> 181          changes,</span>
+<span id="L182"> 182          plan_id: String::new(),</span>
+<span id="L183"> 183      };</span>
+<span id="L184"> 184      plan.plan_id = digest(&amp;plan)?;</span>
+<span id="L185"> 185      l.check(start)?;</span>
+<span id="L186"> 186      Ok((result, plan))</span>
+<span id="L187"> 187  }</span>
+<span id="L188"> 188  pub fn plan(b: &amp;Bundle, r: &amp;Request, source_sha: &amp;str, l: &amp;Limits) -&gt; Result&lt;Plan&gt; {</span>
+<span id="L189"> 189      Ok(build(b, r, source_sha, l)?.1)</span>
+<span id="L190"> 190  }</span>
+<span id="L191"> 191  pub fn apply(</span>
+<span id="L192"> 192      b: &amp;Bundle,</span>
+<span id="L193"> 193      r: &amp;Request,</span>
+<span id="L194"> 194      source_sha: &amp;str,</span>
+<span id="L195"> 195      reviewed: &amp;Plan,</span>
+<span id="L196"> 196      confirm: &amp;str,</span>
+<span id="L197"> 197      l: &amp;Limits,</span>
+<span id="L198"> 198  ) -&gt; Result&lt;Bundle&gt; {</span>
+<span id="L199"> 199      let (result, actual) = build(b, r, source_sha, l)?;</span>
+<span id="L200"> 200      ensure!(</span>
+<span id="L201"> 201          confirm == actual.plan_id &amp;&amp; reviewed == &amp;actual,</span>
+<span id="L202"> 202          &quot;EDIT_PLAN_CHANGED&quot;</span>
+<span id="L203"> 203      );</span>
+<span id="L204"> 204      Ok(result)</span>
+<span id="L205"> 205  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

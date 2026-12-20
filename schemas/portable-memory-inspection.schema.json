@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:schall:smem:portable-memory-inspection:1",
+  "title": "Passive Portable Memory integrity inspection; not semantic conformance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "status",
+    "source_format",
+    "source_claimed_conformance",
+    "manifest_sha256",
+    "checksums_sha256",
+    "inventory_sha256",
+    "signature_status",
+    "total_bytes",
+    "entries",
+    "record_counts",
+    "opaque_kinds",
+    "bundle_digest_present",
+    "signature_present",
+    "authentication_performed",
+    "canonical_validation_performed",
+    "record_schema_validation_performed",
+    "semantic_validation_performed",
+    "full_validation_performed",
+    "auto_import",
+    "native_mapping_performed",
+    "tombstones_applied",
+    "source_writes_performed",
+    "conformance_awarded",
+    "notices"
+  ],
+  "properties": {
+    "format": {
+      "const": "smem.portable-memory-inspection/1"
+    },
+    "status": {
+      "const": "integrity_checked"
+    },
+    "source_format": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "source_claimed_conformance": {
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checksums_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature_status": {
+      "enum": [
+        "present_unverified_no_trusted_keys",
+        "absent_no_trusted_keys"
+      ]
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 67108864
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "bytes",
+          "sha256",
+          "role",
+          "records"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16777216
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "role": {
+            "enum": [
+              "record_object_framing_only",
+              "opaque_vendor_object_framing_only",
+              "opaque_embedding_bytes",
+              "unverified_signature_bytes",
+              "integrity_metadata"
+            ]
+          },
+          "records": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              }
+            ]
+          }
+        }
+      }
+    },
+    "record_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      }
+    },
+    "opaque_kinds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "bundle_digest_present": {
+      "type": "boolean"
+    },
+    "signature_present": {
+      "type": "boolean"
+    },
+    "authentication_performed": {
+      "const": false
+    },
+    "canonical_validation_performed": {
+      "const": false
+    },
+    "record_schema_validation_performed": {
+      "const": false
+    },
+    "semantic_validation_performed": {
+      "const": false
+    },
+    "full_validation_performed": {
+      "const": false
+    },
+    "auto_import": {
+      "const": false
+    },
+    "native_mapping_performed": {
+      "const": false
+    },
+    "tombstones_applied": {
+      "const": false
+    },
+    "source_writes_performed": {
+      "const": false
+    },
+    "conformance_awarded": {
+      "type": "null"
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  }
+}

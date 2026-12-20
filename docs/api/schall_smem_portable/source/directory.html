@@ -1,0 +1,471 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / directory.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>directory.rs</h1><pre><code><span id="L1">   1  //! Explicit manifest-selected directory profiles. No discovery, link traversal or plugins.</span>
+<span id="L2">   2  use anyhow::{Context, Result, ensure};</span>
+<span id="L3">   3  use base64::{Engine, engine::general_purpose::STANDARD};</span>
+<span id="L4">   4  use schall_smem_exchange::{codecs, *};</span>
+<span id="L5">   5  use serde::{Deserialize, Serialize};</span>
+<span id="L6">   6  use std::{</span>
+<span id="L7">   7      collections::{BTreeMap, BTreeSet},</span>
+<span id="L8">   8      ffi::CString,</span>
+<span id="L9">   9      fs::{File, OpenOptions},</span>
+<span id="L10">  10      io::Write,</span>
+<span id="L11">  11      os::{</span>
+<span id="L12">  12          fd::{AsRawFd, FromRawFd},</span>
+<span id="L13">  13          unix::{</span>
+<span id="L14">  14              ffi::OsStrExt,</span>
+<span id="L15">  15              fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},</span>
+<span id="L16">  16          },</span>
+<span id="L17">  17      },</span>
+<span id="L18">  18      path::{Path, PathBuf},</span>
+<span id="L19">  19      time::Instant,</span>
+<span id="L20">  20  };</span>
+<span id="L21">  21  const MANIFEST: &amp;str = &quot;smem.directory.json&quot;;</span>
+<span id="L22">  22  const MARKDOWN_MANIFEST: &amp;str = &quot;smem-markdown-manifest.json&quot;;</span>
+<span id="L23">  23  const MAX_FILES: usize = 4096;</span>
+<span id="L24">  24  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L25">  25  #[serde(deny_unknown_fields)]</span>
+<span id="L26">  26  pub struct Entry {</span>
+<span id="L27">  27      pub path: String,</span>
+<span id="L28">  28      pub bytes: u64,</span>
+<span id="L29">  29      pub sha256: String,</span>
+<span id="L30">  30      pub role: String,</span>
+<span id="L31">  31  }</span>
+<span id="L32">  32  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L33">  33  #[serde(deny_unknown_fields)]</span>
+<span id="L34">  34  pub struct Manifest {</span>
+<span id="L35">  35      pub format: String,</span>
+<span id="L36">  36      pub version: u32,</span>
+<span id="L37">  37      pub model_sha256: String,</span>
+<span id="L38">  38      pub files: Vec&lt;Entry&gt;,</span>
+<span id="L39">  39  }</span>
+<span id="L40">  40  #[derive(Clone, Debug, Serialize, Deserialize)]</span>
+<span id="L41">  41  #[serde(deny_unknown_fields)]</span>
+<span id="L42">  42  pub struct Selected {</span>
+<span id="L43">  43      pub path: String,</span>
+<span id="L44">  44      pub sha256: String,</span>
+<span id="L45">  45      pub id: Identity,</span>
+<span id="L46">  46      pub kind: String,</span>
+<span id="L47">  47      pub media_type: String,</span>
+<span id="L48">  48  }</span>
+<span id="L49">  49  #[derive(Clone, Debug, Serialize, Deserialize)]</span>
+<span id="L50">  50  #[serde(deny_unknown_fields)]</span>
+<span id="L51">  51  pub struct MarkdownManifest {</span>
+<span id="L52">  52      pub format: String,</span>
+<span id="L53">  53      pub version: u32,</span>
+<span id="L54">  54      pub files: Vec&lt;Selected&gt;,</span>
+<span id="L55">  55  }</span>
+<span id="L56">  56  pub struct Package {</span>
+<span id="L57">  57      pub files: BTreeMap&lt;String, Vec&lt;u8&gt;&gt;,</span>
+<span id="L58">  58  }</span>
+<span id="L59">  59  /// A deliberately narrow portable spelling, including case-fold collision protection.</span>
+<span id="L60">  60  pub fn portable(path: &amp;str) -&gt; Result&lt;()&gt; {</span>
+<span id="L61">  61      ensure!(</span>
+<span id="L62">  62          !path.is_empty() &amp;&amp; path.len() &lt;= 1024 &amp;&amp; path.split(&#x27;/&#x27;).count() &lt;= 16,</span>
+<span id="L63">  63          &quot;DIRECTORY_PATH&quot;</span>
+<span id="L64">  64      );</span>
+<span id="L65">  65      for c in path.split(&#x27;/&#x27;) {</span>
+<span id="L66">  66          ensure!(</span>
+<span id="L67">  67              !c.is_empty()</span>
+<span id="L68">  68                  &amp;&amp; c.len() &lt;= 255</span>
+<span id="L69">  69                  &amp;&amp; c != &quot;.&quot;</span>
+<span id="L70">  70                  &amp;&amp; c != &quot;..&quot;</span>
+<span id="L71">  71                  &amp;&amp; !c.ends_with(&#x27;.&#x27;)</span>
+<span id="L72">  72                  &amp;&amp; c.bytes()</span>
+<span id="L73">  73                      .all(|b| b.is_ascii_alphanumeric() || b&quot;._-&quot;.contains(&amp;b)),</span>
+<span id="L74">  74              &quot;DIRECTORY_PATH&quot;</span>
+<span id="L75">  75          );</span>
+<span id="L76">  76          let stem = c.split(&#x27;.&#x27;).next().unwrap_or(&quot;&quot;).to_ascii_uppercase();</span>
+<span id="L77">  77          ensure!(</span>
+<span id="L78">  78              ![</span>
+<span id="L79">  79                  &quot;CON&quot;, &quot;PRN&quot;, &quot;AUX&quot;, &quot;NUL&quot;, &quot;COM1&quot;, &quot;COM2&quot;, &quot;COM3&quot;, &quot;COM4&quot;, &quot;COM5&quot;, &quot;COM6&quot;, &quot;COM7&quot;,</span>
+<span id="L80">  80                  &quot;COM8&quot;, &quot;COM9&quot;, &quot;LPT1&quot;, &quot;LPT2&quot;, &quot;LPT3&quot;, &quot;LPT4&quot;, &quot;LPT5&quot;, &quot;LPT6&quot;, &quot;LPT7&quot;, &quot;LPT8&quot;,</span>
+<span id="L81">  81                  &quot;LPT9&quot;</span>
+<span id="L82">  82              ]</span>
+<span id="L83">  83              .contains(&amp;stem.as_str()),</span>
+<span id="L84">  84              &quot;DIRECTORY_RESERVED_PATH&quot;</span>
+<span id="L85">  85          );</span>
+<span id="L86">  86      }</span>
+<span id="L87">  87      Ok(())</span>
+<span id="L88">  88  }</span>
+<span id="L89">  89  fn paths&lt;&#x27;a&gt;(items: impl Iterator&lt;Item = &amp;&#x27;a str&gt;) -&gt; Result&lt;()&gt; {</span>
+<span id="L90">  90      let mut seen = BTreeSet::new();</span>
+<span id="L91">  91      for p in items {</span>
+<span id="L92">  92          portable(p)?;</span>
+<span id="L93">  93          ensure!(</span>
+<span id="L94">  94              seen.insert(p.to_ascii_lowercase()),</span>
+<span id="L95">  95              &quot;DIRECTORY_PATH_COLLISION&quot;</span>
+<span id="L96">  96          );</span>
+<span id="L97">  97      }</span>
+<span id="L98">  98      for p in &amp;seen {</span>
+<span id="L99">  99          for (i, _) in p.match_indices(&#x27;/&#x27;) {</span>
+<span id="L100"> 100              ensure!(!seen.contains(&amp;p[..i]), &quot;DIRECTORY_PATH_COLLISION&quot;);</span>
+<span id="L101"> 101          }</span>
+<span id="L102"> 102      }</span>
+<span id="L103"> 103      Ok(())</span>
+<span id="L104"> 104  }</span>
+<span id="L105"> 105  fn budget(files: &amp;BTreeMap&lt;String, Vec&lt;u8&gt;&gt;, l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L106"> 106      ensure!(</span>
+<span id="L107"> 107          files.len() &lt;= MAX_FILES</span>
+<span id="L108"> 108              &amp;&amp; files</span>
+<span id="L109"> 109                  .values()</span>
+<span id="L110"> 110                  .try_fold(0usize, |n, v| n.checked_add(v.len()))</span>
+<span id="L111"> 111                  .is_some_and(|n| n &lt;= l.input_bytes),</span>
+<span id="L112"> 112          &quot;DIRECTORY_LIMIT&quot;</span>
+<span id="L113"> 113      );</span>
+<span id="L114"> 114      paths(files.keys().map(String::as_str))</span>
+<span id="L115"> 115  }</span>
+<span id="L116"> 116  fn parsed&lt;T: serde::de::DeserializeOwned&gt;(raw: &amp;[u8], l: &amp;Limits) -&gt; Result&lt;T&gt; {</span>
+<span id="L117"> 117      let mut wire = l.clone();</span>
+<span id="L118"> 118      wire.depth = 96;</span>
+<span id="L119"> 119      schall_smem_exchange::lexical::parse(raw, &amp;wire)?;</span>
+<span id="L120"> 120      Ok(serde_json::from_slice(raw)?)</span>
+<span id="L121"> 121  }</span>
+<span id="L122"> 122  fn view(o: &amp;Object) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L123"> 123      let current = o</span>
+<span id="L124"> 124          .revisions</span>
+<span id="L125"> 125          .iter()</span>
+<span id="L126"> 126          .find(|r| r.id == o.current)</span>
+<span id="L127"> 127          .context(&quot;DIRECTORY_CURRENT&quot;)?;</span>
+<span id="L128"> 128      let text = current.text.as_deref().unwrap_or(&quot;&quot;);</span>
+<span id="L129"> 129      let max = o.title.split(&#x27;`&#x27;).chain(text.split(&#x27;`&#x27;)).count() + 3;</span>
+<span id="L130"> 130      let fence = &quot;`&quot;.repeat(max);</span>
+<span id="L131"> 131      Ok(format!(&quot;# S-Mem bound view\n\nRead-only view; full semantic data in data.json.\n\nIdentity: {}\n\n{fence}text\n{}\n\n{text}\n{fence}\n&quot;,serde_json::to_string(&amp;o.id)?,o.title).into_bytes())</span>
+<span id="L132"> 132  }</span>
+<span id="L133"> 133  pub fn encode(b: &amp;Bundle, l: &amp;Limits) -&gt; Result&lt;Package&gt; {</span>
+<span id="L134"> 134      let start = Instant::now();</span>
+<span id="L135"> 135      let mut files = BTreeMap::new();</span>
+<span id="L136"> 136      files.insert(&quot;data.json&quot;.into(), codecs::write_json(b, l)?);</span>
+<span id="L137"> 137      for o in &amp;b.objects {</span>
+<span id="L138"> 138          l.check(start)?;</span>
+<span id="L139"> 139          let id = sha256(&amp;serde_json::to_vec(&amp;o.id)?);</span>
+<span id="L140"> 140          ensure!(</span>
+<span id="L141"> 141              files.insert(format!(&quot;views/{id}.md&quot;), view(o)?).is_none(),</span>
+<span id="L142"> 142              &quot;DIRECTORY_ID_HASH_COLLISION&quot;</span>
+<span id="L143"> 143          );</span>
+<span id="L144"> 144      }</span>
+<span id="L145"> 145      for a in &amp;b.attachments {</span>
+<span id="L146"> 146          l.check(start)?;</span>
+<span id="L147"> 147          if let Some(raw) = &amp;a.data {</span>
+<span id="L148"> 148              files.insert(format!(&quot;assets/{}.bin&quot;, a.sha256), STANDARD.decode(raw)?);</span>
+<span id="L149"> 149          }</span>
+<span id="L150"> 150      }</span>
+<span id="L151"> 151      let entries = files</span>
+<span id="L152"> 152          .iter()</span>
+<span id="L153"> 153          .map(|(p, v)| Entry {</span>
+<span id="L154"> 154              path: p.clone(),</span>
+<span id="L155"> 155              bytes: v.len() as u64,</span>
+<span id="L156"> 156              sha256: sha256(v),</span>
+<span id="L157"> 157              role: if p == &quot;data.json&quot; {</span>
+<span id="L158"> 158                  &quot;data&quot;</span>
+<span id="L159"> 159              } else if p.starts_with(&quot;views/&quot;) {</span>
+<span id="L160"> 160                  &quot;view&quot;</span>
+<span id="L161"> 161              } else {</span>
+<span id="L162"> 162                  &quot;attachment&quot;</span>
+<span id="L163"> 163              }</span>
+<span id="L164"> 164              .into(),</span>
+<span id="L165"> 165          })</span>
+<span id="L166"> 166          .collect();</span>
+<span id="L167"> 167      let manifest = Manifest {</span>
+<span id="L168"> 168          format: &quot;smem.directory/1&quot;.into(),</span>
+<span id="L169"> 169          version: 1,</span>
+<span id="L170"> 170          model_sha256: codecs::model_hash(b, l)?,</span>
+<span id="L171"> 171          files: entries,</span>
+<span id="L172"> 172      };</span>
+<span id="L173"> 173      files.insert(MANIFEST.into(), serde_json::to_vec_pretty(&amp;manifest)?);</span>
+<span id="L174"> 174      budget(&amp;files, l)?;</span>
+<span id="L175"> 175      l.check(start)?;</span>
+<span id="L176"> 176      Ok(Package { files })</span>
+<span id="L177"> 177  }</span>
+<span id="L178"> 178  fn cpath(path: &amp;std::ffi::OsStr) -&gt; Result&lt;CString&gt; {</span>
+<span id="L179"> 179      Ok(CString::new(path.as_bytes())?)</span>
+<span id="L180"> 180  }</span>
+<span id="L181"> 181  fn root(path: &amp;Path) -&gt; Result&lt;File&gt; {</span>
+<span id="L182"> 182      let name = cpath(path.as_os_str())?;</span>
+<span id="L183"> 183      let fd = unsafe {</span>
+<span id="L184"> 184          libc::open(</span>
+<span id="L185"> 185              name.as_ptr(),</span>
+<span id="L186"> 186              libc::O_RDONLY | libc::O_CLOEXEC | libc::O_DIRECTORY | libc::O_NOFOLLOW,</span>
+<span id="L187"> 187          )</span>
+<span id="L188"> 188      };</span>
+<span id="L189"> 189      ensure!(</span>
+<span id="L190"> 190          fd &gt;= 0,</span>
+<span id="L191"> 191          &quot;DIRECTORY_ROOT: {}&quot;,</span>
+<span id="L192"> 192          std::io::Error::last_os_error()</span>
+<span id="L193"> 193      );</span>
+<span id="L194"> 194      Ok(unsafe { File::from_raw_fd(fd) })</span>
+<span id="L195"> 195  }</span>
+<span id="L196"> 196  fn input_at(root: &amp;File, path: &amp;str) -&gt; Result&lt;File&gt; {</span>
+<span id="L197"> 197      portable(path)?;</span>
+<span id="L198"> 198      let mut dir = root.try_clone()?;</span>
+<span id="L199"> 199      let parts: Vec&lt;_&gt; = path.split(&#x27;/&#x27;).collect();</span>
+<span id="L200"> 200      for (i, p) in parts.iter().enumerate() {</span>
+<span id="L201"> 201          let name = CString::new(*p)?;</span>
+<span id="L202"> 202          let last = i + 1 == parts.len();</span>
+<span id="L203"> 203          let flags = libc::O_RDONLY</span>
+<span id="L204"> 204              | libc::O_CLOEXEC</span>
+<span id="L205"> 205              | libc::O_NOFOLLOW</span>
+<span id="L206"> 206              | libc::O_NONBLOCK</span>
+<span id="L207"> 207              | if last { 0 } else { libc::O_DIRECTORY };</span>
+<span id="L208"> 208          let fd = unsafe { libc::openat(dir.as_raw_fd(), name.as_ptr(), flags) };</span>
+<span id="L209"> 209          ensure!(</span>
+<span id="L210"> 210              fd &gt;= 0,</span>
+<span id="L211"> 211              &quot;DIRECTORY_OPEN: {}&quot;,</span>
+<span id="L212"> 212              std::io::Error::last_os_error()</span>
+<span id="L213"> 213          );</span>
+<span id="L214"> 214          let file = unsafe { File::from_raw_fd(fd) };</span>
+<span id="L215"> 215          if last {</span>
+<span id="L216"> 216              let m = file.metadata()?;</span>
+<span id="L217"> 217              ensure!(</span>
+<span id="L218"> 218                  m.is_file() &amp;&amp; m.nlink() == 1,</span>
+<span id="L219"> 219                  &quot;DIRECTORY_REGULAR_SINGLE_LINK&quot;</span>
+<span id="L220"> 220              );</span>
+<span id="L221"> 221              return Ok(file);</span>
+<span id="L222"> 222          }</span>
+<span id="L223"> 223          dir = file;</span>
+<span id="L224"> 224      }</span>
+<span id="L225"> 225      anyhow::bail!(&quot;DIRECTORY_PATH&quot;)</span>
+<span id="L226"> 226  }</span>
+<span id="L227"> 227  fn fetch(</span>
+<span id="L228"> 228      root: &amp;File,</span>
+<span id="L229"> 229      path: &amp;str,</span>
+<span id="L230"> 230      files: &amp;mut BTreeMap&lt;String, Vec&lt;u8&gt;&gt;,</span>
+<span id="L231"> 231      l: &amp;Limits,</span>
+<span id="L232"> 232  ) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L233"> 233      let bytes = codecs::read_bounded(input_at(root, path)?, l)?;</span>
+<span id="L234"> 234      ensure!(!files.contains_key(path), &quot;DIRECTORY_DUPLICATE&quot;);</span>
+<span id="L235"> 235      files.insert(path.into(), bytes.clone());</span>
+<span id="L236"> 236      budget(files, l)?;</span>
+<span id="L237"> 237      Ok(bytes)</span>
+<span id="L238"> 238  }</span>
+<span id="L239"> 239  fn source_hash(files: &amp;BTreeMap&lt;String, Vec&lt;u8&gt;&gt;) -&gt; Result&lt;String&gt; {</span>
+<span id="L240"> 240      let map: BTreeMap&lt;_, _&gt; = files.iter().map(|(k, v)| (k, sha256(v))).collect();</span>
+<span id="L241"> 241      Ok(sha256(&amp;serde_json::to_vec(&amp;map)?))</span>
+<span id="L242"> 242  }</span>
+<span id="L243"> 243  pub fn read(profile: &amp;str, path: &amp;Path, l: &amp;Limits) -&gt; Result&lt;(Bundle, Report)&gt; {</span>
+<span id="L244"> 244      let start = Instant::now();</span>
+<span id="L245"> 245      l.check(start)?;</span>
+<span id="L246"> 246      let root = root(path)?;</span>
+<span id="L247"> 247      let mut files = BTreeMap::new();</span>
+<span id="L248"> 248      let (b, mut report) = match profile {</span>
+<span id="L249"> 249          &quot;directory&quot; =&gt; {</span>
+<span id="L250"> 250              let raw = fetch(&amp;root, MANIFEST, &amp;mut files, l)?;</span>
+<span id="L251"> 251              let m: Manifest = parsed(&amp;raw, l)?;</span>
+<span id="L252"> 252              ensure!(</span>
+<span id="L253"> 253                  m.format == &quot;smem.directory/1&quot; &amp;&amp; m.version == 1 &amp;&amp; m.files.len() &lt; MAX_FILES,</span>
+<span id="L254"> 254                  &quot;DIRECTORY_MANIFEST&quot;</span>
+<span id="L255"> 255              );</span>
+<span id="L256"> 256              paths(m.files.iter().map(|e| e.path.as_str()))?;</span>
+<span id="L257"> 257              ensure!(</span>
+<span id="L258"> 258                  m.files.iter().all(|e| e.path != MANIFEST),</span>
+<span id="L259"> 259                  &quot;DIRECTORY_MANIFEST&quot;</span>
+<span id="L260"> 260              );</span>
+<span id="L261"> 261              let selected = m</span>
+<span id="L262"> 262                  .files</span>
+<span id="L263"> 263                  .iter()</span>
+<span id="L264"> 264                  .find(|e| e.path == &quot;data.json&quot; &amp;&amp; e.role == &quot;data&quot;)</span>
+<span id="L265"> 265                  .context(&quot;DIRECTORY_DATA&quot;)?;</span>
+<span id="L266"> 266              let data = fetch(&amp;root, &amp;selected.path, &amp;mut files, l)?;</span>
+<span id="L267"> 267              ensure!(</span>
+<span id="L268"> 268                  sha256(&amp;data) == selected.sha256 &amp;&amp; data.len() as u64 == selected.bytes,</span>
+<span id="L269"> 269                  &quot;DIRECTORY_HASH&quot;</span>
+<span id="L270"> 270              );</span>
+<span id="L271"> 271              let b = codecs::read_json(data.as_slice(), l)?;</span>
+<span id="L272"> 272              let expected = encode(&amp;b, l)?;</span>
+<span id="L273"> 273              let expected_m: Manifest = parsed(&amp;expected.files[MANIFEST], l)?;</span>
+<span id="L274"> 274              ensure!(m == expected_m, &quot;DIRECTORY_BINDING&quot;);</span>
+<span id="L275"> 275              for e in &amp;m.files {</span>
+<span id="L276"> 276                  l.check(start)?;</span>
+<span id="L277"> 277                  if e.path == &quot;data.json&quot; {</span>
+<span id="L278"> 278                      continue;</span>
+<span id="L279"> 279                  }</span>
+<span id="L280"> 280                  let raw = fetch(&amp;root, &amp;e.path, &amp;mut files, l)?;</span>
+<span id="L281"> 281                  ensure!(</span>
+<span id="L282"> 282                      sha256(&amp;raw) == e.sha256 &amp;&amp; raw.len() as u64 == e.bytes,</span>
+<span id="L283"> 283                      &quot;DIRECTORY_HASH&quot;</span>
+<span id="L284"> 284                  );</span>
+<span id="L285"> 285              }</span>
+<span id="L286"> 286              let r = codecs::report(&quot;smem.directory/1&quot;, &amp;[], &amp;b, l)?;</span>
+<span id="L287"> 287              (b, r)</span>
+<span id="L288"> 288          }</span>
+<span id="L289"> 289          &quot;markdown-directory&quot; =&gt; {</span>
+<span id="L290"> 290              let raw = fetch(&amp;root, MARKDOWN_MANIFEST, &amp;mut files, l)?;</span>
+<span id="L291"> 291              let m: MarkdownManifest = parsed(&amp;raw, l)?;</span>
+<span id="L292"> 292              ensure!(</span>
+<span id="L293"> 293                  m.format == &quot;smem.markdown-directory/1&quot;</span>
+<span id="L294"> 294                      &amp;&amp; m.version == 1</span>
+<span id="L295"> 295                      &amp;&amp; m.files.len() &lt; MAX_FILES,</span>
+<span id="L296"> 296                  &quot;DIRECTORY_MANIFEST&quot;</span>
+<span id="L297"> 297              );</span>
+<span id="L298"> 298              paths(m.files.iter().map(|e| e.path.as_str()))?;</span>
+<span id="L299"> 299              let mut b = Bundle::default();</span>
+<span id="L300"> 300              for e in &amp;m.files {</span>
+<span id="L301"> 301                  l.check(start)?;</span>
+<span id="L302"> 302                  ensure!(</span>
+<span id="L303"> 303                      [&quot;markdown&quot;, &quot;attachment&quot;].contains(&amp;e.kind.as_str())</span>
+<span id="L304"> 304                          &amp;&amp; e.path != MARKDOWN_MANIFEST,</span>
+<span id="L305"> 305                      &quot;DIRECTORY_KIND&quot;</span>
+<span id="L306"> 306                  );</span>
+<span id="L307"> 307                  let raw = fetch(&amp;root, &amp;e.path, &amp;mut files, l)?;</span>
+<span id="L308"> 308                  ensure!(sha256(&amp;raw) == e.sha256, &quot;DIRECTORY_HASH&quot;);</span>
+<span id="L309"> 309                  if !b</span>
+<span id="L310"> 310                      .scopes</span>
+<span id="L311"> 311                      .iter()</span>
+<span id="L312"> 312                      .any(|s| s.namespace == e.id.namespace &amp;&amp; s.scope == e.id.scope)</span>
+<span id="L313"> 313                  {</span>
+<span id="L314"> 314                      b.scopes.push(Scope {</span>
+<span id="L315"> 315                          namespace: e.id.namespace.clone(),</span>
+<span id="L316"> 316                          scope: e.id.scope.clone(),</span>
+<span id="L317"> 317                          complete: false,</span>
+<span id="L318"> 318                          deletion_semantics: false,</span>
+<span id="L319"> 319                      });</span>
+<span id="L320"> 320                  }</span>
+<span id="L321"> 321                  let attachment = e.kind == &quot;attachment&quot;;</span>
+<span id="L322"> 322                  ensure!(</span>
+<span id="L323"> 323                      !e.media_type.is_empty() &amp;&amp; e.media_type.len() &lt;= 256,</span>
+<span id="L324"> 324                      &quot;DIRECTORY_MEDIA_TYPE&quot;</span>
+<span id="L325"> 325                  );</span>
+<span id="L326"> 326                  let text = if attachment {</span>
+<span id="L327"> 327                      None</span>
+<span id="L328"> 328                  } else {</span>
+<span id="L329"> 329                      Some(std::str::from_utf8(&amp;raw)?.to_owned())</span>
+<span id="L330"> 330                  };</span>
+<span id="L331"> 331                  let digest = sha256(&amp;raw);</span>
+<span id="L332"> 332                  if attachment {</span>
+<span id="L333"> 333                      let asset = Attachment {</span>
+<span id="L334"> 334                          sha256: digest.clone(),</span>
+<span id="L335"> 335                          media_type: e.media_type.clone(),</span>
+<span id="L336"> 336                          bytes: raw.len() as u64,</span>
+<span id="L337"> 337                          data: Some(STANDARD.encode(&amp;raw)),</span>
+<span id="L338"> 338                          external: None,</span>
+<span id="L339"> 339                          omitted: false,</span>
+<span id="L340"> 340                      };</span>
+<span id="L341"> 341                      if let Some(old) = b.attachments.iter().find(|a| a.sha256 == digest) {</span>
+<span id="L342"> 342                          ensure!(old == &amp;asset, &quot;DIRECTORY_ATTACHMENT_COLLISION&quot;);</span>
+<span id="L343"> 343                      } else {</span>
+<span id="L344"> 344                          b.attachments.push(asset);</span>
+<span id="L345"> 345                      }</span>
+<span id="L346"> 346                  }</span>
+<span id="L347"> 347                  b.objects.push(Object {</span>
+<span id="L348"> 348                      id: e.id.clone(),</span>
+<span id="L349"> 349                      kind: if attachment {</span>
+<span id="L350"> 350                          Kind::Attachment</span>
+<span id="L351"> 351                      } else {</span>
+<span id="L352"> 352                          Kind::Document</span>
+<span id="L353"> 353                      },</span>
+<span id="L354"> 354                      title: e.path.clone(),</span>
+<span id="L355"> 355                      current: digest.clone(),</span>
+<span id="L356"> 356                      revisions: vec![Revision {</span>
+<span id="L357"> 357                          id: digest.clone(),</span>
+<span id="L358"> 358                          original: Some(Raw::new(&amp;e.media_type, &amp;raw)),</span>
+<span id="L359"> 359                          text,</span>
+<span id="L360"> 360                          data: None,</span>
+<span id="L361"> 361                          times: BTreeMap::new(),</span>
+<span id="L362"> 362                          provenance: vec![],</span>
+<span id="L363"> 363                      }],</span>
+<span id="L364"> 364                      fields: BTreeMap::from([(</span>
+<span id="L365"> 365                          &quot;directory.path&quot;.into(),</span>
+<span id="L366"> 366                          Value::Text(e.path.clone()),</span>
+<span id="L367"> 367                      )]),</span>
+<span id="L368"> 368                      attachments: if attachment { vec![digest] } else { vec![] },</span>
+<span id="L369"> 369                  });</span>
+<span id="L370"> 370              }</span>
+<span id="L371"> 371              validate(&amp;b, l)?;</span>
+<span id="L372"> 372              let mut r = codecs::report(&quot;smem.markdown-directory/1&quot;, &amp;[], &amp;b, l)?;</span>
+<span id="L373"> 373              r.lossless = false;</span>
+<span id="L374"> 374              r.notices = vec![</span>
+<span id="L375"> 375                  Notice {</span>
+<span id="L376"> 376                      object: None,</span>
+<span id="L377"> 377                      component: &quot;directory semantics&quot;.into(),</span>
+<span id="L378"> 378                      outcome: Outcome::Unsupported,</span>
+<span id="L379"> 379                      code: &quot;YAML_LINKS_PLUGINS_DOMAIN_SEMANTICS_NOT_INTERPRETED&quot;.into(),</span>
+<span id="L380"> 380                  },</span>
+<span id="L381"> 381                  Notice {</span>
+<span id="L382"> 382                      object: None,</span>
+<span id="L383"> 383                      component: &quot;directory selection&quot;.into(),</span>
+<span id="L384"> 384                      outcome: Outcome::Omitted,</span>
+<span id="L385"> 385                      code: &quot;ONLY_MANIFEST_FILES_READ_NO_FULL_VAULT_CLAIM&quot;.into(),</span>
+<span id="L386"> 386                  },</span>
+<span id="L387"> 387              ];</span>
+<span id="L388"> 388              (b, r)</span>
+<span id="L389"> 389          }</span>
+<span id="L390"> 390          _ =&gt; anyhow::bail!(&quot;DIRECTORY_PROFILE&quot;),</span>
+<span id="L391"> 391      };</span>
+<span id="L392"> 392      report.source_sha256 = source_hash(&amp;files)?;</span>
+<span id="L393"> 393      l.check(start)?;</span>
+<span id="L394"> 394      Ok((b, report))</span>
+<span id="L395"> 395  }</span>
+<span id="L396"> 396  /// macOS atomic no-replace publication; all children are written privately before rename.</span>
+<span id="L397"> 397  pub fn publish(path: &amp;Path, p: &amp;Package, l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L398"> 398      let start = Instant::now();</span>
+<span id="L399"> 399      l.check(start)?;</span>
+<span id="L400"> 400      budget(&amp;p.files, l)?;</span>
+<span id="L401"> 401      ensure!(</span>
+<span id="L402"> 402          cfg!(target_os = &quot;macos&quot;) &amp;&amp; path.is_absolute(),</span>
+<span id="L403"> 403          &quot;DIRECTORY_PUBLICATION_PLATFORM&quot;</span>
+<span id="L404"> 404      );</span>
+<span id="L405"> 405      let parent = path.parent().context(&quot;DIRECTORY_TARGET&quot;)?.canonicalize()?;</span>
+<span id="L406"> 406      let parent_fd = root(&amp;parent)?;</span>
+<span id="L407"> 407      let name = path.file_name().context(&quot;DIRECTORY_TARGET&quot;)?;</span>
+<span id="L408"> 408      ensure!(name != &quot;.&quot; &amp;&amp; name != &quot;..&quot;, &quot;DIRECTORY_TARGET&quot;);</span>
+<span id="L409"> 409      let stage = parent.join(format!(&quot;.smem-directory-{}&quot;, uuid::Uuid::new_v4()));</span>
+<span id="L410"> 410      std::fs::DirBuilder::new().mode(0o700).create(&amp;stage)?;</span>
+<span id="L411"> 411      let result = (|| -&gt; Result&lt;()&gt; {</span>
+<span id="L412"> 412          let mut dirs = BTreeSet::&lt;PathBuf&gt;::new();</span>
+<span id="L413"> 413          for (relative, bytes) in &amp;p.files {</span>
+<span id="L414"> 414              l.check(start)?;</span>
+<span id="L415"> 415              let output = stage.join(relative);</span>
+<span id="L416"> 416              if let Some(sub) = output.parent() {</span>
+<span id="L417"> 417                  let mut d = std::fs::DirBuilder::new();</span>
+<span id="L418"> 418                  d.recursive(true).mode(0o700);</span>
+<span id="L419"> 419                  d.create(sub)?;</span>
+<span id="L420"> 420                  let mut current = Some(sub);</span>
+<span id="L421"> 421                  while let Some(v) = current {</span>
+<span id="L422"> 422                      if !v.starts_with(&amp;stage) {</span>
+<span id="L423"> 423                          break;</span>
+<span id="L424"> 424                      }</span>
+<span id="L425"> 425                      dirs.insert(v.to_path_buf());</span>
+<span id="L426"> 426                      current = v.parent();</span>
+<span id="L427"> 427                  }</span>
+<span id="L428"> 428              }</span>
+<span id="L429"> 429              let mut f = OpenOptions::new()</span>
+<span id="L430"> 430                  .write(true)</span>
+<span id="L431"> 431                  .create_new(true)</span>
+<span id="L432"> 432                  .mode(0o600)</span>
+<span id="L433"> 433                  .open(output)?;</span>
+<span id="L434"> 434              for chunk in bytes.chunks(65536) {</span>
+<span id="L435"> 435                  l.check(start)?;</span>
+<span id="L436"> 436                  f.write_all(chunk)?;</span>
+<span id="L437"> 437              }</span>
+<span id="L438"> 438              f.sync_all()?;</span>
+<span id="L439"> 439          }</span>
+<span id="L440"> 440          for d in dirs.iter().rev() {</span>
+<span id="L441"> 441              File::open(d)?.sync_all()?;</span>
+<span id="L442"> 442          }</span>
+<span id="L443"> 443          l.check(start)?;</span>
+<span id="L444"> 444          #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L445"> 445          {</span>
+<span id="L446"> 446              let from = cpath(stage.file_name().context(&quot;DIRECTORY_TARGET&quot;)?)?;</span>
+<span id="L447"> 447              let to = cpath(name)?;</span>
+<span id="L448"> 448              let code = unsafe {</span>
+<span id="L449"> 449                  libc::renameatx_np(</span>
+<span id="L450"> 450                      parent_fd.as_raw_fd(),</span>
+<span id="L451"> 451                      from.as_ptr(),</span>
+<span id="L452"> 452                      parent_fd.as_raw_fd(),</span>
+<span id="L453"> 453                      to.as_ptr(),</span>
+<span id="L454"> 454                      libc::RENAME_EXCL,</span>
+<span id="L455"> 455                  )</span>
+<span id="L456"> 456              };</span>
+<span id="L457"> 457              ensure!(</span>
+<span id="L458"> 458                  code == 0,</span>
+<span id="L459"> 459                  &quot;DIRECTORY_PUBLISH: {}&quot;,</span>
+<span id="L460"> 460                  std::io::Error::last_os_error()</span>
+<span id="L461"> 461              );</span>
+<span id="L462"> 462          }</span>
+<span id="L463"> 463          #[cfg(not(target_os = &quot;macos&quot;))]</span>
+<span id="L464"> 464          anyhow::bail!(&quot;DIRECTORY_PUBLICATION_PLATFORM&quot;);</span>
+<span id="L465"> 465          parent_fd.sync_all()?;</span>
+<span id="L466"> 466          Ok(())</span>
+<span id="L467"> 467      })();</span>
+<span id="L468"> 468      let _ = std::fs::remove_dir_all(stage);</span>
+<span id="L469"> 469      result</span>
+<span id="L470"> 470  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

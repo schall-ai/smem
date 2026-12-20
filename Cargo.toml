@@ -1,0 +1,4 @@
+[workspace]
+resolver = "2"
+members = ["crates/smem-exchange", "crates/smem-portable", "integrations/open-smem/beta-tools", "examples/minimal-consumer"]
+default-members = ["integrations/open-smem/beta-tools"]

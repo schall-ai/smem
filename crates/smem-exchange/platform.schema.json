@@ -1,0 +1,1139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smem:platform:0",
+  "title": "SMEM U01 Platform Memory snapshot and projection plan \u2014 candidate",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/source"
+    },
+    {
+      "$ref": "#/$defs/profile"
+    },
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/plan"
+    },
+    {
+      "$ref": "#/$defs/mapping"
+    },
+    {
+      "$ref": "#/$defs/check"
+    }
+  ],
+  "$defs": {
+    "identity": {
+      "$ref": "urn:smem:exchange:1#/$defs/identity"
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "$ref": "#/$defs/identity"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "external": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "object",
+        "revision",
+        "external"
+      ],
+      "additionalProperties": false
+    },
+    "platform_kind": {
+      "enum": [
+        "system_object",
+        "data_structure",
+        "layout",
+        "layout_object",
+        "function_container",
+        "dependency",
+        "requirement",
+        "decision",
+        "issue",
+        "experiment",
+        "test_result",
+        "historical_context"
+      ]
+    },
+    "representation_kind": {
+      "enum": [
+        "original",
+        "relational",
+        "graph",
+        "vector",
+        "training_dataset",
+        "history"
+      ]
+    },
+    "parents": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "revision",
+        "parents"
+      ],
+      "additionalProperties": false
+    },
+    "test_claim": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "status": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed",
+            "error",
+            "unsupported"
+          ]
+        },
+        "method": {
+          "enum": [
+            "static",
+            "simulated",
+            "executed"
+          ]
+        },
+        "suite_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "status",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "$ref": "#/$defs/identity"
+        },
+        "kind": {
+          "$ref": "#/$defs/platform_kind"
+        },
+        "ancestry": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parents"
+          },
+          "maxItems": 100000
+        },
+        "test_claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/test_claim"
+          },
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "object",
+        "kind",
+        "ancestry",
+        "test_claims"
+      ],
+      "additionalProperties": false
+    },
+    "dependency": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "from": {
+          "$ref": "#/$defs/reference"
+        },
+        "to": {
+          "$ref": "#/$defs/reference"
+        },
+        "kind": {
+          "enum": [
+            "uses_definition",
+            "uses_schema",
+            "implements_requirement",
+            "checks_experiment",
+            "records_decision",
+            "observes_issue",
+            "derives_from",
+            "context_member"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "kind",
+        "required"
+      ],
+      "additionalProperties": false
+    },
+    "transformation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "parameters_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "parameters_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "vector_key": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/identity"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "segment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "model_digest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "preprocessing": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "subject",
+        "revision",
+        "segment",
+        "model",
+        "model_digest",
+        "preprocessing"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "original"
+            },
+            "source": {
+              "$ref": "#/$defs/reference"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "record"
+            },
+            "source": {
+              "$ref": "#/$defs/reference"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "graph"
+            },
+            "relations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identity"
+              },
+              "maxItems": 200000
+            }
+          },
+          "required": [
+            "kind",
+            "relations"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "vector"
+            },
+            "key": {
+              "$ref": "#/$defs/vector_key"
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "training_dataset"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "kind",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "history"
+            },
+            "revisions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/reference"
+              },
+              "maxItems": 100000
+            }
+          },
+          "required": [
+            "kind",
+            "revisions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "enum": [
+                "not_materialized",
+                "unsupported"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "representation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "owner": {
+          "$ref": "#/$defs/reference"
+        },
+        "kind": {
+          "$ref": "#/$defs/representation_kind"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "maxItems": 200000
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "maxItems": 100000
+        },
+        "transformation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/transformation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "$ref": "#/$defs/output"
+        }
+      },
+      "required": [
+        "id",
+        "owner",
+        "kind",
+        "sources",
+        "depends_on",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.platform-memory/0"
+        },
+        "version": {
+          "const": 0
+        },
+        "platform_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "maxItems": 100000
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dependency"
+          },
+          "maxItems": 200000
+        },
+        "representations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/representation"
+          },
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "platform_id",
+        "adapter_id",
+        "adapter_version",
+        "records",
+        "dependencies",
+        "representations"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.platform-source/0"
+        },
+        "version": {
+          "const": 0
+        },
+        "bundle": {
+          "$ref": "urn:smem:exchange:1"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "bundle",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "enum": [
+        "semantic_carrier",
+        "text_view"
+      ]
+    },
+    "history": {
+      "enum": [
+        "selected",
+        "ancestors",
+        "all_retained"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.platform-projection-request/0"
+        },
+        "version": {
+          "const": 0
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "select": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "maxItems": 100000,
+          "minItems": 1
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "representations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "target",
+        "select",
+        "history",
+        "representations"
+      ],
+      "additionalProperties": false
+    },
+    "origin": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "file"
+            },
+            "format": {
+              "enum": [
+                "source-json",
+                "exchange-json"
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "kind",
+            "format",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "portable_memory_snapshot"
+            },
+            "inventory_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "mapping_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mapped_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_files": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "inventory_sha256",
+            "mapping_sha256",
+            "source_records",
+            "mapped_records",
+            "source_files"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "finding_code": {
+      "enum": [
+        "required_dependency_outside_selection",
+        "optional_dependency_outside_selection",
+        "required_dependency_external",
+        "optional_dependency_external",
+        "representation_owner_outside_selection",
+        "representation_source_outside_selection",
+        "representation_source_external",
+        "representation_parent_outside_selection",
+        "representation_stale",
+        "representation_historical",
+        "representation_not_materialized",
+        "representation_unsupported",
+        "representation_unresolved",
+        "text_missing",
+        "unresolved_core_reference",
+        "inert_extensions",
+        "source_claims_unverified",
+        "lifecycle_unsupported",
+        "target_not_executed",
+        "portable_memory_semantic_mapping_incomplete",
+        "privacy_and_secret_safety_unverified"
+      ]
+    },
+    "loss_kind": {
+      "enum": [
+        "unselected_objects",
+        "unselected_revisions",
+        "unselected_representations",
+        "unselected_dependencies",
+        "original_bytes",
+        "structured_data",
+        "object_fields",
+        "provenance",
+        "timestamps",
+        "attachments",
+        "graph",
+        "vectors",
+        "opaque_extensions",
+        "profile_semantics",
+        "revision_identity",
+        "unmapped_source_records",
+        "portable_memory_semantics",
+        "portable_memory_archive_files",
+        "unselected_graph",
+        "unselected_vectors",
+        "unselected_attachments"
+      ]
+    },
+    "safety": {
+      "type": "object",
+      "properties": {
+        "native_import": {
+          "const": false
+        },
+        "native_mapping": {
+          "const": false
+        },
+        "writes": {
+          "const": false
+        },
+        "projection_executed": {
+          "const": false
+        },
+        "platform_execution": {
+          "const": false
+        },
+        "model_calls": {
+          "const": false
+        },
+        "lifecycle_applied": {
+          "const": false
+        },
+        "authentication": {
+          "const": false
+        },
+        "source_authority": {
+          "const": false
+        },
+        "loss_ack_override": {
+          "const": false
+        },
+        "privacy_closure_verified": {
+          "const": false
+        },
+        "secret_safety_verified": {
+          "const": false
+        },
+        "conformance_awarded": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "native_import",
+        "native_mapping",
+        "writes",
+        "projection_executed",
+        "platform_execution",
+        "model_calls",
+        "lifecycle_applied",
+        "authentication",
+        "source_authority",
+        "loss_ack_override",
+        "privacy_closure_verified",
+        "secret_safety_verified",
+        "conformance_awarded"
+      ],
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.platform-projection-plan/0"
+        },
+        "version": {
+          "const": 0
+        },
+        "mapping_version": {
+          "const": "platform-projection/0.1"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "source_model_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reference_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "explicitly_selected": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "reference_sha256",
+              "explicitly_selected"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100000
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "resolution": {
+                "enum": [
+                  "included",
+                  "outside_selection",
+                  "external"
+                ]
+              }
+            },
+            "required": [
+              "id_sha256",
+              "required",
+              "resolution"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 200000
+        },
+        "representations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "kind": {
+                "$ref": "#/$defs/representation_kind"
+              },
+              "state": {
+                "enum": [
+                  "current",
+                  "historical",
+                  "stale",
+                  "unresolved",
+                  "not_materialized",
+                  "unsupported"
+                ]
+              }
+            },
+            "required": [
+              "id_sha256",
+              "kind",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100000
+        },
+        "losses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "$ref": "#/$defs/loss_kind"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "component",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100000
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/finding_code"
+              },
+              "subject_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "blocking": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "code",
+              "subject_sha256",
+              "blocking"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4096
+        },
+        "status": {
+          "enum": [
+            "review_required",
+            "blocked"
+          ]
+        },
+        "safety": {
+          "$ref": "#/$defs/safety"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "mapping_version",
+        "origin",
+        "source_model_sha256",
+        "request_sha256",
+        "target",
+        "history",
+        "revisions",
+        "dependencies",
+        "representations",
+        "losses",
+        "findings",
+        "status",
+        "safety",
+        "plan_id"
+      ],
+      "additionalProperties": false
+    },
+    "mapping_entry": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "original_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "object": {
+          "$ref": "#/$defs/identity"
+        },
+        "kind": {
+          "$ref": "#/$defs/platform_kind"
+        },
+        "revision_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "representation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "text_field": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "original_sha256",
+        "object",
+        "kind",
+        "revision_id",
+        "representation_id"
+      ],
+      "additionalProperties": false
+    },
+    "mapping": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.platform-portable-map/0"
+        },
+        "version": {
+          "const": 0
+        },
+        "source_inventory_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "platform_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapping_entry"
+          },
+          "maxItems": 100000,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "source_inventory_sha256",
+        "platform_id",
+        "adapter_id",
+        "adapter_version",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.platform-plan-check/0"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "binding_verified": {
+          "const": true
+        },
+        "native_import": {
+          "const": false
+        },
+        "authentication": {
+          "const": false
+        },
+        "source_authority": {
+          "const": false
+        }
+      },
+      "required": [
+        "format",
+        "plan_id",
+        "binding_verified",
+        "native_import",
+        "authentication",
+        "source_authority"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

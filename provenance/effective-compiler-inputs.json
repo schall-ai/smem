@@ -1,0 +1,312 @@
+{
+  "inputs": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "c59b159a96e9c04bb85950072cc4bd5d222b431e70329f6dcf7a0b004866b433",
+      "bytes": 208,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/Cargo.toml",
+      "sha256": "db9243d5b8bc482760a4d4dee6beb24624a5cedfb9adba13816ee5ad61ecfe0e",
+      "bytes": 298,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/codecs.rs",
+      "sha256": "90fec5becda729525bc4218b52feb9df487f0b4314322a877864a60dbdbb906c",
+      "bytes": 6932,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/edit.rs",
+      "sha256": "6155a839378547fd2404ea5670d12f091bd9f55a2b867cd478011e7d017d8c94",
+      "bytes": 6329,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/jsonl.rs",
+      "sha256": "d44a0fad7a76defbd8f000ffdef1844510e7b3410f96f2be4c4a0ea5a225d8e9",
+      "bytes": 6645,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/lexical.rs",
+      "sha256": "cce6c4f7a88553bcab3dd4a492cb18e2fef860d3fce3b4e1344bed91ea387fa8",
+      "bytes": 5927,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/lib.rs",
+      "sha256": "05705f27b1bb2e06f5399f113b46fdaa93d182d6f58dcedb69acd33e119d8fef",
+      "bytes": 431,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/merge.rs",
+      "sha256": "4b3d5dddcb5f024f3f5b04cc812669e36ba5f7a942cab18d4bf8e3f87e6dcf87",
+      "bytes": 14797,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/model.rs",
+      "sha256": "fe2f10a89d7d026706a82c1638949f83ef4802e31e7a4a3aa463c1d15eb6609d",
+      "bytes": 6781,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/platform/mod.rs",
+      "sha256": "f75b78a50ba1f0e68a7ed890dc21a57c4dc5f2f463aa65e46c408e6dcbfd237a",
+      "bytes": 28118,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/platform/plan.rs",
+      "sha256": "a9cc9ad876aeb5a407ae6277febcfa8597e5d6bda6ff5719f2efdeb94157b38f",
+      "bytes": 23970,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/portable_memory/mod.rs",
+      "sha256": "835e177b490a41841f595c56e55217cc6ae26e24651bd576b7c5bb66aae70f39",
+      "bytes": 30277,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/portable_memory/shapes.rs",
+      "sha256": "da625fa3916435a7b26b6a8cbff3abfc5a1f51d8945bf4133ee198e0473a2479",
+      "bytes": 25090,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/probe.rs",
+      "sha256": "3d8f32a40086d466733786f3cc7e80129195ffee3f6bd81c621ab4e058c871df",
+      "bytes": 20755,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/registry.rs",
+      "sha256": "c5f1e05fb4d8347a5e0ff37a34503e64c7a433f84dd3c71ab0afb632e6f7f19c",
+      "bytes": 5621,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/src/validate.rs",
+      "sha256": "7520fb962fb256ba717cdfc6b00345329e955cbab7c9a54211830827fb9c28b6",
+      "bytes": 11173,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/edit_merge.rs",
+      "sha256": "710b33923f6c4ef18de74104b340ccde2d0f06a025a08f032ec782280e9f4a51",
+      "bytes": 8947,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/exchange.rs",
+      "sha256": "8333fc138c3eb4e1a078a61c8945891cf3b94f5f10c9fa08fc54dfbe01888fe1",
+      "bytes": 10703,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/jsonl.rs",
+      "sha256": "52392e4782db9d2be4ea215147e70199bc20f4f1a0f31a01b87bac2c15848fa7",
+      "bytes": 5263,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/platform.rs",
+      "sha256": "2bbdc57c2212cabd7ea3098f90bd04296febac701f02839e79e629974cbc7c1e",
+      "bytes": 14117,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/portable_memory.rs",
+      "sha256": "1f65b2df005186f797b2351943da97087c10bf27b6f45490cc03b8d531e9e380",
+      "bytes": 12354,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-exchange/tests/probe.rs",
+      "sha256": "ecb825337c8f14b6cbad1b18746688dd6d68e5d8623e6b1d5e2b3d8ddc8a4af4",
+      "bytes": 9406,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/Cargo.toml",
+      "sha256": "669c9a03241efccb8cc014f0a480fbc2ce3d754485a9155bcdecdc0d8b5552bb",
+      "bytes": 447,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/directory.rs",
+      "sha256": "c77872b0c9d477b0bd088dd160926d280b1fdd7bf5ce7577ded39c45c477766b",
+      "bytes": 16635,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/files.rs",
+      "sha256": "0a9632b5d57e3b21b4665ac4933cc39efa1b25b8709a526c4e141b4c63a2483a",
+      "bytes": 1839,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/io.rs",
+      "sha256": "e9204c8bece4ced36b196f0b73a8d50c65e3fabaef8ede7ff3cb93b2343318e6",
+      "bytes": 2236,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/lib.rs",
+      "sha256": "3c1c894000712dadf277e31a23d85680b70a3a51be01895069c183bdf012ad9f",
+      "bytes": 540,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/main.rs",
+      "sha256": "427ba4f672490344e71bb9a7f8818d8104028a6590452407c3dcb179796acb7e",
+      "bytes": 13211,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/platform.rs",
+      "sha256": "ada166c0a58b6aaebbe25e5c2e31e9197f5d3972d0a3a831ac49161940d9b4d6",
+      "bytes": 7115,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/portable_memory.rs",
+      "sha256": "b5088469e0838b1aef4212c9ba65b5e35b1368af31d234e9408945a0b77e6ca1",
+      "bytes": 17265,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/portable_memory_view.rs",
+      "sha256": "e9bae55a6db232412ae76de2eda9090ed5bfc57c44a12c46fd725aba83758af0",
+      "bytes": 1443,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/probe.rs",
+      "sha256": "b576d4ed053e680429109257d50c4a6fe09ba84a849f6aa1a3d0b9035e137fe8",
+      "bytes": 7904,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/src/single_file.rs",
+      "sha256": "5ed15d63acf971fa9e745db2716e74bc87f08da0362b766e9252bed00db4b060",
+      "bytes": 18413,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/tests/sdk.rs",
+      "sha256": "58298d7ad38eb85ad07c000e257349f52a20670e8c957d04df4a2cf806dadc25",
+      "bytes": 5774,
+      "mode": 420
+    },
+    {
+      "path": "crates/smem-portable/tests/single_file.rs",
+      "sha256": "35160de8692f1449ae670ab3efb7a76037c2fd36b52095872c9c6877ba30393d",
+      "bytes": 11546,
+      "mode": 420
+    },
+    {
+      "path": "examples/minimal-consumer/Cargo.toml",
+      "sha256": "2c7a0eae3c3110a12f10e2f83098c30dba8e51b19c8c1ae95b9ed71db46c0b42",
+      "bytes": 200,
+      "mode": 420
+    },
+    {
+      "path": "examples/minimal-consumer/src/main.rs",
+      "sha256": "89afdb8fcfc06e716347d31b50e9206dc56b01ce7f4db3ec6dcd2ed4b9bc956e",
+      "bytes": 1059,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/Cargo.toml",
+      "sha256": "b1e9b25ba6ca9dba000291dc6348b4d6e03662f1100c28c4e63bbce13e14d154",
+      "bytes": 202,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/src/main.rs",
+      "sha256": "4bdd1ac9cae7461752f41547674218df27852c5ed907425c49f1795999b953da",
+      "bytes": 7536,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/beta-tools/tests/test_cli.py",
+      "sha256": "352f002416fe89f511f53e76f4e0666746e3a326027dc8d76b9d79dbb4133fa3",
+      "bytes": 9958,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/__main__.py",
+      "sha256": "8788a1b4e47f5537e350d0c924e2bf59d0a7c1a637270371900a1826456e36f2",
+      "bytes": 43,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/__init__.py",
+      "sha256": "708dabedaed1403fa072bf52b90f5ae90dfa73fc438ea467fc5e263c91822b74",
+      "bytes": 217,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/api.py",
+      "sha256": "0c7bfceadd5d4b8d8c3aa83efd65e7e0445477f01b5012562deddedb0fa979b2",
+      "bytes": 6631,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/base.py",
+      "sha256": "712d4a27f9590806d3cb9f260fdd2e26a7d5c61ead792dfcf5aafce2f4320de6",
+      "bytes": 7701,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/cli.py",
+      "sha256": "f908f1e8fae27402107f4403ad15aa356f3494bdf2531c211bf3baf1d42a11ec",
+      "bytes": 1363,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/containers.py",
+      "sha256": "7ba6f3d3976899a897c7e89d15fc8d1f57f5134c2967bfb8c2cd8e37240b8b5a",
+      "bytes": 6226,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/exchange.py",
+      "sha256": "32d7fc904946a18450dee1e90f2ff64eff84e5bc92187dc880aa305f31c1916a",
+      "bytes": 11147,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/platform.py",
+      "sha256": "a1eff549af97695e9b1fd3de2f7972f772dc0c57de3f0db84c347dd74ee4c1a7",
+      "bytes": 17288,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/smem_validator/single_file.py",
+      "sha256": "12db5bcfcc606a33a5b6e91aef44ba6dbc1fe38d36ae1bae4f9950b13cd8b48b",
+      "bytes": 2629,
+      "mode": 420
+    },
+    {
+      "path": "integrations/open-smem/validator/tests/test_validator.py",
+      "sha256": "85252a08afaee9e098e63a6e1ed140cdda914bd105b5a3ea27f7edb48e7df74b",
+      "bytes": 4856,
+      "mode": 420
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "4f96e51956141575b8d7fdcf8b4034273931a384cf16a0688f3d7e49d19f030e",
+      "mode": 420,
+      "bytes": 11216
+    }
+  ],
+  "normal_cargo_json_fresh_false": true,
+  "original_seed_lock_is_not_effective_compiler_lock": true
+}

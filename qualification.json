@@ -1,0 +1,121 @@
+{
+  "format": "smem.release-qualification/1",
+  "version": "0.1.0-preview.1",
+  "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+  "lock_sha256": "4f96e51956141575b8d7fdcf8b4034273931a384cf16a0688f3d7e49d19f030e",
+  "original_compile_map_sha256": "3c51d982efb3a6f94449febcc47bb439dddc2a8b296388de11ed60c132f94d82",
+  "compiled_runtime_inputs_identical_to_normal_build": 50,
+  "normal_builds": [
+    {
+      "cpu": "arm",
+      "target": "aarch64-apple-darwin",
+      "normal_packages_fresh_false": [
+        {
+          "target": "schall_smem_portable",
+          "src_path": "crates/smem-portable/src/lib.rs",
+          "fresh": false
+        },
+        {
+          "target": "schall_smem_exchange",
+          "src_path": "crates/smem-exchange/src/lib.rs",
+          "fresh": false
+        },
+        {
+          "target": "smem-tools",
+          "src_path": "integrations/open-smem/beta-tools/src/main.rs",
+          "fresh": false
+        },
+        {
+          "target": "smem-public-minimal-consumer",
+          "src_path": "examples/minimal-consumer/src/main.rs",
+          "fresh": false
+        }
+      ],
+      "sdk_test_passes": 100,
+      "cli_test_identities": 26,
+      "validator_unit_identities": 16,
+      "binary": {
+        "sha256": "52250f5d191fad4bdaffda6de8b19f15896bc4bf05c22319444385e62101d53c",
+        "bytes": 1728000
+      },
+      "native_adoption": false
+    },
+    {
+      "cpu": "intel",
+      "target": "x86_64-apple-darwin",
+      "normal_packages_fresh_false": [
+        {
+          "target": "schall_smem_portable",
+          "src_path": "crates/smem-portable/src/lib.rs",
+          "fresh": false
+        },
+        {
+          "target": "schall_smem_exchange",
+          "src_path": "crates/smem-exchange/src/lib.rs",
+          "fresh": false
+        },
+        {
+          "target": "smem-tools",
+          "src_path": "integrations/open-smem/beta-tools/src/main.rs",
+          "fresh": false
+        },
+        {
+          "target": "smem-public-minimal-consumer",
+          "src_path": "examples/minimal-consumer/src/main.rs",
+          "fresh": false
+        }
+      ],
+      "sdk_test_passes": 100,
+      "cli_test_identities": 26,
+      "validator_unit_identities": 16,
+      "binary": {
+        "sha256": "9b7e43cb8b0a92fdc0329b7447f05c44b83b03047c6f5744f22b43ff8202dbfc",
+        "bytes": 1808288
+      },
+      "native_adoption": false
+    }
+  ],
+  "studio_only": true,
+  "physical_intel_qualified": false,
+  "other_os_qualified": false,
+  "external_human_pilot": "pending",
+  "human_translation_review": false,
+  "native_adoption": false,
+  "import78_changed": false,
+  "public_release": false,
+  "public_corpus_identities": 141,
+  "public_corpus_cpus": [
+    "arm",
+    "intel"
+  ],
+  "documentation": {
+    "languages": 10,
+    "chapters": 200,
+    "pages": 55,
+    "links_checked": 750,
+    "external_runtime_resources": 0,
+    "human_translation_review": false
+  },
+  "browser_views": 20,
+  "human_visual_review": false,
+  "zipapp_profiles": 11,
+  "independent_portable_frame_checks": 2,
+  "agent_visual_review": {
+    "viewed": [
+      "ar-390",
+      "ar-1280",
+      "zh-Hans-1280",
+      "ja-1280",
+      "de-390"
+    ],
+    "outcome": "legible; Arabic inline technical identifiers isolated before final views",
+    "human_translation_review": false
+  },
+  "preliminary_runs": [
+    "prepare M1 metadata-parser failure before compilation; prepare-r2 passed",
+    "docs D1 Latin-length stub check rejected complete CJK text; UTF8 stub check corrected",
+    "docs D2 all runtime/docs/corpus/views green; ZIP old license mtime collector failure; archive-only repair passed"
+  ],
+  "final_views": "20 static offline views; Arabic machine-token LTR isolation applied",
+  "package_consumer": "separate final archive test, result in distribution.json"
+}

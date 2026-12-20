@@ -1,0 +1,187 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / lexical.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>lexical.rs</h1><pre><code><span id="L1">   1  //! JSON lexical values retain exact number tokens and refuse duplicate keys.</span>
+<span id="L2">   2  use crate::{Limits, Value};</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use std::{collections::BTreeMap, time::Instant};</span>
+<span id="L5">   5  pub fn parse(bytes: &amp;[u8], limits: &amp;Limits) -&gt; Result&lt;Value&gt; {</span>
+<span id="L6">   6      ensure!(bytes.len() &lt;= limits.input_bytes, &quot;EXCHANGE_INPUT_LIMIT&quot;);</span>
+<span id="L7">   7      let mut p = Parser {</span>
+<span id="L8">   8          bytes,</span>
+<span id="L9">   9          pos: 0,</span>
+<span id="L10">  10          nodes: 0,</span>
+<span id="L11">  11          limits,</span>
+<span id="L12">  12          start: Instant::now(),</span>
+<span id="L13">  13      };</span>
+<span id="L14">  14      let v = p.value(0)?;</span>
+<span id="L15">  15      p.ws();</span>
+<span id="L16">  16      ensure!(p.pos == bytes.len(), &quot;EXCHANGE_JSON_TRAILING&quot;);</span>
+<span id="L17">  17      Ok(v)</span>
+<span id="L18">  18  }</span>
+<span id="L19">  19  pub fn number(s: &amp;str) -&gt; bool {</span>
+<span id="L20">  20      let b = s.as_bytes();</span>
+<span id="L21">  21      let mut i = usize::from(b.first() == Some(&amp;b&#x27;-&#x27;));</span>
+<span id="L22">  22      if i &gt;= b.len() {</span>
+<span id="L23">  23          return false;</span>
+<span id="L24">  24      }</span>
+<span id="L25">  25      if b[i] == b&#x27;0&#x27; {</span>
+<span id="L26">  26          i += 1;</span>
+<span id="L27">  27      } else {</span>
+<span id="L28">  28          if !(b&#x27;1&#x27;..=b&#x27;9&#x27;).contains(&amp;b[i]) {</span>
+<span id="L29">  29              return false;</span>
+<span id="L30">  30          }</span>
+<span id="L31">  31          while i &lt; b.len() &amp;&amp; b[i].is_ascii_digit() {</span>
+<span id="L32">  32              i += 1;</span>
+<span id="L33">  33          }</span>
+<span id="L34">  34      }</span>
+<span id="L35">  35      if i &lt; b.len() &amp;&amp; b[i] == b&#x27;.&#x27; {</span>
+<span id="L36">  36          i += 1;</span>
+<span id="L37">  37          let a = i;</span>
+<span id="L38">  38          while i &lt; b.len() &amp;&amp; b[i].is_ascii_digit() {</span>
+<span id="L39">  39              i += 1;</span>
+<span id="L40">  40          }</span>
+<span id="L41">  41          if a == i {</span>
+<span id="L42">  42              return false;</span>
+<span id="L43">  43          }</span>
+<span id="L44">  44      }</span>
+<span id="L45">  45      if i &lt; b.len() &amp;&amp; matches!(b[i], b&#x27;e&#x27; | b&#x27;E&#x27;) {</span>
+<span id="L46">  46          i += 1;</span>
+<span id="L47">  47          if i &lt; b.len() &amp;&amp; matches!(b[i], b&#x27;+&#x27; | b&#x27;-&#x27;) {</span>
+<span id="L48">  48              i += 1;</span>
+<span id="L49">  49          }</span>
+<span id="L50">  50          let a = i;</span>
+<span id="L51">  51          while i &lt; b.len() &amp;&amp; b[i].is_ascii_digit() {</span>
+<span id="L52">  52              i += 1;</span>
+<span id="L53">  53          }</span>
+<span id="L54">  54          if a == i {</span>
+<span id="L55">  55              return false;</span>
+<span id="L56">  56          }</span>
+<span id="L57">  57      }</span>
+<span id="L58">  58      i == b.len()</span>
+<span id="L59">  59  }</span>
+<span id="L60">  60  struct Parser&lt;&#x27;a&gt; {</span>
+<span id="L61">  61      bytes: &amp;&#x27;a [u8],</span>
+<span id="L62">  62      pos: usize,</span>
+<span id="L63">  63      nodes: usize,</span>
+<span id="L64">  64      limits: &amp;&#x27;a Limits,</span>
+<span id="L65">  65      start: Instant,</span>
+<span id="L66">  66  }</span>
+<span id="L67">  67  impl Parser&lt;&#x27;_&gt; {</span>
+<span id="L68">  68      fn ws(&amp;mut self) {</span>
+<span id="L69">  69          while self.pos &lt; self.bytes.len()</span>
+<span id="L70">  70              &amp;&amp; matches!(self.bytes[self.pos], b&#x27; &#x27; | b&#x27;\n&#x27; | b&#x27;\r&#x27; | b&#x27;\t&#x27;)</span>
+<span id="L71">  71          {</span>
+<span id="L72">  72              self.pos += 1;</span>
+<span id="L73">  73          }</span>
+<span id="L74">  74      }</span>
+<span id="L75">  75      fn take(&amp;mut self, b: u8) -&gt; Result&lt;()&gt; {</span>
+<span id="L76">  76          self.ws();</span>
+<span id="L77">  77          ensure!(self.bytes.get(self.pos) == Some(&amp;b), &quot;EXCHANGE_JSON_SYNTAX&quot;);</span>
+<span id="L78">  78          self.pos += 1;</span>
+<span id="L79">  79          Ok(())</span>
+<span id="L80">  80      }</span>
+<span id="L81">  81      fn string(&amp;mut self) -&gt; Result&lt;String&gt; {</span>
+<span id="L82">  82          self.ws();</span>
+<span id="L83">  83          let a = self.pos;</span>
+<span id="L84">  84          self.take(b&#x27;&quot;&#x27;)?;</span>
+<span id="L85">  85          let mut escaped = false;</span>
+<span id="L86">  86          while let Some(&amp;b) = self.bytes.get(self.pos) {</span>
+<span id="L87">  87              self.pos += 1;</span>
+<span id="L88">  88              ensure!(</span>
+<span id="L89">  89                  self.pos - a &lt;= self.limits.input_bytes.saturating_add(2),</span>
+<span id="L90">  90                  &quot;EXCHANGE_STRING_LIMIT&quot;</span>
+<span id="L91">  91              );</span>
+<span id="L92">  92              if !escaped &amp;&amp; b == b&#x27;&quot;&#x27; {</span>
+<span id="L93">  93                  return serde_json::from_slice(&amp;self.bytes[a..self.pos])</span>
+<span id="L94">  94                      .map_err(|_| anyhow::anyhow!(&quot;EXCHANGE_JSON_STRING&quot;));</span>
+<span id="L95">  95              }</span>
+<span id="L96">  96              escaped = !escaped &amp;&amp; b == b&#x27;\\&#x27;;</span>
+<span id="L97">  97          }</span>
+<span id="L98">  98          anyhow::bail!(&quot;EXCHANGE_JSON_STRING&quot;)</span>
+<span id="L99">  99      }</span>
+<span id="L100"> 100      fn value(&amp;mut self, depth: usize) -&gt; Result&lt;Value&gt; {</span>
+<span id="L101"> 101          self.limits.check(self.start)?;</span>
+<span id="L102"> 102          ensure!(depth &lt;= self.limits.depth, &quot;EXCHANGE_DEPTH&quot;);</span>
+<span id="L103"> 103          self.nodes += 1;</span>
+<span id="L104"> 104          ensure!(self.nodes &lt;= self.limits.nodes, &quot;EXCHANGE_NODE_LIMIT&quot;);</span>
+<span id="L105"> 105          self.ws();</span>
+<span id="L106"> 106          let c = *self.bytes.get(self.pos).context(&quot;EXCHANGE_JSON_SYNTAX&quot;)?;</span>
+<span id="L107"> 107          match c {</span>
+<span id="L108"> 108              b&#x27;&quot;&#x27; =&gt; Ok(Value::Text(self.string()?)),</span>
+<span id="L109"> 109              b&#x27;{&#x27; =&gt; {</span>
+<span id="L110"> 110                  self.pos += 1;</span>
+<span id="L111"> 111                  let mut m = BTreeMap::new();</span>
+<span id="L112"> 112                  self.ws();</span>
+<span id="L113"> 113                  if self.bytes.get(self.pos) == Some(&amp;b&#x27;}&#x27;) {</span>
+<span id="L114"> 114                      self.pos += 1;</span>
+<span id="L115"> 115                      return Ok(Value::Object(m));</span>
+<span id="L116"> 116                  }</span>
+<span id="L117"> 117                  loop {</span>
+<span id="L118"> 118                      let k = self.string()?;</span>
+<span id="L119"> 119                      self.take(b&#x27;:&#x27;)?;</span>
+<span id="L120"> 120                      let v = self.value(depth + 1)?;</span>
+<span id="L121"> 121                      ensure!(m.insert(k, v).is_none(), &quot;EXCHANGE_DUPLICATE_KEY&quot;);</span>
+<span id="L122"> 122                      self.ws();</span>
+<span id="L123"> 123                      if self.bytes.get(self.pos) == Some(&amp;b&#x27;}&#x27;) {</span>
+<span id="L124"> 124                          self.pos += 1;</span>
+<span id="L125"> 125                          break;</span>
+<span id="L126"> 126                      }</span>
+<span id="L127"> 127                      self.take(b&#x27;,&#x27;)?;</span>
+<span id="L128"> 128                  }</span>
+<span id="L129"> 129                  Ok(Value::Object(m))</span>
+<span id="L130"> 130              }</span>
+<span id="L131"> 131              b&#x27;[&#x27; =&gt; {</span>
+<span id="L132"> 132                  self.pos += 1;</span>
+<span id="L133"> 133                  let mut v = Vec::new();</span>
+<span id="L134"> 134                  self.ws();</span>
+<span id="L135"> 135                  if self.bytes.get(self.pos) == Some(&amp;b&#x27;]&#x27;) {</span>
+<span id="L136"> 136                      self.pos += 1;</span>
+<span id="L137"> 137                      return Ok(Value::Array(v));</span>
+<span id="L138"> 138                  }</span>
+<span id="L139"> 139                  loop {</span>
+<span id="L140"> 140                      v.push(self.value(depth + 1)?);</span>
+<span id="L141"> 141                      self.ws();</span>
+<span id="L142"> 142                      if self.bytes.get(self.pos) == Some(&amp;b&#x27;]&#x27;) {</span>
+<span id="L143"> 143                          self.pos += 1;</span>
+<span id="L144"> 144                          break;</span>
+<span id="L145"> 145                      }</span>
+<span id="L146"> 146                      self.take(b&#x27;,&#x27;)?;</span>
+<span id="L147"> 147                  }</span>
+<span id="L148"> 148                  Ok(Value::Array(v))</span>
+<span id="L149"> 149              }</span>
+<span id="L150"> 150              b&#x27;n&#x27; | b&#x27;t&#x27; | b&#x27;f&#x27; =&gt; {</span>
+<span id="L151"> 151                  for (s, v) in [</span>
+<span id="L152"> 152                      (b&quot;null&quot;.as_slice(), Value::Null),</span>
+<span id="L153"> 153                      (b&quot;true&quot;.as_slice(), Value::Bool(true)),</span>
+<span id="L154"> 154                      (b&quot;false&quot;.as_slice(), Value::Bool(false)),</span>
+<span id="L155"> 155                  ] {</span>
+<span id="L156"> 156                      if self.bytes[self.pos..].starts_with(s) {</span>
+<span id="L157"> 157                          self.pos += s.len();</span>
+<span id="L158"> 158                          return Ok(v);</span>
+<span id="L159"> 159                      }</span>
+<span id="L160"> 160                  }</span>
+<span id="L161"> 161                  anyhow::bail!(&quot;EXCHANGE_JSON_SYNTAX&quot;)</span>
+<span id="L162"> 162              }</span>
+<span id="L163"> 163              _ =&gt; {</span>
+<span id="L164"> 164                  let a = self.pos;</span>
+<span id="L165"> 165                  while self.pos &lt; self.bytes.len()</span>
+<span id="L166"> 166                      &amp;&amp; matches!(</span>
+<span id="L167"> 167                          self.bytes[self.pos],</span>
+<span id="L168"> 168                          b&#x27;-&#x27; | b&#x27;+&#x27; | b&#x27;.&#x27; | b&#x27;e&#x27; | b&#x27;E&#x27; | b&#x27;0&#x27;..=b&#x27;9&#x27;</span>
+<span id="L169"> 169                      )</span>
+<span id="L170"> 170                  {</span>
+<span id="L171"> 171                      self.pos += 1;</span>
+<span id="L172"> 172                  }</span>
+<span id="L173"> 173                  let s = std::str::from_utf8(&amp;self.bytes[a..self.pos])?;</span>
+<span id="L174"> 174                  ensure!(</span>
+<span id="L175"> 175                      s.len() &lt;= self.limits.string_bytes &amp;&amp; number(s),</span>
+<span id="L176"> 176                      &quot;EXCHANGE_JSON_NUMBER&quot;</span>
+<span id="L177"> 177                  );</span>
+<span id="L178"> 178                  Ok(if s.contains([&#x27;.&#x27;, &#x27;e&#x27;, &#x27;E&#x27;]) {</span>
+<span id="L179"> 179                      Value::Decimal(s.into())</span>
+<span id="L180"> 180                  } else {</span>
+<span id="L181"> 181                      Value::Integer(s.into())</span>
+<span id="L182"> 182                  })</span>
+<span id="L183"> 183              }</span>
+<span id="L184"> 184          }</span>
+<span id="L185"> 185      }</span>
+<span id="L186"> 186  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:schall:smem:portable-memory-view:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "inspection",
+    "analysis"
+  ],
+  "properties": {
+    "format": {
+      "const": "smem.portable-memory-view/1"
+    },
+    "inspection": {
+      "$ref": "urn:schall:smem:portable-memory-inspection:1"
+    },
+    "analysis": {
+      "$ref": "urn:schall:smem:portable-memory-analysis:1"
+    }
+  }
+}

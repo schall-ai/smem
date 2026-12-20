@@ -1,0 +1,359 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / validate.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>validate.rs</h1><pre><code><span id="L1">   1  use crate::*;</span>
+<span id="L2">   2  use anyhow::{Result, ensure};</span>
+<span id="L3">   3  use base64::{Engine, engine::general_purpose::STANDARD};</span>
+<span id="L4">   4  use std::{</span>
+<span id="L5">   5      collections::{BTreeMap, BTreeSet},</span>
+<span id="L6">   6      time::Instant,</span>
+<span id="L7">   7  };</span>
+<span id="L8">   8  pub fn digest(s: &amp;str) -&gt; bool {</span>
+<span id="L9">   9      s.len() == 64</span>
+<span id="L10">  10          &amp;&amp; s.bytes()</span>
+<span id="L11">  11              .all(|b| b.is_ascii_digit() || (b&#x27;a&#x27;..=b&#x27;f&#x27;).contains(&amp;b))</span>
+<span id="L12">  12  }</span>
+<span id="L13">  13  pub fn decode(s: &amp;str, limit: usize) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L14">  14      ensure!(</span>
+<span id="L15">  15          s.len() &lt;= limit.saturating_add(2) / 3 * 4,</span>
+<span id="L16">  16          &quot;EXCHANGE_BINARY_LIMIT&quot;</span>
+<span id="L17">  17      );</span>
+<span id="L18">  18      let b = STANDARD</span>
+<span id="L19">  19          .decode(s)</span>
+<span id="L20">  20          .map_err(|_| anyhow::anyhow!(&quot;EXCHANGE_BASE64&quot;))?;</span>
+<span id="L21">  21      ensure!(</span>
+<span id="L22">  22          b.len() &lt;= limit &amp;&amp; STANDARD.encode(&amp;b) == s,</span>
+<span id="L23">  23          &quot;EXCHANGE_BASE64&quot;</span>
+<span id="L24">  24      );</span>
+<span id="L25">  25      Ok(b)</span>
+<span id="L26">  26  }</span>
+<span id="L27">  27  pub fn validate(b: &amp;Bundle, l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L28">  28      let start = Instant::now();</span>
+<span id="L29">  29      l.check(start)?;</span>
+<span id="L30">  30      ensure!(b.format == FORMAT &amp;&amp; b.version == 1, &quot;EXCHANGE_VERSION&quot;);</span>
+<span id="L31">  31      let mut caps = BTreeSet::new();</span>
+<span id="L32">  32      for c in &amp;b.required {</span>
+<span id="L33">  33          ensure!(</span>
+<span id="L34">  34              (CAPABILITIES.contains(&amp;c.as_str()) || c == NATIVE_ROUNDTRIP_CAPABILITY)</span>
+<span id="L35">  35                  &amp;&amp; caps.insert(c),</span>
+<span id="L36">  36              &quot;EXCHANGE_REQUIRED_CAPABILITY&quot;</span>
+<span id="L37">  37          );</span>
+<span id="L38">  38      }</span>
+<span id="L39">  39      ensure!(</span>
+<span id="L40">  40          caps.contains(&amp;&quot;identity/1&quot;.to_string()) &amp;&amp; caps.contains(&amp;&quot;content/1&quot;.to_string()),</span>
+<span id="L41">  41          &quot;EXCHANGE_REQUIRED_CORE&quot;</span>
+<span id="L42">  42      );</span>
+<span id="L43">  43      ensure!(</span>
+<span id="L44">  44          b.scopes.len() &lt;= l.objects</span>
+<span id="L45">  45              &amp;&amp; b.objects.len() &lt;= l.objects</span>
+<span id="L46">  46              &amp;&amp; b.relations.len() &lt;= l.relations</span>
+<span id="L47">  47              &amp;&amp; b.attachments.len() &lt;= l.objects</span>
+<span id="L48">  48              &amp;&amp; b.embeddings.len() &lt;= l.objects</span>
+<span id="L49">  49              &amp;&amp; b.extensions.len() &lt;= l.objects,</span>
+<span id="L50">  50          &quot;EXCHANGE_RECORD_LIMIT&quot;</span>
+<span id="L51">  51      );</span>
+<span id="L52">  52      let mut scopes = BTreeSet::new();</span>
+<span id="L53">  53      for s in &amp;b.scopes {</span>
+<span id="L54">  54          for v in [&amp;s.namespace, &amp;s.scope] {</span>
+<span id="L55">  55              ensure!(</span>
+<span id="L56">  56                  !v.is_empty() &amp;&amp; v.len() &lt;= 1024 &amp;&amp; !v.chars().any(char::is_control),</span>
+<span id="L57">  57                  &quot;EXCHANGE_IDENTITY&quot;</span>
+<span id="L58">  58              );</span>
+<span id="L59">  59          }</span>
+<span id="L60">  60          ensure!(</span>
+<span id="L61">  61              !s.deletion_semantics &amp;&amp; scopes.insert((&amp;s.namespace, &amp;s.scope)),</span>
+<span id="L62">  62              &quot;EXCHANGE_SCOPE&quot;</span>
+<span id="L63">  63          );</span>
+<span id="L64">  64      }</span>
+<span id="L65">  65      let mut ids = BTreeMap::new();</span>
+<span id="L66">  66      let mut budget = Budget {</span>
+<span id="L67">  67          limits: l,</span>
+<span id="L68">  68          nodes: 0,</span>
+<span id="L69">  69          bytes: 0,</span>
+<span id="L70">  70          start,</span>
+<span id="L71">  71      };</span>
+<span id="L72">  72      for o in &amp;b.objects {</span>
+<span id="L73">  73          budget.identity(&amp;o.id)?;</span>
+<span id="L74">  74          ensure!(</span>
+<span id="L75">  75              scopes.contains(&amp;(&amp;o.id.namespace, &amp;o.id.scope)),</span>
+<span id="L76">  76              &quot;EXCHANGE_SCOPE&quot;</span>
+<span id="L77">  77          );</span>
+<span id="L78">  78          ensure!(</span>
+<span id="L79">  79              ids.insert(o.id.clone(), BTreeSet::&lt;String&gt;::new())</span>
+<span id="L80">  80                  .is_none(),</span>
+<span id="L81">  81              &quot;EXCHANGE_DUPLICATE_ID&quot;</span>
+<span id="L82">  82          );</span>
+<span id="L83">  83          budget.text(&amp;o.title)?;</span>
+<span id="L84">  84          ensure!(</span>
+<span id="L85">  85              !o.revisions.is_empty() &amp;&amp; o.revisions.len() &lt;= l.objects,</span>
+<span id="L86">  86              &quot;EXCHANGE_REVISION_LIMIT&quot;</span>
+<span id="L87">  87          );</span>
+<span id="L88">  88          let mut revisions = BTreeSet::new();</span>
+<span id="L89">  89          for r in &amp;o.revisions {</span>
+<span id="L90">  90              budget.node()?;</span>
+<span id="L91">  91              budget.text(&amp;r.id)?;</span>
+<span id="L92">  92              ensure!(</span>
+<span id="L93">  93                  !r.id.is_empty() &amp;&amp; revisions.insert(&amp;r.id),</span>
+<span id="L94">  94                  &quot;EXCHANGE_REVISION&quot;</span>
+<span id="L95">  95              );</span>
+<span id="L96">  96              if let Some(raw) = &amp;r.original {</span>
+<span id="L97">  97                  budget.raw(raw)?;</span>
+<span id="L98">  98              }</span>
+<span id="L99">  99              if let Some(t) = &amp;r.text {</span>
+<span id="L100"> 100                  budget.text(t)?;</span>
+<span id="L101"> 101              }</span>
+<span id="L102"> 102              if let Some(v) = &amp;r.data {</span>
+<span id="L103"> 103                  budget.value(v, 0)?;</span>
+<span id="L104"> 104              }</span>
+<span id="L105"> 105              for (name, t) in &amp;r.times {</span>
+<span id="L106"> 106                  budget.text(name)?;</span>
+<span id="L107"> 107                  ensure!(</span>
+<span id="L108"> 108                      [&quot;unix_seconds&quot;, &quot;iso8601&quot;, &quot;source&quot;].contains(&amp;t.unit.as_str()),</span>
+<span id="L109"> 109                      &quot;EXCHANGE_TIME_UNIT&quot;</span>
+<span id="L110"> 110                  );</span>
+<span id="L111"> 111                  budget.value(&amp;t.value, 0)?;</span>
+<span id="L112"> 112              }</span>
+<span id="L113"> 113              for e in &amp;r.provenance {</span>
+<span id="L114"> 114                  budget.evidence(e)?;</span>
+<span id="L115"> 115              }</span>
+<span id="L116"> 116          }</span>
+<span id="L117"> 117          ensure!(revisions.contains(&amp;o.current), &quot;EXCHANGE_CURRENT_REVISION&quot;);</span>
+<span id="L118"> 118          ids.insert(o.id.clone(), revisions.into_iter().cloned().collect());</span>
+<span id="L119"> 119          for (k, v) in &amp;o.fields {</span>
+<span id="L120"> 120              budget.text(k)?;</span>
+<span id="L121"> 121              budget.value(v, 0)?;</span>
+<span id="L122"> 122          }</span>
+<span id="L123"> 123      }</span>
+<span id="L124"> 124      let mut assets = BTreeSet::new();</span>
+<span id="L125"> 125      for a in &amp;b.attachments {</span>
+<span id="L126"> 126          ensure!(</span>
+<span id="L127"> 127              digest(&amp;a.sha256) &amp;&amp; assets.insert(&amp;a.sha256) &amp;&amp; a.bytes &lt;= l.decoded_bytes as u64,</span>
+<span id="L128"> 128              &quot;EXCHANGE_ATTACHMENT&quot;</span>
+<span id="L129"> 129          );</span>
+<span id="L130"> 130          budget.text(&amp;a.media_type)?;</span>
+<span id="L131"> 131          ensure!(</span>
+<span id="L132"> 132              !a.media_type.is_empty() &amp;&amp; a.omitted == a.data.is_none(),</span>
+<span id="L133"> 133              &quot;EXCHANGE_ATTACHMENT_STATE&quot;</span>
+<span id="L134"> 134          );</span>
+<span id="L135"> 135          if let Some(data) = &amp;a.data {</span>
+<span id="L136"> 136              let raw = decode(data, l.decoded_bytes)?;</span>
+<span id="L137"> 137              budget.add(raw.len())?;</span>
+<span id="L138"> 138              ensure!(</span>
+<span id="L139"> 139                  raw.len() as u64 == a.bytes &amp;&amp; sha256(&amp;raw) == a.sha256,</span>
+<span id="L140"> 140                  &quot;EXCHANGE_ATTACHMENT_HASH&quot;</span>
+<span id="L141"> 141              );</span>
+<span id="L142"> 142          }</span>
+<span id="L143"> 143          if let Some(s) = &amp;a.external {</span>
+<span id="L144"> 144              budget.text(s)?;</span>
+<span id="L145"> 145          }</span>
+<span id="L146"> 146      }</span>
+<span id="L147"> 147      for o in &amp;b.objects {</span>
+<span id="L148"> 148          for a in &amp;o.attachments {</span>
+<span id="L149"> 149              budget.node()?;</span>
+<span id="L150"> 150              ensure!(assets.contains(a), &quot;EXCHANGE_ATTACHMENT_REFERENCE&quot;);</span>
+<span id="L151"> 151          }</span>
+<span id="L152"> 152          for r in &amp;o.revisions {</span>
+<span id="L153"> 153              for e in &amp;r.provenance {</span>
+<span id="L154"> 154                  l.check(start)?;</span>
+<span id="L155"> 155                  check_evidence(e, &amp;ids)?;</span>
+<span id="L156"> 156              }</span>
+<span id="L157"> 157          }</span>
+<span id="L158"> 158      }</span>
+<span id="L159"> 159      let mut rels = BTreeSet::new();</span>
+<span id="L160"> 160      for r in &amp;b.relations {</span>
+<span id="L161"> 161          budget.identity(&amp;r.id)?;</span>
+<span id="L162"> 162          budget.identity(&amp;r.from)?;</span>
+<span id="L163"> 163          budget.identity(&amp;r.to)?;</span>
+<span id="L164"> 164          ensure!(</span>
+<span id="L165"> 165              rels.insert(&amp;r.id) &amp;&amp; !r.predicate.is_empty(),</span>
+<span id="L166"> 166              &quot;EXCHANGE_RELATION_ID&quot;</span>
+<span id="L167"> 167          );</span>
+<span id="L168"> 168          budget.text(&amp;r.predicate)?;</span>
+<span id="L169"> 169          budget.value(&amp;r.data, 0)?;</span>
+<span id="L170"> 170          if !r.unresolved {</span>
+<span id="L171"> 171              ensure!(</span>
+<span id="L172"> 172                  ids.contains_key(&amp;r.from) &amp;&amp; ids.contains_key(&amp;r.to),</span>
+<span id="L173"> 173                  &quot;EXCHANGE_DANGLING_RELATION&quot;</span>
+<span id="L174"> 174              );</span>
+<span id="L175"> 175          }</span>
+<span id="L176"> 176          for e in &amp;r.evidence {</span>
+<span id="L177"> 177              budget.evidence(e)?;</span>
+<span id="L178"> 178              check_evidence(e, &amp;ids)?;</span>
+<span id="L179"> 179          }</span>
+<span id="L180"> 180      }</span>
+<span id="L181"> 181      let mut vectors = BTreeSet::new();</span>
+<span id="L182"> 182      for e in &amp;b.embeddings {</span>
+<span id="L183"> 183          budget.identity(&amp;e.subject)?;</span>
+<span id="L184"> 184          for s in [</span>
+<span id="L185"> 185              &amp;e.revision,</span>
+<span id="L186"> 186              &amp;e.segment,</span>
+<span id="L187"> 187              &amp;e.model,</span>
+<span id="L188"> 188              &amp;e.model_digest,</span>
+<span id="L189"> 189              &amp;e.preprocessing,</span>
+<span id="L190"> 190          ] {</span>
+<span id="L191"> 191              budget.text(s)?;</span>
+<span id="L192"> 192          }</span>
+<span id="L193"> 193          ensure!(</span>
+<span id="L194"> 194              vectors.insert((</span>
+<span id="L195"> 195                  &amp;e.subject,</span>
+<span id="L196"> 196                  &amp;e.revision,</span>
+<span id="L197"> 197                  &amp;e.segment,</span>
+<span id="L198"> 198                  &amp;e.model,</span>
+<span id="L199"> 199                  &amp;e.model_digest,</span>
+<span id="L200"> 200                  &amp;e.preprocessing</span>
+<span id="L201"> 201              )),</span>
+<span id="L202"> 202              &quot;EXCHANGE_DUPLICATE_EMBEDDING&quot;</span>
+<span id="L203"> 203          );</span>
+<span id="L204"> 204          let o = ids</span>
+<span id="L205"> 205              .get(&amp;e.subject)</span>
+<span id="L206"> 206              .ok_or_else(|| anyhow::anyhow!(&quot;EXCHANGE_EMBEDDING_SUBJECT&quot;))?;</span>
+<span id="L207"> 207          ensure!(</span>
+<span id="L208"> 208              o.contains(&amp;e.revision)</span>
+<span id="L209"> 209                  &amp;&amp; e.dimension &gt; 0</span>
+<span id="L210"> 210                  &amp;&amp; e.dimension &lt;= 65536</span>
+<span id="L211"> 211                  &amp;&amp; e.encoding == &quot;f32le&quot;</span>
+<span id="L212"> 212                  &amp;&amp; !e.model.is_empty()</span>
+<span id="L213"> 213                  &amp;&amp; !e.model_digest.is_empty(),</span>
+<span id="L214"> 214              &quot;EXCHANGE_EMBEDDING_PROFILE&quot;</span>
+<span id="L215"> 215          );</span>
+<span id="L216"> 216          let data = decode(&amp;e.base64, l.decoded_bytes)?;</span>
+<span id="L217"> 217          budget.add(data.len())?;</span>
+<span id="L218"> 218          ensure!(</span>
+<span id="L219"> 219              data.len() == e.dimension as usize * 4,</span>
+<span id="L220"> 220              &quot;EXCHANGE_EMBEDDING_DIMENSION&quot;</span>
+<span id="L221"> 221          );</span>
+<span id="L222"> 222          for a in data.as_chunks::&lt;4&gt;().0 {</span>
+<span id="L223"> 223              ensure!(</span>
+<span id="L224"> 224                  f32::from_le_bytes(*a).is_finite(),</span>
+<span id="L225"> 225                  &quot;EXCHANGE_EMBEDDING_VALUE&quot;</span>
+<span id="L226"> 226              );</span>
+<span id="L227"> 227          }</span>
+<span id="L228"> 228      }</span>
+<span id="L229"> 229      let mut extensions = BTreeSet::new();</span>
+<span id="L230"> 230      for e in &amp;b.extensions {</span>
+<span id="L231"> 231          ensure!(</span>
+<span id="L232"> 232              extensions.insert(&amp;e.namespace),</span>
+<span id="L233"> 233              &quot;EXCHANGE_DUPLICATE_EXTENSION&quot;</span>
+<span id="L234"> 234          );</span>
+<span id="L235"> 235          ensure!(</span>
+<span id="L236"> 236              !e.required &amp;&amp; !e.namespace.is_empty(),</span>
+<span id="L237"> 237              &quot;EXCHANGE_REQUIRED_EXTENSION&quot;</span>
+<span id="L238"> 238          );</span>
+<span id="L239"> 239          budget.text(&amp;e.namespace)?;</span>
+<span id="L240"> 240          budget.raw(&amp;e.raw)?;</span>
+<span id="L241"> 241      }</span>
+<span id="L242"> 242      l.check(start)</span>
+<span id="L243"> 243  }</span>
+<span id="L244"> 244  fn check_evidence(e: &amp;Evidence, ids: &amp;BTreeMap&lt;Identity, BTreeSet&lt;String&gt;&gt;) -&gt; Result&lt;()&gt; {</span>
+<span id="L245"> 245      if !e.unresolved {</span>
+<span id="L246"> 246          let o = ids</span>
+<span id="L247"> 247              .get(&amp;e.source)</span>
+<span id="L248"> 248              .ok_or_else(|| anyhow::anyhow!(&quot;EXCHANGE_EVIDENCE_REFERENCE&quot;))?;</span>
+<span id="L249"> 249          if let Some(rev) = &amp;e.revision {</span>
+<span id="L250"> 250              ensure!(o.contains(rev), &quot;EXCHANGE_EVIDENCE_REVISION&quot;);</span>
+<span id="L251"> 251          }</span>
+<span id="L252"> 252      }</span>
+<span id="L253"> 253      Ok(())</span>
+<span id="L254"> 254  }</span>
+<span id="L255"> 255  struct Budget&lt;&#x27;a&gt; {</span>
+<span id="L256"> 256      limits: &amp;&#x27;a Limits,</span>
+<span id="L257"> 257      nodes: usize,</span>
+<span id="L258"> 258      bytes: usize,</span>
+<span id="L259"> 259      start: Instant,</span>
+<span id="L260"> 260  }</span>
+<span id="L261"> 261  impl Budget&lt;&#x27;_&gt; {</span>
+<span id="L262"> 262      fn node(&amp;mut self) -&gt; Result&lt;()&gt; {</span>
+<span id="L263"> 263          self.limits.check(self.start)?;</span>
+<span id="L264"> 264          self.nodes += 1;</span>
+<span id="L265"> 265          ensure!(self.nodes &lt;= self.limits.nodes, &quot;EXCHANGE_NODE_LIMIT&quot;);</span>
+<span id="L266"> 266          Ok(())</span>
+<span id="L267"> 267      }</span>
+<span id="L268"> 268      fn add(&amp;mut self, n: usize) -&gt; Result&lt;()&gt; {</span>
+<span id="L269"> 269          self.limits.check(self.start)?;</span>
+<span id="L270"> 270          self.bytes = self</span>
+<span id="L271"> 271              .bytes</span>
+<span id="L272"> 272              .checked_add(n)</span>
+<span id="L273"> 273              .ok_or_else(|| anyhow::anyhow!(&quot;EXCHANGE_TOTAL_LIMIT&quot;))?;</span>
+<span id="L274"> 274          ensure!(</span>
+<span id="L275"> 275              self.bytes &lt;= self.limits.decoded_bytes,</span>
+<span id="L276"> 276              &quot;EXCHANGE_TOTAL_LIMIT&quot;</span>
+<span id="L277"> 277          );</span>
+<span id="L278"> 278          Ok(())</span>
+<span id="L279"> 279      }</span>
+<span id="L280"> 280      fn text(&amp;mut self, s: &amp;str) -&gt; Result&lt;()&gt; {</span>
+<span id="L281"> 281          ensure!(s.len() &lt;= self.limits.string_bytes, &quot;EXCHANGE_STRING_LIMIT&quot;);</span>
+<span id="L282"> 282          self.add(s.len())</span>
+<span id="L283"> 283      }</span>
+<span id="L284"> 284      fn identity(&amp;mut self, i: &amp;Identity) -&gt; Result&lt;()&gt; {</span>
+<span id="L285"> 285          for s in [&amp;i.namespace, &amp;i.scope, &amp;i.id] {</span>
+<span id="L286"> 286              ensure!(</span>
+<span id="L287"> 287                  !s.is_empty() &amp;&amp; s.len() &lt;= 1024 &amp;&amp; !s.chars().any(char::is_control),</span>
+<span id="L288"> 288                  &quot;EXCHANGE_IDENTITY&quot;</span>
+<span id="L289"> 289              );</span>
+<span id="L290"> 290              self.text(s)?;</span>
+<span id="L291"> 291          }</span>
+<span id="L292"> 292          Ok(())</span>
+<span id="L293"> 293      }</span>
+<span id="L294"> 294      fn raw(&amp;mut self, r: &amp;Raw) -&gt; Result&lt;()&gt; {</span>
+<span id="L295"> 295          self.text(&amp;r.media_type)?;</span>
+<span id="L296"> 296          let data = decode(&amp;r.base64, self.limits.decoded_bytes)?;</span>
+<span id="L297"> 297          self.add(data.len())?;</span>
+<span id="L298"> 298          ensure!(</span>
+<span id="L299"> 299              !r.media_type.is_empty() &amp;&amp; digest(&amp;r.sha256) &amp;&amp; sha256(&amp;data) == r.sha256,</span>
+<span id="L300"> 300              &quot;EXCHANGE_RAW_HASH&quot;</span>
+<span id="L301"> 301          );</span>
+<span id="L302"> 302          Ok(())</span>
+<span id="L303"> 303      }</span>
+<span id="L304"> 304      fn evidence(&amp;mut self, e: &amp;Evidence) -&gt; Result&lt;()&gt; {</span>
+<span id="L305"> 305          self.node()?;</span>
+<span id="L306"> 306          self.identity(&amp;e.source)?;</span>
+<span id="L307"> 307          self.text(&amp;e.locator)?;</span>
+<span id="L308"> 308          if let Some(r) = &amp;e.revision {</span>
+<span id="L309"> 309              self.text(r)?;</span>
+<span id="L310"> 310          }</span>
+<span id="L311"> 311          Ok(())</span>
+<span id="L312"> 312      }</span>
+<span id="L313"> 313      fn value(&amp;mut self, v: &amp;Value, d: usize) -&gt; Result&lt;()&gt; {</span>
+<span id="L314"> 314          ensure!(d &lt;= self.limits.depth, &quot;EXCHANGE_DEPTH&quot;);</span>
+<span id="L315"> 315          self.node()?;</span>
+<span id="L316"> 316          match v {</span>
+<span id="L317"> 317              Value::Text(s) =&gt; self.text(s)?,</span>
+<span id="L318"> 318              Value::Integer(s) =&gt; {</span>
+<span id="L319"> 319                  self.text(s)?;</span>
+<span id="L320"> 320                  ensure!(</span>
+<span id="L321"> 321                      crate::lexical::number(s) &amp;&amp; !s.contains([&#x27;.&#x27;, &#x27;e&#x27;, &#x27;E&#x27;]),</span>
+<span id="L322"> 322                      &quot;EXCHANGE_INTEGER&quot;</span>
+<span id="L323"> 323                  );</span>
+<span id="L324"> 324              }</span>
+<span id="L325"> 325              Value::Decimal(s) =&gt; {</span>
+<span id="L326"> 326                  self.text(s)?;</span>
+<span id="L327"> 327                  ensure!(crate::lexical::number(s), &quot;EXCHANGE_DECIMAL&quot;);</span>
+<span id="L328"> 328              }</span>
+<span id="L329"> 329              Value::Float64(s) =&gt; {</span>
+<span id="L330"> 330                  ensure!(</span>
+<span id="L331"> 331                      s.len() == 16</span>
+<span id="L332"> 332                          &amp;&amp; s.bytes()</span>
+<span id="L333"> 333                              .all(|b| b.is_ascii_digit() || (b&#x27;a&#x27;..=b&#x27;f&#x27;).contains(&amp;b)),</span>
+<span id="L334"> 334                      &quot;EXCHANGE_FLOAT&quot;</span>
+<span id="L335"> 335                  );</span>
+<span id="L336"> 336                  let n = u64::from_str_radix(s, 16)?;</span>
+<span id="L337"> 337                  ensure!(f64::from_bits(n).is_finite(), &quot;EXCHANGE_FLOAT&quot;);</span>
+<span id="L338"> 338              }</span>
+<span id="L339"> 339              Value::Binary(s) =&gt; {</span>
+<span id="L340"> 340                  let raw = decode(s, self.limits.decoded_bytes)?;</span>
+<span id="L341"> 341                  self.add(raw.len())?;</span>
+<span id="L342"> 342              }</span>
+<span id="L343"> 343              Value::Array(a) =&gt; {</span>
+<span id="L344"> 344                  for v in a {</span>
+<span id="L345"> 345                      self.value(v, d + 1)?;</span>
+<span id="L346"> 346                  }</span>
+<span id="L347"> 347              }</span>
+<span id="L348"> 348              Value::Object(m) =&gt; {</span>
+<span id="L349"> 349                  for (k, v) in m {</span>
+<span id="L350"> 350                      self.text(k)?;</span>
+<span id="L351"> 351                      self.value(v, d + 1)?;</span>
+<span id="L352"> 352                  }</span>
+<span id="L353"> 353              }</span>
+<span id="L354"> 354              _ =&gt; self.add(1)?,</span>
+<span id="L355"> 355          }</span>
+<span id="L356"> 356          Ok(())</span>
+<span id="L357"> 357      }</span>
+<span id="L358"> 358  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

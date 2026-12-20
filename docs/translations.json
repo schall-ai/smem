@@ -1,0 +1,118 @@
+{
+  "format": "smem.translation-binding/1",
+  "version": "0.1.0-preview.1",
+  "normative_language": "en",
+  "common_examples_sha256": "91291acbe4caed7d9d999eb99f38fbf645300ea656d44abf8f1d6d020cb33074",
+  "translations": [
+    {
+      "language": "en",
+      "source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 18889,
+      "html_sha256": "d258863dd7cb5ad7498de62bcc2959bd0052f526b7d5d23ae450969083375515",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "de",
+      "source_sha256": "f94dddb8dce01b7bbd0e07f33e42ae0f8da472e3addee4189e93f8b423aa9be6",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 19772,
+      "html_sha256": "0ffe4067e2cbc3ee1419bd5ddaf25c5f2bf28f34bb468cecd374e04d91018212",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "fr",
+      "source_sha256": "2a1b6116fdb2ca2bda112640cc12ad3737f721a854ef5e44985a7b336ed9cf4b",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 17546,
+      "html_sha256": "d1717815393e2a1ff3650ded2d3df2bd956c5c54a83b0a4a77f156890ff385e0",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "es",
+      "source_sha256": "9042831849181b343b47d445ba86e1b11f6bd429d03c555812902dbd98b2244c",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 14108,
+      "html_sha256": "b7d3240c786a0e348f740c9482a8c6437c4323148b0a599058f6d14d2bb968b1",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "it",
+      "source_sha256": "7936aca5a1d9354b4365a8ce37ec568d89046939b10b3a5c7a9704fdd9f3c16d",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 12098,
+      "html_sha256": "4837d8af4563589877ebebba27ff2b3eb558c5ec0d665e1bb5b94bf47e6af50c",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "pt",
+      "source_sha256": "75cab5bd597ba0b01971f0af074d9899da84621b69b4ac33fceafdd766e99183",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 11996,
+      "html_sha256": "da6fc8eef0d9f889a537167d0610523a627e64d2be0826a8074e5eb4c3617588",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "zh-Hans",
+      "source_sha256": "83df79d5553168fddee89cc2682dc63a0092e5bcf7751fd1c5cd2ba6ac778960",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 4488,
+      "html_sha256": "07a9f623cb132eabffda6285fffa56ff43dbd0a807599eecab8361cd658083f3",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "ja",
+      "source_sha256": "3ec4d529b27447e7d8f8e3278edd3d538b6563d64dc5ad81ea442c5661440a70",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 5483,
+      "html_sha256": "be3190bb16b44716c5047f60a49aa92f93b216e811c059bc3a975114b7a57750",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "ko",
+      "source_sha256": "25b01805b5ff3c0f1b4b40d220e5edf3b00526b12ce84fc8d8b41e32e998f598",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 6233,
+      "html_sha256": "6d05702f86b9a1d65b35b7eab78fff4d6e4150248947fef6e1179f3a45e7a237",
+      "direction": "ltr",
+      "human_review": false
+    },
+    {
+      "language": "ar",
+      "source_sha256": "33e6d409cb7b00d8b6ecdaa4fc7b9262f2fe3226613bcd34ac9aa7a822c292d9",
+      "english_source_sha256": "1c356429fb481b6a0e1b4f31dad827019bcb4f40ab9d24bbff1ebfaa4c422565",
+      "glossary_sha256": "2299bcb9ed4b4d97d81d456a9e1ca1d14e936eaa2a4d5621808b15f470e6ae0f",
+      "chapters": 20,
+      "source_characters": 10049,
+      "html_sha256": "1ad86d7672bb0081e011b6e7260e7a5b96033bc7f9649cb41c9f217eeb809994",
+      "direction": "rtl",
+      "human_review": false
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / files.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>files.rs</h1><pre><code><span id="L1">   1  use anyhow::{Result, ensure};</span>
+<span id="L2">   2  use schall_smem_exchange::Limits;</span>
+<span id="L3">   3  use std::{</span>
+<span id="L4">   4      fs::{File, OpenOptions},</span>
+<span id="L5">   5      io::Write,</span>
+<span id="L6">   6      path::Path,</span>
+<span id="L7">   7  };</span>
+<span id="L8">   8  pub fn input(path: &amp;Path) -&gt; Result&lt;File&gt; {</span>
+<span id="L9">   9      ensure!(cfg!(unix), &quot;CONVERT_PLATFORM&quot;);</span>
+<span id="L10">  10      let mut o = OpenOptions::new();</span>
+<span id="L11">  11      o.read(true);</span>
+<span id="L12">  12      #[cfg(unix)]</span>
+<span id="L13">  13      {</span>
+<span id="L14">  14          use std::os::unix::fs::OpenOptionsExt;</span>
+<span id="L15">  15          o.custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK);</span>
+<span id="L16">  16      }</span>
+<span id="L17">  17      let f = o.open(path)?;</span>
+<span id="L18">  18      let m = f.metadata()?;</span>
+<span id="L19">  19      use std::os::unix::fs::MetadataExt;</span>
+<span id="L20">  20      ensure!(</span>
+<span id="L21">  21          m.is_file() &amp;&amp; m.nlink() == 1,</span>
+<span id="L22">  22          &quot;PORTABLE_REGULAR_SINGLE_LINK&quot;</span>
+<span id="L23">  23      );</span>
+<span id="L24">  24      Ok(f)</span>
+<span id="L25">  25  }</span>
+<span id="L26">  26  pub fn publish(path: &amp;Path, bytes: &amp;[u8], limits: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L27">  27      let start = std::time::Instant::now();</span>
+<span id="L28">  28      limits.check(start)?;</span>
+<span id="L29">  29      ensure!(cfg!(unix), &quot;CONVERT_PLATFORM&quot;);</span>
+<span id="L30">  30      ensure!(</span>
+<span id="L31">  31          path.is_absolute() &amp;&amp; bytes.len() &lt;= limits.input_bytes,</span>
+<span id="L32">  32          &quot;CONVERT_TARGET&quot;</span>
+<span id="L33">  33      );</span>
+<span id="L34">  34      let parent = path</span>
+<span id="L35">  35          .parent()</span>
+<span id="L36">  36          .ok_or_else(|| anyhow::anyhow!(&quot;CONVERT_TARGET&quot;))?</span>
+<span id="L37">  37          .canonicalize()?;</span>
+<span id="L38">  38      // One atomic no-replace hard link from a private, exclusively-created staging file.</span>
+<span id="L39">  39      let stage = parent.join(format!(&quot;.smem-convert-{}&quot;, uuid::Uuid::new_v4()));</span>
+<span id="L40">  40      let mut options = OpenOptions::new();</span>
+<span id="L41">  41      options.write(true).create_new(true);</span>
+<span id="L42">  42      #[cfg(unix)]</span>
+<span id="L43">  43      {</span>
+<span id="L44">  44          use std::os::unix::fs::OpenOptionsExt;</span>
+<span id="L45">  45          options.mode(0o600);</span>
+<span id="L46">  46      }</span>
+<span id="L47">  47      let result = (|| -&gt; Result&lt;()&gt; {</span>
+<span id="L48">  48          let mut f = options.open(&amp;stage)?;</span>
+<span id="L49">  49          for chunk in bytes.chunks(65536) {</span>
+<span id="L50">  50              limits.check(start)?;</span>
+<span id="L51">  51              f.write_all(chunk)?;</span>
+<span id="L52">  52          }</span>
+<span id="L53">  53          f.sync_all()?;</span>
+<span id="L54">  54          limits.check(start)?;</span>
+<span id="L55">  55          std::fs::hard_link(&amp;stage, path)?;</span>
+<span id="L56">  56          File::open(&amp;parent)?.sync_all()?;</span>
+<span id="L57">  57          Ok(())</span>
+<span id="L58">  58      })();</span>
+<span id="L59">  59      let _ = std::fs::remove_file(stage);</span>
+<span id="L60">  60      result</span>
+<span id="L61">  61  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

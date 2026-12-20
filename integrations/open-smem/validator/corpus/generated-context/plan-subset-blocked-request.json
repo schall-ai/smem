@@ -1,0 +1,1 @@
+{"format":"smem.platform-projection-request/0","version":0,"target":"semantic_carrier","select":[{"object":{"namespace":"example.org/platform","scope":"public-synthetic","id":"layout"},"revision":"v1","external":false}],"history":"selected","representations":[]}

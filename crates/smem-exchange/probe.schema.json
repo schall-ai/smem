@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smem:probe-report:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "input_kind",
+    "sampled_bytes",
+    "total_bytes",
+    "truncated",
+    "sample_sha256",
+    "status",
+    "candidates",
+    "hint_conflict",
+    "selected_format",
+    "auto_import",
+    "full_validation_performed",
+    "authentication_performed",
+    "required_action",
+    "notices"
+  ],
+  "properties": {
+    "format": {
+      "const": "smem.probe/1"
+    },
+    "version": {
+      "const": 1
+    },
+    "input_kind": {
+      "enum": [
+        "file",
+        "directory"
+      ]
+    },
+    "sampled_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65536
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "sample_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "unknown",
+        "recognized",
+        "ambiguous",
+        "incomplete",
+        "blocked",
+        "unsupported"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "required_input",
+          "strength",
+          "support",
+          "evidence"
+        ],
+        "properties": {
+          "format": {
+            "enum": [
+              "native",
+              "json",
+              "json-document",
+              "jsonl",
+              "jsonl-document",
+              "markdown",
+              "directory",
+              "markdown-directory",
+              "unknown-smem"
+            ]
+          },
+          "required_input": {
+            "enum": [
+              "file",
+              "directory"
+            ]
+          },
+          "strength": {
+            "enum": [
+              "hint",
+              "syntax",
+              "claim",
+              "signature"
+            ]
+          },
+          "support": {
+            "enum": [
+              "supported",
+              "unconfirmed",
+              "unsupported_version"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "hint_conflict": {
+      "type": "boolean"
+    },
+    "selected_format": {
+      "type": "null"
+    },
+    "auto_import": {
+      "const": false
+    },
+    "full_validation_performed": {
+      "const": false
+    },
+    "authentication_performed": {
+      "const": false
+    },
+    "required_action": {
+      "const": "explicit_format_then_full_validation"
+    },
+    "notices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

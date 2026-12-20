@@ -1,0 +1,92 @@
+[
+  {
+    "term": "bundle",
+    "translations": {
+      "en": "bundle",
+      "de": "Bündel",
+      "fr": "paquet",
+      "es": "paquete",
+      "it": "bundle",
+      "pt": "pacote",
+      "zh-Hans": "数据包",
+      "ja": "バンドル",
+      "ko": "번들",
+      "ar": "حزمة"
+    }
+  },
+  {
+    "term": "revision",
+    "translations": {
+      "en": "revision",
+      "de": "Revision",
+      "fr": "révision",
+      "es": "revisión",
+      "it": "revisione",
+      "pt": "revisão",
+      "zh-Hans": "修订",
+      "ja": "リビジョン",
+      "ko": "리비전",
+      "ar": "مراجعة"
+    }
+  },
+  {
+    "term": "provenance",
+    "translations": {
+      "en": "provenance",
+      "de": "Provenienz",
+      "fr": "provenance",
+      "es": "procedencia",
+      "it": "provenienza",
+      "pt": "proveniência",
+      "zh-Hans": "来源",
+      "ja": "来歴",
+      "ko": "출처",
+      "ar": "منشأ"
+    }
+  },
+  {
+    "term": "projection",
+    "translations": {
+      "en": "projection",
+      "de": "Projektion",
+      "fr": "projection",
+      "es": "proyección",
+      "it": "proiezione",
+      "pt": "projeção",
+      "zh-Hans": "投影",
+      "ja": "投影",
+      "ko": "투영",
+      "ar": "إسقاط"
+    }
+  },
+  {
+    "term": "required capability",
+    "translations": {
+      "en": "required capability",
+      "de": "erforderliche Fähigkeit",
+      "fr": "capacité requise",
+      "es": "capacidad requerida",
+      "it": "capacità richiesta",
+      "pt": "capacidade requerida",
+      "zh-Hans": "必需能力",
+      "ja": "必須能力",
+      "ko": "필수 기능",
+      "ar": "قدرة مطلوبة"
+    }
+  },
+  {
+    "term": "publication uncertain",
+    "translations": {
+      "en": "publication uncertain",
+      "de": "Veröffentlichung ungewiss",
+      "fr": "publication incertaine",
+      "es": "publicación incierta",
+      "it": "pubblicazione incerta",
+      "pt": "publicação incerta",
+      "zh-Hans": "发布不确定",
+      "ja": "公開不確実",
+      "ko": "게시 불확실",
+      "ar": "نشر غير مؤكد"
+    }
+  }
+]

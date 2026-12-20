@@ -1,0 +1,738 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smem:semantic-controls:1",
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "scope",
+        "id"
+      ],
+      "properties": {
+        "namespace": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "decision": {
+      "enum": [
+        "keep",
+        "incoming",
+        "both"
+      ]
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "bool"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "decimal"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "float64"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "binary"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "array"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "object"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fieldEdit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "objectEdit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "expected_current",
+        "fields",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identity"
+        },
+        "expected_current": {
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldEdit"
+          }
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "editRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "edits"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/objectEdit"
+          }
+        }
+      }
+    },
+    "editChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "before",
+        "after",
+        "components"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identity"
+        },
+        "before": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "editPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "source_sha256",
+        "request_sha256",
+        "before_sha256",
+        "result_sha256",
+        "changes",
+        "plan_id"
+      ],
+      "properties": {
+        "format": {
+          "const": "smem.semantic.edit-plan/1"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "before_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/editChange"
+          }
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "component",
+        "decision"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identity"
+        },
+        "component": {
+          "type": "string"
+        },
+        "decision": {
+          "$ref": "#/$defs/decision"
+        }
+      }
+    },
+    "mergeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "choices"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          }
+        }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "component",
+        "base_sha256",
+        "local_sha256",
+        "incoming_sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identity"
+        },
+        "component": {
+          "type": "string"
+        },
+        "base_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "local_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "incoming_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "mergePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "source_sha256",
+        "model_sha256",
+        "request_sha256",
+        "result_sha256",
+        "conflicts",
+        "additions",
+        "forks",
+        "plan_id"
+      ],
+      "properties": {
+        "format": {
+          "const": "smem.semantic.merge-plan/1"
+        },
+        "source_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "model_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/conflict"
+          }
+        },
+        "additions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forks": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/identity"
+              },
+              {
+                "$ref": "#/$defs/identity"
+              }
+            ],
+            "items": false,
+            "minItems": 2
+          }
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "nativeChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "collection",
+        "id",
+        "column",
+        "expected",
+        "value"
+      ],
+      "properties": {
+        "table": {
+          "type": "string"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "enum": [
+                "keep",
+                "incoming"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "nativeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "changes"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nativeChange"
+          }
+        }
+      }
+    },
+    "nativeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "collection",
+        "id",
+        "column",
+        "base",
+        "local",
+        "incoming",
+        "result",
+        "conflict",
+        "resolved"
+      ],
+      "properties": {
+        "table": {
+          "type": "string"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string"
+        },
+        "local": {
+          "type": "string"
+        },
+        "incoming": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "conflict": {
+          "type": "boolean"
+        },
+        "resolved": {
+          "type": "boolean"
+        }
+      }
+    },
+    "nativePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "source_sha256",
+        "request_sha256",
+        "destination",
+        "snapshot_id",
+        "before_data_sha256",
+        "result_data_sha256",
+        "entries",
+        "changed_fields",
+        "invalidated_vectors",
+        "removed_local_rows",
+        "resets",
+        "ready",
+        "plan_id"
+      ],
+      "properties": {
+        "format": {
+          "const": "smem.native.metadata-plan/1"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "before_data_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result_data_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nativeEntry"
+          }
+        },
+        "changed_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalidated_vectors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed_local_rows": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "resets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/editRequest"
+    },
+    {
+      "$ref": "#/$defs/mergeRequest"
+    },
+    {
+      "$ref": "#/$defs/nativeRequest"
+    },
+    {
+      "$ref": "#/$defs/editPlan"
+    },
+    {
+      "$ref": "#/$defs/mergePlan"
+    },
+    {
+      "$ref": "#/$defs/nativePlan"
+    }
+  ]
+}

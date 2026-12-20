@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smem:portable-sdk:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.portable-sdk/1"
+        },
+        "version": {
+          "const": 1
+        },
+        "database_backend": {
+          "const": false
+        },
+        "native_backend": {
+          "const": false
+        },
+        "native_import": {
+          "const": false
+        },
+        "application_required": {
+          "const": false
+        },
+        "model_calls": {
+          "const": false
+        },
+        "formats": {
+          "const": [
+            "json",
+            "markdown",
+            "jsonl",
+            "json-document",
+            "jsonl-document",
+            "directory",
+            "markdown-directory"
+          ]
+        },
+        "platform_planning": {
+          "const": true
+        },
+        "portable_memory": {
+          "const": "passive_explicit_mapping_only"
+        },
+        "filesystem_qualification": {
+          "const": "macos_arm_and_intel_rosetta_only"
+        },
+        "conformance_awarded": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "database_backend",
+        "native_backend",
+        "native_import",
+        "application_required",
+        "model_calls",
+        "formats",
+        "platform_planning",
+        "portable_memory",
+        "filesystem_qualification",
+        "conformance_awarded"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "smem.portable-consumer/1"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "stream_roundtrips": {
+          "const": 3
+        },
+        "directory_roundtrip": {
+          "const": true
+        },
+        "plan_binding_verified": {
+          "const": true
+        },
+        "database_backend": {
+          "const": false
+        },
+        "native_import": {
+          "const": false
+        },
+        "application_required": {
+          "const": false
+        },
+        "model_calls": {
+          "const": false
+        }
+      },
+      "required": [
+        "format",
+        "source_sha256",
+        "model_sha256",
+        "plan_id",
+        "stream_roundtrips",
+        "directory_roundtrip",
+        "plan_binding_verified",
+        "database_backend",
+        "native_import",
+        "application_required",
+        "model_calls"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

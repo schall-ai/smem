@@ -1,0 +1,209 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / jsonl.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>jsonl.rs</h1><pre><code><span id="L1">   1  //! Explicit line profiles. No automatic foreign-domain inference or incremental append.</span>
+<span id="L2">   2  use crate::*;</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use serde::{Deserialize, Serialize};</span>
+<span id="L5">   5  use std::{collections::BTreeMap, io::Read, time::Instant};</span>
+<span id="L6">   6  #[derive(Serialize, Deserialize)]</span>
+<span id="L7">   7  #[serde(deny_unknown_fields)]</span>
+<span id="L8">   8  struct Header {</span>
+<span id="L9">   9      format: String,</span>
+<span id="L10">  10      version: u32,</span>
+<span id="L11">  11      required: Vec&lt;String&gt;,</span>
+<span id="L12">  12      scopes: Vec&lt;Scope&gt;,</span>
+<span id="L13">  13  }</span>
+<span id="L14">  14  #[derive(Serialize, Deserialize)]</span>
+<span id="L15">  15  #[serde(deny_unknown_fields)]</span>
+<span id="L16">  16  struct End {</span>
+<span id="L17">  17      counts: [usize; 5],</span>
+<span id="L18">  18      prefix_sha256: String,</span>
+<span id="L19">  19      model_sha256: String,</span>
+<span id="L20">  20  }</span>
+<span id="L21">  21  #[derive(Serialize, Deserialize)]</span>
+<span id="L22">  22  #[serde(</span>
+<span id="L23">  23      tag = &quot;record&quot;,</span>
+<span id="L24">  24      content = &quot;data&quot;,</span>
+<span id="L25">  25      rename_all = &quot;snake_case&quot;,</span>
+<span id="L26">  26      deny_unknown_fields</span>
+<span id="L27">  27  )]</span>
+<span id="L28">  28  enum Record {</span>
+<span id="L29">  29      Header(Header),</span>
+<span id="L30">  30      Object(Object),</span>
+<span id="L31">  31      Relation(Relation),</span>
+<span id="L32">  32      Attachment(Attachment),</span>
+<span id="L33">  33      Embedding(Embedding),</span>
+<span id="L34">  34      Extension(Extension),</span>
+<span id="L35">  35      End(End),</span>
+<span id="L36">  36  }</span>
+<span id="L37">  37  fn counts(b: &amp;Bundle) -&gt; [usize; 5] {</span>
+<span id="L38">  38      [</span>
+<span id="L39">  39          b.objects.len(),</span>
+<span id="L40">  40          b.relations.len(),</span>
+<span id="L41">  41          b.attachments.len(),</span>
+<span id="L42">  42          b.embeddings.len(),</span>
+<span id="L43">  43          b.extensions.len(),</span>
+<span id="L44">  44      ]</span>
+<span id="L45">  45  }</span>
+<span id="L46">  46  fn line(out: &amp;mut Vec&lt;u8&gt;, r: &amp;Record, l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L47">  47      let bytes = serde_json::to_vec(r)?;</span>
+<span id="L48">  48      ensure!(</span>
+<span id="L49">  49          out.len().saturating_add(bytes.len()).saturating_add(1) &lt;= l.input_bytes,</span>
+<span id="L50">  50          &quot;JSONL_OUTPUT_LIMIT&quot;</span>
+<span id="L51">  51      );</span>
+<span id="L52">  52      out.extend(bytes);</span>
+<span id="L53">  53      out.push(b&#x27;\n&#x27;);</span>
+<span id="L54">  54      Ok(())</span>
+<span id="L55">  55  }</span>
+<span id="L56">  56  pub fn write(b: &amp;Bundle, l: &amp;Limits) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L57">  57      let start = Instant::now();</span>
+<span id="L58">  58      validate(b, l)?;</span>
+<span id="L59">  59      let mut out = Vec::new();</span>
+<span id="L60">  60      line(</span>
+<span id="L61">  61          &amp;mut out,</span>
+<span id="L62">  62          &amp;Record::Header(Header {</span>
+<span id="L63">  63              format: &quot;smem.jsonl/1&quot;.into(),</span>
+<span id="L64">  64              version: 1,</span>
+<span id="L65">  65              required: b.required.clone(),</span>
+<span id="L66">  66              scopes: b.scopes.clone(),</span>
+<span id="L67">  67          }),</span>
+<span id="L68">  68          l,</span>
+<span id="L69">  69      )?;</span>
+<span id="L70">  70      for r in b</span>
+<span id="L71">  71          .objects</span>
+<span id="L72">  72          .iter()</span>
+<span id="L73">  73          .cloned()</span>
+<span id="L74">  74          .map(Record::Object)</span>
+<span id="L75">  75          .chain(b.relations.iter().cloned().map(Record::Relation))</span>
+<span id="L76">  76          .chain(b.attachments.iter().cloned().map(Record::Attachment))</span>
+<span id="L77">  77          .chain(b.embeddings.iter().cloned().map(Record::Embedding))</span>
+<span id="L78">  78          .chain(b.extensions.iter().cloned().map(Record::Extension))</span>
+<span id="L79">  79      {</span>
+<span id="L80">  80          l.check(start)?;</span>
+<span id="L81">  81          line(&amp;mut out, &amp;r, l)?;</span>
+<span id="L82">  82      }</span>
+<span id="L83">  83      let end = End {</span>
+<span id="L84">  84          counts: counts(b),</span>
+<span id="L85">  85          prefix_sha256: sha256(&amp;out),</span>
+<span id="L86">  86          model_sha256: codecs::model_hash(b, l)?,</span>
+<span id="L87">  87      };</span>
+<span id="L88">  88      line(&amp;mut out, &amp;Record::End(end), l)?;</span>
+<span id="L89">  89      l.check(start)?;</span>
+<span id="L90">  90      Ok(out)</span>
+<span id="L91">  91  }</span>
+<span id="L92">  92  pub fn read(input: impl Read, l: &amp;Limits) -&gt; Result&lt;Bundle&gt; {</span>
+<span id="L93">  93      let start = Instant::now();</span>
+<span id="L94">  94      let raw = codecs::read_bounded(input, l)?;</span>
+<span id="L95">  95      ensure!(</span>
+<span id="L96">  96          raw.ends_with(b&quot;\n&quot;) &amp;&amp; !raw.starts_with(b&quot;\xef\xbb\xbf&quot;),</span>
+<span id="L97">  97          &quot;JSONL_FRAMING&quot;</span>
+<span id="L98">  98      );</span>
+<span id="L99">  99      let mut b = Bundle::default();</span>
+<span id="L100"> 100      let mut offset = 0;</span>
+<span id="L101"> 101      let mut phase = 0;</span>
+<span id="L102"> 102      let mut ended = false;</span>
+<span id="L103"> 103      let mut wire = l.clone();</span>
+<span id="L104"> 104      wire.depth = 96;</span>
+<span id="L105"> 105      for (n, line) in raw.split_inclusive(|c| *c == b&#x27;\n&#x27;).enumerate() {</span>
+<span id="L106"> 106          l.check(start)?;</span>
+<span id="L107"> 107          ensure!(!ended &amp;&amp; n &lt;= l.nodes, &quot;JSONL_RECORD_LIMIT&quot;);</span>
+<span id="L108"> 108          let value = line.strip_suffix(b&quot;\n&quot;).context(&quot;JSONL_FRAMING&quot;)?;</span>
+<span id="L109"> 109          ensure!(</span>
+<span id="L110"> 110              !value.iter().all(u8::is_ascii_whitespace),</span>
+<span id="L111"> 111              &quot;JSONL_EMPTY_LINE&quot;</span>
+<span id="L112"> 112          );</span>
+<span id="L113"> 113          lexical::parse(value, &amp;wire)?;</span>
+<span id="L114"> 114          let record: Record = serde_json::from_slice(value)?;</span>
+<span id="L115"> 115          match record {</span>
+<span id="L116"> 116              Record::Header(h) =&gt; {</span>
+<span id="L117"> 117                  ensure!(</span>
+<span id="L118"> 118                      n == 0 &amp;&amp; h.format == &quot;smem.jsonl/1&quot; &amp;&amp; h.version == 1,</span>
+<span id="L119"> 119                      &quot;JSONL_HEADER&quot;</span>
+<span id="L120"> 120                  );</span>
+<span id="L121"> 121                  b.required = h.required;</span>
+<span id="L122"> 122                  b.scopes = h.scopes;</span>
+<span id="L123"> 123              }</span>
+<span id="L124"> 124              Record::End(e) =&gt; {</span>
+<span id="L125"> 125                  ensure!(</span>
+<span id="L126"> 126                      n &gt; 0 &amp;&amp; e.counts == counts(&amp;b) &amp;&amp; e.prefix_sha256 == sha256(&amp;raw[..offset]),</span>
+<span id="L127"> 127                      &quot;JSONL_END&quot;</span>
+<span id="L128"> 128                  );</span>
+<span id="L129"> 129                  validate(&amp;b, l)?;</span>
+<span id="L130"> 130                  ensure!(</span>
+<span id="L131"> 131                      e.model_sha256 == codecs::model_hash(&amp;b, l)?,</span>
+<span id="L132"> 132                      &quot;JSONL_MODEL_HASH&quot;</span>
+<span id="L133"> 133                  );</span>
+<span id="L134"> 134                  ended = true;</span>
+<span id="L135"> 135              }</span>
+<span id="L136"> 136              other =&gt; {</span>
+<span id="L137"> 137                  ensure!(n &gt; 0, &quot;JSONL_HEADER&quot;);</span>
+<span id="L138"> 138                  let p = match &amp;other {</span>
+<span id="L139"> 139                      Record::Object(_) =&gt; 1,</span>
+<span id="L140"> 140                      Record::Relation(_) =&gt; 2,</span>
+<span id="L141"> 141                      Record::Attachment(_) =&gt; 3,</span>
+<span id="L142"> 142                      Record::Embedding(_) =&gt; 4,</span>
+<span id="L143"> 143                      Record::Extension(_) =&gt; 5,</span>
+<span id="L144"> 144                      _ =&gt; unreachable!(),</span>
+<span id="L145"> 145                  };</span>
+<span id="L146"> 146                  ensure!(p &gt;= phase, &quot;JSONL_ORDER&quot;);</span>
+<span id="L147"> 147                  phase = p;</span>
+<span id="L148"> 148                  match other {</span>
+<span id="L149"> 149                      Record::Object(v) =&gt; b.objects.push(v),</span>
+<span id="L150"> 150                      Record::Relation(v) =&gt; b.relations.push(v),</span>
+<span id="L151"> 151                      Record::Attachment(v) =&gt; b.attachments.push(v),</span>
+<span id="L152"> 152                      Record::Embedding(v) =&gt; b.embeddings.push(v),</span>
+<span id="L153"> 153                      Record::Extension(v) =&gt; b.extensions.push(v),</span>
+<span id="L154"> 154                      _ =&gt; unreachable!(),</span>
+<span id="L155"> 155                  }</span>
+<span id="L156"> 156              }</span>
+<span id="L157"> 157          }</span>
+<span id="L158"> 158          offset += line.len();</span>
+<span id="L159"> 159      }</span>
+<span id="L160"> 160      ensure!(ended, &quot;JSONL_TRUNCATED&quot;);</span>
+<span id="L161"> 161      l.check(start)?;</span>
+<span id="L162"> 162      Ok(b)</span>
+<span id="L163"> 163  }</span>
+<span id="L164"> 164  /// Import one explicit JSON value per line, preserving every physical line including CRLF.</span>
+<span id="L165"> 165  pub fn read_documents(input: impl Read, l: &amp;Limits) -&gt; Result&lt;Bundle&gt; {</span>
+<span id="L166"> 166      let start = Instant::now();</span>
+<span id="L167"> 167      let raw = codecs::read_bounded(input, l)?;</span>
+<span id="L168"> 168      ensure!(</span>
+<span id="L169"> 169          !raw.is_empty() &amp;&amp; !raw.starts_with(b&quot;\xef\xbb\xbf&quot;),</span>
+<span id="L170"> 170          &quot;JSONL_DOCUMENT_FRAMING&quot;</span>
+<span id="L171"> 171      );</span>
+<span id="L172"> 172      let mut b = Bundle::default();</span>
+<span id="L173"> 173      let scope = sha256(&amp;raw);</span>
+<span id="L174"> 174      b.scopes.push(Scope {</span>
+<span id="L175"> 175          namespace: &quot;jsonl.document/1&quot;.into(),</span>
+<span id="L176"> 176          scope: scope.clone(),</span>
+<span id="L177"> 177          complete: false,</span>
+<span id="L178"> 178          deletion_semantics: false,</span>
+<span id="L179"> 179      });</span>
+<span id="L180"> 180      for (n, line) in raw.split_inclusive(|c| *c == b&#x27;\n&#x27;).enumerate() {</span>
+<span id="L181"> 181          l.check(start)?;</span>
+<span id="L182"> 182          ensure!(n &lt; l.objects, &quot;JSONL_DOCUMENT_LIMIT&quot;);</span>
+<span id="L183"> 183          let data = lexical::parse(line, l)?;</span>
+<span id="L184"> 184          let hash = sha256(line);</span>
+<span id="L185"> 185          b.objects.push(Object {</span>
+<span id="L186"> 186              id: Identity {</span>
+<span id="L187"> 187                  namespace: &quot;jsonl.document/1&quot;.into(),</span>
+<span id="L188"> 188                  scope: scope.clone(),</span>
+<span id="L189"> 189                  id: (n + 1).to_string(),</span>
+<span id="L190"> 190              },</span>
+<span id="L191"> 191              kind: Kind::Document,</span>
+<span id="L192"> 192              title: format!(&quot;JSONL line {}&quot;, n + 1),</span>
+<span id="L193"> 193              current: hash.clone(),</span>
+<span id="L194"> 194              revisions: vec![Revision {</span>
+<span id="L195"> 195                  id: hash,</span>
+<span id="L196"> 196                  original: Some(Raw::new(&quot;application/json&quot;, line)),</span>
+<span id="L197"> 197                  text: None,</span>
+<span id="L198"> 198                  data: Some(data),</span>
+<span id="L199"> 199                  times: BTreeMap::new(),</span>
+<span id="L200"> 200                  provenance: vec![],</span>
+<span id="L201"> 201              }],</span>
+<span id="L202"> 202              fields: BTreeMap::from([(&quot;jsonl.line&quot;.into(), Value::Integer((n + 1).to_string()))]),</span>
+<span id="L203"> 203              attachments: vec![],</span>
+<span id="L204"> 204          });</span>
+<span id="L205"> 205      }</span>
+<span id="L206"> 206      validate(&amp;b, l)?;</span>
+<span id="L207"> 207      Ok(b)</span>
+<span id="L208"> 208  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

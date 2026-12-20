@@ -1,0 +1,902 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / portable_memory/mod.rs</title><link rel="stylesheet" href="../../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../../index.html">API</a></nav></header><main><h1>portable_memory/mod.rs</h1><pre><code><span id="L1">   1  //! Passive typed source view. No native mapping, execution authority or lifecycle writes.</span>
+<span id="L2">   2  use crate::{Limits, Value, lexical, sha256};</span>
+<span id="L3">   3  use anyhow::{Context as _, Result, ensure};</span>
+<span id="L4">   4  use serde::Serialize;</span>
+<span id="L5">   5  use std::{</span>
+<span id="L6">   6      collections::{BTreeMap, BTreeSet},</span>
+<span id="L7">   7      time::{Duration, Instant},</span>
+<span id="L8">   8  };</span>
+<span id="L9">   9  mod shapes;</span>
+<span id="L10">  10  pub use shapes::*;</span>
+<span id="L11">  11  pub const PIN: &amp;str = &quot;f341f0703d739edfdf94eba58e66a4cc7c925df7&quot;;</span>
+<span id="L12">  12  pub const KINDS: &amp;[&amp;str] = &amp;[</span>
+<span id="L13">  13      &quot;category&quot;,</span>
+<span id="L14">  14      &quot;chunk&quot;,</span>
+<span id="L15">  15      &quot;community&quot;,</span>
+<span id="L16">  16      &quot;context&quot;,</span>
+<span id="L17">  17      &quot;core&quot;,</span>
+<span id="L18">  18      &quot;edge&quot;,</span>
+<span id="L19">  19      &quot;entity&quot;,</span>
+<span id="L20">  20      &quot;episode&quot;,</span>
+<span id="L21">  21      &quot;episodeLink&quot;,</span>
+<span id="L22">  22      &quot;fact&quot;,</span>
+<span id="L23">  23      &quot;factLink&quot;,</span>
+<span id="L24">  24      &quot;log&quot;,</span>
+<span id="L25">  25      &quot;preference&quot;,</span>
+<span id="L26">  26      &quot;procedure&quot;,</span>
+<span id="L27">  27      &quot;resource&quot;,</span>
+<span id="L28">  28      &quot;secretRef&quot;,</span>
+<span id="L29">  29      &quot;tombstone&quot;,</span>
+<span id="L30">  30  ];</span>
+<span id="L31">  31  #[derive(Clone, Debug, PartialEq, Eq)]</span>
+<span id="L32">  32  pub enum Presence&lt;T&gt; {</span>
+<span id="L33">  33      Absent,</span>
+<span id="L34">  34      Null,</span>
+<span id="L35">  35      Value(T),</span>
+<span id="L36">  36  }</span>
+<span id="L37">  37  #[derive(Clone, Debug, PartialEq, Eq)]</span>
+<span id="L38">  38  pub struct ExactNumber(String);</span>
+<span id="L39">  39  impl ExactNumber {</span>
+<span id="L40">  40      pub fn token(&amp;self) -&gt; &amp;str {</span>
+<span id="L41">  41          &amp;self.0</span>
+<span id="L42">  42      }</span>
+<span id="L43">  43  }</span>
+<span id="L44">  44  #[derive(Clone, Debug)]</span>
+<span id="L45">  45  pub struct ShapeError {</span>
+<span id="L46">  46      pub field: String,</span>
+<span id="L47">  47      pub code: &amp;&#x27;static str,</span>
+<span id="L48">  48  }</span>
+<span id="L49">  49  type ShapeResult&lt;T&gt; = std::result::Result&lt;T, ShapeError&gt;;</span>
+<span id="L50">  50  fn error(code: &amp;&#x27;static str) -&gt; ShapeError {</span>
+<span id="L51">  51      ShapeError {</span>
+<span id="L52">  52          field: String::new(),</span>
+<span id="L53">  53          code,</span>
+<span id="L54">  54      }</span>
+<span id="L55">  55  }</span>
+<span id="L56">  56  fn object(v: Value) -&gt; ShapeResult&lt;BTreeMap&lt;String, Value&gt;&gt; {</span>
+<span id="L57">  57      if let Value::Object(o) = v {</span>
+<span id="L58">  58          Ok(o)</span>
+<span id="L59">  59      } else {</span>
+<span id="L60">  60          Err(error(&quot;OBJECT_REQUIRED&quot;))</span>
+<span id="L61">  61      }</span>
+<span id="L62">  62  }</span>
+<span id="L63">  63  fn string(v: Value) -&gt; ShapeResult&lt;String&gt; {</span>
+<span id="L64">  64      if let Value::Text(s) = v {</span>
+<span id="L65">  65          Ok(s)</span>
+<span id="L66">  66      } else {</span>
+<span id="L67">  67          Err(error(&quot;STRING_REQUIRED&quot;))</span>
+<span id="L68">  68      }</span>
+<span id="L69">  69  }</span>
+<span id="L70">  70  fn boolean(v: Value) -&gt; ShapeResult&lt;bool&gt; {</span>
+<span id="L71">  71      if let Value::Bool(b) = v {</span>
+<span id="L72">  72          Ok(b)</span>
+<span id="L73">  73      } else {</span>
+<span id="L74">  74          Err(error(&quot;BOOLEAN_REQUIRED&quot;))</span>
+<span id="L75">  75      }</span>
+<span id="L76">  76  }</span>
+<span id="L77">  77  fn number(v: Value) -&gt; ShapeResult&lt;ExactNumber&gt; {</span>
+<span id="L78">  78      match v {</span>
+<span id="L79">  79          Value::Integer(s) | Value::Decimal(s) =&gt; Ok(ExactNumber(s)),</span>
+<span id="L80">  80          _ =&gt; Err(error(&quot;NUMBER_REQUIRED&quot;)),</span>
+<span id="L81">  81      }</span>
+<span id="L82">  82  }</span>
+<span id="L83">  83  // Mathematical integer classification without conversion to an IEEE double or machine integer.</span>
+<span id="L84">  84  fn is_integer(s: &amp;str) -&gt; bool {</span>
+<span id="L85">  85      let (mantissa, exponent) = s.split_once([&#x27;e&#x27;, &#x27;E&#x27;]).unwrap_or((s, &quot;0&quot;));</span>
+<span id="L86">  86      let digits: Vec&lt;_&gt; = mantissa.bytes().filter(u8::is_ascii_digit).collect();</span>
+<span id="L87">  87      if digits.iter().all(|b| *b == b&#x27;0&#x27;) {</span>
+<span id="L88">  88          return true;</span>
+<span id="L89">  89      }</span>
+<span id="L90">  90      let exp = exponent</span>
+<span id="L91">  91          .trim_start_matches([&#x27;+&#x27;, &#x27;-&#x27;])</span>
+<span id="L92">  92          .bytes()</span>
+<span id="L93">  93          .fold(0i64, |n, b| {</span>
+<span id="L94">  94              n.saturating_mul(10).saturating_add((b - b&#x27;0&#x27;) as i64)</span>
+<span id="L95">  95          });</span>
+<span id="L96">  96      let exp = if exponent.starts_with(&#x27;-&#x27;) { -exp } else { exp };</span>
+<span id="L97">  97      let fraction = mantissa.split_once(&#x27;.&#x27;).map_or(0, |(_, s)| s.len()) as i64;</span>
+<span id="L98">  98      let required = fraction.saturating_sub(exp);</span>
+<span id="L99">  99      required &lt;= 0</span>
+<span id="L100"> 100          || (required as u64 &lt;= digits.len() as u64</span>
+<span id="L101"> 101              &amp;&amp; digits[digits.len() - required as usize..]</span>
+<span id="L102"> 102                  .iter()</span>
+<span id="L103"> 103                  .all(|b| *b == b&#x27;0&#x27;))</span>
+<span id="L104"> 104  }</span>
+<span id="L105"> 105  fn integer(v: Value) -&gt; ShapeResult&lt;ExactNumber&gt; {</span>
+<span id="L106"> 106      let n = number(v)?;</span>
+<span id="L107"> 107      if is_integer(&amp;n.0) {</span>
+<span id="L108"> 108          Ok(n)</span>
+<span id="L109"> 109      } else {</span>
+<span id="L110"> 110          Err(error(&quot;INTEGER_REQUIRED&quot;))</span>
+<span id="L111"> 111      }</span>
+<span id="L112"> 112  }</span>
+<span id="L113"> 113  fn natural(v: Value) -&gt; ShapeResult&lt;ExactNumber&gt; {</span>
+<span id="L114"> 114      let n = integer(v)?;</span>
+<span id="L115"> 115      if n.0.starts_with(&#x27;-&#x27;)</span>
+<span id="L116"> 116          &amp;&amp; n.0</span>
+<span id="L117"> 117              .split([&#x27;e&#x27;, &#x27;E&#x27;])</span>
+<span id="L118"> 118              .next()</span>
+<span id="L119"> 119              .unwrap_or(&quot;&quot;)</span>
+<span id="L120"> 120              .bytes()</span>
+<span id="L121"> 121              .any(|b| b.is_ascii_digit() &amp;&amp; b != b&#x27;0&#x27;)</span>
+<span id="L122"> 122      {</span>
+<span id="L123"> 123          Err(error(&quot;NONNEGATIVE_REQUIRED&quot;))</span>
+<span id="L124"> 124      } else {</span>
+<span id="L125"> 125          Ok(n)</span>
+<span id="L126"> 126      }</span>
+<span id="L127"> 127  }</span>
+<span id="L128"> 128  fn strings(v: Value) -&gt; ShapeResult&lt;Vec&lt;String&gt;&gt; {</span>
+<span id="L129"> 129      if let Value::Array(a) = v {</span>
+<span id="L130"> 130          a.into_iter().map(string).collect()</span>
+<span id="L131"> 131      } else {</span>
+<span id="L132"> 132          Err(error(&quot;STRING_ARRAY_REQUIRED&quot;))</span>
+<span id="L133"> 133      }</span>
+<span id="L134"> 134  }</span>
+<span id="L135"> 135  fn string_map(v: Value) -&gt; ShapeResult&lt;BTreeMap&lt;String, String&gt;&gt; {</span>
+<span id="L136"> 136      object(v)?</span>
+<span id="L137"> 137          .into_iter()</span>
+<span id="L138"> 138          .map(|(k, v)| Ok((k, string(v)?)))</span>
+<span id="L139"> 139          .collect()</span>
+<span id="L140"> 140  }</span>
+<span id="L141"> 141  fn natural_map(v: Value) -&gt; ShapeResult&lt;BTreeMap&lt;String, ExactNumber&gt;&gt; {</span>
+<span id="L142"> 142      object(v)?</span>
+<span id="L143"> 143          .into_iter()</span>
+<span id="L144"> 144          .map(|(k, v)| Ok((k, natural(v)?)))</span>
+<span id="L145"> 145          .collect()</span>
+<span id="L146"> 146  }</span>
+<span id="L147"> 147  fn file_entries(v: Value) -&gt; ShapeResult&lt;Vec&lt;FileEntry&gt;&gt; {</span>
+<span id="L148"> 148      if let Value::Array(a) = v {</span>
+<span id="L149"> 149          a.into_iter().map(FileEntry::decode).collect()</span>
+<span id="L150"> 150      } else {</span>
+<span id="L151"> 151          Err(error(&quot;FILE_ARRAY_REQUIRED&quot;))</span>
+<span id="L152"> 152      }</span>
+<span id="L153"> 153  }</span>
+<span id="L154"> 154  fn utc(v: Value) -&gt; ShapeResult&lt;String&gt; {</span>
+<span id="L155"> 155      let s = string(v)?;</span>
+<span id="L156"> 156      let b = s.as_bytes();</span>
+<span id="L157"> 157      if b.len() != 20</span>
+<span id="L158"> 158          || [4, 7, 10, 13, 16, 19]</span>
+<span id="L159"> 159              .into_iter()</span>
+<span id="L160"> 160              .zip(b&quot;--T::Z&quot;)</span>
+<span id="L161"> 161              .any(|(i, c)| b[i] != *c)</span>
+<span id="L162"> 162          || b.iter()</span>
+<span id="L163"> 163              .enumerate()</span>
+<span id="L164"> 164              .any(|(i, c)| ![4, 7, 10, 13, 16, 19].contains(&amp;i) &amp;&amp; !c.is_ascii_digit())</span>
+<span id="L165"> 165      {</span>
+<span id="L166"> 166          return Err(error(&quot;WHOLE_SECOND_UTC_REQUIRED&quot;));</span>
+<span id="L167"> 167      }</span>
+<span id="L168"> 168      let n = |a: usize, z: usize| b[a..z].iter().fold(0u32, |n, b| n * 10 + (b - b&#x27;0&#x27;) as u32);</span>
+<span id="L169"> 169      let y = n(0, 4);</span>
+<span id="L170"> 170      let m = n(5, 7);</span>
+<span id="L171"> 171      let d = n(8, 10);</span>
+<span id="L172"> 172      let leap = y.is_multiple_of(4) &amp;&amp; (!y.is_multiple_of(100) || y.is_multiple_of(400));</span>
+<span id="L173"> 173      let days = match m {</span>
+<span id="L174"> 174          1 | 3 | 5 | 7 | 8 | 10 | 12 =&gt; 31,</span>
+<span id="L175"> 175          4 | 6 | 9 | 11 =&gt; 30,</span>
+<span id="L176"> 176          2 =&gt; {</span>
+<span id="L177"> 177              if leap {</span>
+<span id="L178"> 178                  29</span>
+<span id="L179"> 179              } else {</span>
+<span id="L180"> 180                  28</span>
+<span id="L181"> 181              }</span>
+<span id="L182"> 182          }</span>
+<span id="L183"> 183          _ =&gt; 0,</span>
+<span id="L184"> 184      };</span>
+<span id="L185"> 185      if y == 0 || d == 0 || d &gt; days || n(11, 13) &gt; 23 || n(14, 16) &gt; 59 || n(17, 19) &gt; 59 {</span>
+<span id="L186"> 186          return Err(error(&quot;UTC_CALENDAR_RANGE&quot;));</span>
+<span id="L187"> 187      }</span>
+<span id="L188"> 188      Ok(s)</span>
+<span id="L189"> 189  }</span>
+<span id="L190"> 190  fn at(mut e: ShapeError, key: &amp;str) -&gt; ShapeError {</span>
+<span id="L191"> 191      e.field = if e.field.is_empty() {</span>
+<span id="L192"> 192          key.into()</span>
+<span id="L193"> 193      } else {</span>
+<span id="L194"> 194          format!(&quot;{key}.{}&quot;, e.field)</span>
+<span id="L195"> 195      };</span>
+<span id="L196"> 196      e</span>
+<span id="L197"> 197  }</span>
+<span id="L198"> 198  fn required&lt;T&gt;(</span>
+<span id="L199"> 199      o: &amp;mut BTreeMap&lt;String, Value&gt;,</span>
+<span id="L200"> 200      key: &amp;str,</span>
+<span id="L201"> 201      f: impl FnOnce(Value) -&gt; ShapeResult&lt;T&gt;,</span>
+<span id="L202"> 202  ) -&gt; ShapeResult&lt;T&gt; {</span>
+<span id="L203"> 203      f(o.remove(key)</span>
+<span id="L204"> 204          .ok_or_else(|| at(error(&quot;REQUIRED_FIELD&quot;), key))?)</span>
+<span id="L205"> 205      .map_err(|e| at(e, key))</span>
+<span id="L206"> 206  }</span>
+<span id="L207"> 207  fn optional&lt;T&gt;(</span>
+<span id="L208"> 208      o: &amp;mut BTreeMap&lt;String, Value&gt;,</span>
+<span id="L209"> 209      key: &amp;str,</span>
+<span id="L210"> 210      nullable: bool,</span>
+<span id="L211"> 211      f: impl FnOnce(Value) -&gt; ShapeResult&lt;T&gt;,</span>
+<span id="L212"> 212  ) -&gt; ShapeResult&lt;Presence&lt;T&gt;&gt; {</span>
+<span id="L213"> 213      match o.remove(key) {</span>
+<span id="L214"> 214          None =&gt; Ok(Presence::Absent),</span>
+<span id="L215"> 215          Some(Value::Null) if nullable =&gt; Ok(Presence::Null),</span>
+<span id="L216"> 216          Some(v) =&gt; f(v).map(Presence::Value).map_err(|e| at(e, key)),</span>
+<span id="L217"> 217      }</span>
+<span id="L218"> 218  }</span>
+<span id="L219"> 219  #[derive(Clone, Debug, PartialEq, Eq, Serialize)]</span>
+<span id="L220"> 220  #[serde(deny_unknown_fields)]</span>
+<span id="L221"> 221  pub struct Locator {</span>
+<span id="L222"> 222      pub path: String,</span>
+<span id="L223"> 223      pub line: usize,</span>
+<span id="L224"> 224  }</span>
+<span id="L225"> 225  #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]</span>
+<span id="L226"> 226  pub struct LocalKey {</span>
+<span id="L227"> 227      pub domain: String,</span>
+<span id="L228"> 228      pub parts: Vec&lt;String&gt;,</span>
+<span id="L229"> 229  }</span>
+<span id="L230"> 230  #[derive(Clone, Debug)]</span>
+<span id="L231"> 231  pub struct Record {</span>
+<span id="L232"> 232      pub locator: Locator,</span>
+<span id="L233"> 233      pub kind: String,</span>
+<span id="L234"> 234      pub byte_offset: usize,</span>
+<span id="L235"> 235      pub byte_len: usize,</span>
+<span id="L236"> 236      pub original_sha256: String,</span>
+<span id="L237"> 237      pub key: Option&lt;LocalKey&gt;,</span>
+<span id="L238"> 238      pub payload: Payload,</span>
+<span id="L239"> 239  }</span>
+<span id="L240"> 240  #[derive(Clone, Debug, PartialEq, Eq, Serialize)]</span>
+<span id="L241"> 241  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L242"> 242  pub enum ReferenceState {</span>
+<span id="L243"> 243      Resolved,</span>
+<span id="L244"> 244      Missing,</span>
+<span id="L245"> 245      Ambiguous,</span>
+<span id="L246"> 246      External,</span>
+<span id="L247"> 247  }</span>
+<span id="L248"> 248  #[derive(Clone, Debug)]</span>
+<span id="L249"> 249  pub struct Reference {</span>
+<span id="L250"> 250      pub owner: usize,</span>
+<span id="L251"> 251      pub field: String,</span>
+<span id="L252"> 252      pub target_kind: String,</span>
+<span id="L253"> 253      pub target_key: String,</span>
+<span id="L254"> 254      pub state: ReferenceState,</span>
+<span id="L255"> 255      pub target_record: Option&lt;usize&gt;,</span>
+<span id="L256"> 256  }</span>
+<span id="L257"> 257  #[derive(Clone, Debug, Serialize)]</span>
+<span id="L258"> 258  #[serde(deny_unknown_fields)]</span>
+<span id="L259"> 259  pub struct Diagnostic {</span>
+<span id="L260"> 260      pub code: String,</span>
+<span id="L261"> 261      pub field: String,</span>
+<span id="L262"> 262      pub locator: Option&lt;Locator&gt;,</span>
+<span id="L263"> 263  }</span>
+<span id="L264"> 264  #[derive(Debug, Serialize)]</span>
+<span id="L265"> 265  #[serde(deny_unknown_fields)]</span>
+<span id="L266"> 266  pub struct MappingLimit {</span>
+<span id="L267"> 267      pub source_kind: String,</span>
+<span id="L268"> 268      pub records: usize,</span>
+<span id="L269"> 269      pub prospective_target: String,</span>
+<span id="L270"> 270      pub original_bytes_retained: bool,</span>
+<span id="L271"> 271      pub semantic_mapping_performed: bool,</span>
+<span id="L272"> 272      pub blockers: Vec&lt;String&gt;,</span>
+<span id="L273"> 273  }</span>
+<span id="L274"> 274  #[derive(Debug, Serialize)]</span>
+<span id="L275"> 275  #[serde(deny_unknown_fields)]</span>
+<span id="L276"> 276  pub struct AnalysisReport {</span>
+<span id="L277"> 277      pub format: String,</span>
+<span id="L278"> 278      pub status: String,</span>
+<span id="L279"> 279      pub profile_commit: String,</span>
+<span id="L280"> 280      pub inventory_sha256: String,</span>
+<span id="L281"> 281      pub typed_records: usize,</span>
+<span id="L282"> 282      pub invalid_records: usize,</span>
+<span id="L283"> 283      pub opaque_records: usize,</span>
+<span id="L284"> 284      pub unknown_fields_retained: usize,</span>
+<span id="L285"> 285      pub manifest_shape_valid: bool,</span>
+<span id="L286"> 286      pub manifest_coverage_checked: bool,</span>
+<span id="L287"> 287      pub manifest_scopes_checked: bool,</span>
+<span id="L288"> 288      pub identity_conflicts: usize,</span>
+<span id="L289"> 289      pub references: usize,</span>
+<span id="L290"> 290      pub references_resolved: usize,</span>
+<span id="L291"> 291      pub references_missing: usize,</span>
+<span id="L292"> 292      pub references_ambiguous: usize,</span>
+<span id="L293"> 293      pub references_external: usize,</span>
+<span id="L294"> 294      pub diagnostics: Vec&lt;Diagnostic&gt;,</span>
+<span id="L295"> 295      pub diagnostics_omitted: usize,</span>
+<span id="L296"> 296      pub mapping_limits: Vec&lt;MappingLimit&gt;,</span>
+<span id="L297"> 297      pub integrity_validation_performed: bool,</span>
+<span id="L298"> 298      pub pinned_field_shape_validation_performed: bool,</span>
+<span id="L299"> 299      pub full_schema_validation_performed: bool,</span>
+<span id="L300"> 300      pub full_semantic_validation_performed: bool,</span>
+<span id="L301"> 301      pub canonical_validation_performed: bool,</span>
+<span id="L302"> 302      pub authentication_performed: bool,</span>
+<span id="L303"> 303      pub source_authority_confirmed: bool,</span>
+<span id="L304"> 304      pub original_bytes_retained: bool,</span>
+<span id="L305"> 305      pub native_import_allowed: bool,</span>
+<span id="L306"> 306      pub native_mapping_performed: bool,</span>
+<span id="L307"> 307      pub lifecycle_applied: bool,</span>
+<span id="L308"> 308      pub source_writes_performed: bool,</span>
+<span id="L309"> 309      pub acknowledgement_can_override: bool,</span>
+<span id="L310"> 310      pub conformance_awarded: Option&lt;String&gt;,</span>
+<span id="L311"> 311      pub gates: Vec&lt;String&gt;,</span>
+<span id="L312"> 312  }</span>
+<span id="L313"> 313  pub struct Archive {</span>
+<span id="L314"> 314      pub manifest: Option&lt;Manifest&gt;,</span>
+<span id="L315"> 315      pub records: Vec&lt;Record&gt;,</span>
+<span id="L316"> 316      pub references: Vec&lt;Reference&gt;,</span>
+<span id="L317"> 317      pub report: AnalysisReport,</span>
+<span id="L318"> 318      files: BTreeMap&lt;String, Vec&lt;u8&gt;&gt;,</span>
+<span id="L319"> 319  }</span>
+<span id="L320"> 320  impl Archive {</span>
+<span id="L321"> 321      pub fn files(&amp;self) -&gt; &amp;BTreeMap&lt;String, Vec&lt;u8&gt;&gt; {</span>
+<span id="L322"> 322          &amp;self.files</span>
+<span id="L323"> 323      }</span>
+<span id="L324"> 324      pub fn original_record(&amp;self, record: &amp;Record) -&gt; Option&lt;&amp;[u8]&gt; {</span>
+<span id="L325"> 325          self.files</span>
+<span id="L326"> 326              .get(&amp;record.locator.path)?</span>
+<span id="L327"> 327              .get(record.byte_offset..record.byte_offset.checked_add(record.byte_len)?)</span>
+<span id="L328"> 328      }</span>
+<span id="L329"> 329  }</span>
+<span id="L330"> 330  fn kind(p: &amp;str) -&gt; Option&lt;&amp;str&gt; {</span>
+<span id="L331"> 331      match p {</span>
+<span id="L332"> 332          &quot;audit/tombstones.jsonl&quot; =&gt; Some(&quot;tombstone&quot;),</span>
+<span id="L333"> 333          &quot;audit/log.jsonl&quot; =&gt; Some(&quot;log&quot;),</span>
+<span id="L334"> 334          _ =&gt; p</span>
+<span id="L335"> 335              .strip_prefix(&quot;items/&quot;)?</span>
+<span id="L336"> 336              .strip_suffix(&quot;.jsonl&quot;)</span>
+<span id="L337"> 337              .filter(|s| !s.is_empty() &amp;&amp; !s.contains(&#x27;/&#x27;)),</span>
+<span id="L338"> 338      }</span>
+<span id="L339"> 339  }</span>
+<span id="L340"> 340  fn value_text&lt;&#x27;a&gt;(o: &amp;&#x27;a BTreeMap&lt;String, Value&gt;, k: &amp;str) -&gt; Option&lt;&amp;&#x27;a str&gt; {</span>
+<span id="L341"> 341      if let Some(Value::Text(s)) = o.get(k) {</span>
+<span id="L342"> 342          Some(s)</span>
+<span id="L343"> 343      } else {</span>
+<span id="L344"> 344          None</span>
+<span id="L345"> 345      }</span>
+<span id="L346"> 346  }</span>
+<span id="L347"> 347  fn key(k: &amp;str, o: &amp;BTreeMap&lt;String, Value&gt;, line: usize) -&gt; Option&lt;LocalKey&gt; {</span>
+<span id="L348"> 348      let fields: &amp;[&amp;str] = match k {</span>
+<span id="L349"> 349          &quot;factLink&quot; =&gt; &amp;[&quot;srcFactID&quot;, &quot;dstFactID&quot;, &quot;linkType&quot;],</span>
+<span id="L350"> 350          &quot;episodeLink&quot; =&gt; &amp;[&quot;srcEpisodeID&quot;, &quot;dstEpisodeID&quot;, &quot;linkType&quot;],</span>
+<span id="L351"> 351          &quot;category&quot; =&gt; &amp;[&quot;name&quot;],</span>
+<span id="L352"> 352          &quot;preference&quot; =&gt; &amp;[&quot;key&quot;],</span>
+<span id="L353"> 353          &quot;log&quot; =&gt; {</span>
+<span id="L354"> 354              return Some(LocalKey {</span>
+<span id="L355"> 355                  domain: &quot;ordered_log_not_external_id&quot;.into(),</span>
+<span id="L356"> 356                  parts: vec![line.to_string()],</span>
+<span id="L357"> 357              });</span>
+<span id="L358"> 358          }</span>
+<span id="L359"> 359          _ if KINDS.contains(&amp;k) =&gt; &amp;[&quot;id&quot;],</span>
+<span id="L360"> 360          _ =&gt; return None,</span>
+<span id="L361"> 361      };</span>
+<span id="L362"> 362      let parts = fields</span>
+<span id="L363"> 363          .iter()</span>
+<span id="L364"> 364          .map(|f| value_text(o, f).map(str::to_owned))</span>
+<span id="L365"> 365          .collect::&lt;Option&lt;Vec&lt;_&gt;&gt;&gt;()?;</span>
+<span id="L366"> 366      Some(LocalKey {</span>
+<span id="L367"> 367          domain: if fields == [&quot;id&quot;] {</span>
+<span id="L368"> 368              &quot;global_id&quot;.into()</span>
+<span id="L369"> 369          } else {</span>
+<span id="L370"> 370              k.into()</span>
+<span id="L371"> 371          },</span>
+<span id="L372"> 372          parts,</span>
+<span id="L373"> 373      })</span>
+<span id="L374"> 374  }</span>
+<span id="L375"> 375  fn refs(k: &amp;str, o: &amp;BTreeMap&lt;String, Value&gt;, owner: usize) -&gt; Vec&lt;Reference&gt; {</span>
+<span id="L376"> 376      let rules: &amp;[(&amp;str, &amp;str)] = match k {</span>
+<span id="L377"> 377          &quot;episode&quot; =&gt; &amp;[</span>
+<span id="L378"> 378              (&quot;contextID&quot;, &quot;context&quot;),</span>
+<span id="L379"> 379              (&quot;vaultRefs&quot;, &quot;secretRef&quot;),</span>
+<span id="L380"> 380              (&quot;categories&quot;, &quot;category&quot;),</span>
+<span id="L381"> 381          ],</span>
+<span id="L382"> 382          &quot;edge&quot; =&gt; &amp;[</span>
+<span id="L383"> 383              (&quot;srcEntityID&quot;, &quot;entity&quot;),</span>
+<span id="L384"> 384              (&quot;dstEntityID&quot;, &quot;entity&quot;),</span>
+<span id="L385"> 385              (&quot;evidenceEpisodeIDs&quot;, &quot;episode&quot;),</span>
+<span id="L386"> 386              (&quot;supersededBy&quot;, &quot;edge&quot;),</span>
+<span id="L387"> 387          ],</span>
+<span id="L388"> 388          &quot;fact&quot; =&gt; &amp;[(&quot;episodeID&quot;, &quot;episode&quot;), (&quot;supersededBy&quot;, &quot;fact&quot;)],</span>
+<span id="L389"> 389          &quot;factLink&quot; =&gt; &amp;[(&quot;srcFactID&quot;, &quot;fact&quot;), (&quot;dstFactID&quot;, &quot;fact&quot;)],</span>
+<span id="L390"> 390          &quot;episodeLink&quot; =&gt; &amp;[(&quot;srcEpisodeID&quot;, &quot;episode&quot;), (&quot;dstEpisodeID&quot;, &quot;episode&quot;)],</span>
+<span id="L391"> 391          &quot;chunk&quot; =&gt; &amp;[(&quot;resourceID&quot;, &quot;resource&quot;)],</span>
+<span id="L392"> 392          &quot;community&quot; =&gt; &amp;[(&quot;memberEntityIDs&quot;, &quot;entity&quot;)],</span>
+<span id="L393"> 393          &quot;context&quot; =&gt; &amp;[(&quot;parentID&quot;, &quot;context&quot;)],</span>
+<span id="L394"> 394          &quot;log&quot; =&gt; &amp;[(&quot;targetID&quot;, &quot;*&quot;)],</span>
+<span id="L395"> 395          _ =&gt; &amp;[],</span>
+<span id="L396"> 396      };</span>
+<span id="L397"> 397      let mut out = Vec::new();</span>
+<span id="L398"> 398      let mut add = |field: &amp;str, target: &amp;str, value: &amp;Value| {</span>
+<span id="L399"> 399          let vs = if let Value::Array(a) = value {</span>
+<span id="L400"> 400              a.iter().collect()</span>
+<span id="L401"> 401          } else {</span>
+<span id="L402"> 402              vec![value]</span>
+<span id="L403"> 403          };</span>
+<span id="L404"> 404          for v in vs {</span>
+<span id="L405"> 405              if let Value::Text(s) = v {</span>
+<span id="L406"> 406                  out.push(Reference {</span>
+<span id="L407"> 407                      owner,</span>
+<span id="L408"> 408                      field: field.into(),</span>
+<span id="L409"> 409                      target_kind: target.into(),</span>
+<span id="L410"> 410                      target_key: s.clone(),</span>
+<span id="L411"> 411                      state: ReferenceState::Missing,</span>
+<span id="L412"> 412                      target_record: None,</span>
+<span id="L413"> 413                  });</span>
+<span id="L414"> 414              }</span>
+<span id="L415"> 415          }</span>
+<span id="L416"> 416      };</span>
+<span id="L417"> 417      for (f, t) in rules {</span>
+<span id="L418"> 418          if let Some(v) = o.get(*f) {</span>
+<span id="L419"> 419              add(f, t, v);</span>
+<span id="L420"> 420          }</span>
+<span id="L421"> 421      }</span>
+<span id="L422"> 422      if k == &quot;tombstone&quot; {</span>
+<span id="L423"> 423          if let (Some(t), Some(v)) = (value_text(o, &quot;targetKind&quot;), o.get(&quot;targetID&quot;)) {</span>
+<span id="L424"> 424              add(&quot;targetID&quot;, t, v);</span>
+<span id="L425"> 425          }</span>
+<span id="L426"> 426          if let Some(Value::Object(d)) = o.get(&quot;derived&quot;) {</span>
+<span id="L427"> 427              for (f, t) in [</span>
+<span id="L428"> 428                  (&quot;sentenceIDs&quot;, &quot;sentence&quot;),</span>
+<span id="L429"> 429                  (&quot;factIDs&quot;, &quot;fact&quot;),</span>
+<span id="L430"> 430                  (&quot;edgeIDs&quot;, &quot;edge&quot;),</span>
+<span id="L431"> 431                  (&quot;entityIDs&quot;, &quot;entity&quot;),</span>
+<span id="L432"> 432                  (&quot;chunkIDs&quot;, &quot;chunk&quot;),</span>
+<span id="L433"> 433              ] {</span>
+<span id="L434"> 434                  if let Some(v) = d.get(f) {</span>
+<span id="L435"> 435                      add(&amp;format!(&quot;derived.{f}&quot;), t, v);</span>
+<span id="L436"> 436                  }</span>
+<span id="L437"> 437              }</span>
+<span id="L438"> 438          }</span>
+<span id="L439"> 439      }</span>
+<span id="L440"> 440      out</span>
+<span id="L441"> 441  }</span>
+<span id="L442"> 442  fn diagnostic(report: &amp;mut AnalysisReport, code: &amp;str, field: &amp;str, locator: Option&lt;&amp;Locator&gt;) {</span>
+<span id="L443"> 443      if report.diagnostics.len() &lt; 4096 {</span>
+<span id="L444"> 444          report.diagnostics.push(Diagnostic {</span>
+<span id="L445"> 445              code: code.into(),</span>
+<span id="L446"> 446              field: field.into(),</span>
+<span id="L447"> 447              locator: locator.cloned(),</span>
+<span id="L448"> 448          });</span>
+<span id="L449"> 449      } else {</span>
+<span id="L450"> 450          report.diagnostics_omitted += 1;</span>
+<span id="L451"> 451      }</span>
+<span id="L452"> 452  }</span>
+<span id="L453"> 453  fn target(k: &amp;str) -&gt; &amp;&#x27;static str {</span>
+<span id="L454"> 454      match k {</span>
+<span id="L455"> 455          &quot;episode&quot; | &quot;fact&quot; =&gt; &quot;memory_assertion_candidate_only&quot;,</span>
+<span id="L456"> 456          &quot;entity&quot; | &quot;category&quot; | &quot;community&quot; | &quot;context&quot; =&gt; &quot;entity_metadata_candidate_only&quot;,</span>
+<span id="L457"> 457          &quot;edge&quot; | &quot;episodeLink&quot; | &quot;factLink&quot; =&gt; &quot;relation_candidate_only&quot;,</span>
+<span id="L458"> 458          &quot;resource&quot; | &quot;chunk&quot; | &quot;core&quot; | &quot;procedure&quot; | &quot;preference&quot; =&gt; {</span>
+<span id="L459"> 459              &quot;document_data_candidate_only&quot;</span>
+<span id="L460"> 460          }</span>
+<span id="L461"> 461          &quot;secretRef&quot; =&gt; &quot;quarantined_reference_metadata_only&quot;,</span>
+<span id="L462"> 462          &quot;tombstone&quot; | &quot;log&quot; =&gt; &quot;inert_audit_only&quot;,</span>
+<span id="L463"> 463          _ =&gt; &quot;opaque_source_only&quot;,</span>
+<span id="L464"> 464      }</span>
+<span id="L465"> 465  }</span>
+<span id="L466"> 466  fn limits_for(k: &amp;str) -&gt; Vec&lt;String&gt; {</span>
+<span id="L467"> 467      let mut b = vec![</span>
+<span id="L468"> 468          &quot;NO_NATIVE_MAPPING_IMPLEMENTED&quot;,</span>
+<span id="L469"> 469          &quot;SOURCE_AUTHORITY_UNCONFIRMED&quot;,</span>
+<span id="L470"> 470          &quot;TRUST_UNVERIFIED&quot;,</span>
+<span id="L471"> 471          &quot;SOURCE_BYTES_ONLY_ROUNDTRIP&quot;,</span>
+<span id="L472"> 472      ];</span>
+<span id="L473"> 473      match k {</span>
+<span id="L474"> 474          &quot;tombstone&quot; | &quot;log&quot; =&gt; b.push(&quot;LIFECYCLE_DELETE_REDACT_NO_RESURRECTION_UNIMPLEMENTED&quot;),</span>
+<span id="L475"> 475          &quot;edge&quot; | &quot;fact&quot; =&gt; b.push(&quot;BITEMPORAL_SUPERSESSION_UNIMPLEMENTED&quot;),</span>
+<span id="L476"> 476          &quot;core&quot; | &quot;procedure&quot; | &quot;preference&quot; =&gt; b.push(&quot;INSTRUCTIONS_SETTINGS_JOBS_INERT&quot;),</span>
+<span id="L477"> 477          &quot;context&quot; | &quot;community&quot; =&gt; b.push(&quot;SOURCE_SCOPE_IS_NOT_HOST_AUTHORITY&quot;),</span>
+<span id="L478"> 478          &quot;secretRef&quot; =&gt; b.push(&quot;NO_SECRET_ACCESS_OR_SECRET_SAFETY_ATTESTATION&quot;),</span>
+<span id="L479"> 479          &quot;resource&quot; =&gt; b.push(&quot;URI_AND_CONTENT_HASH_UNRESOLVED_NO_FETCH&quot;),</span>
+<span id="L480"> 480          &quot;embeddings&quot; =&gt; b.push(&quot;VECTOR_MODEL_DIMENSION_AND_BINDINGS_UNVERIFIED&quot;),</span>
+<span id="L481"> 481          _ if !KINDS.contains(&amp;k) =&gt; b.push(&quot;UNKNOWN_KIND_NO_SEMANTIC_MAPPING&quot;),</span>
+<span id="L482"> 482          _ =&gt; {}</span>
+<span id="L483"> 483      }</span>
+<span id="L484"> 484      b.into_iter().map(str::to_owned).collect()</span>
+<span id="L485"> 485  }</span>
+<span id="L486"> 486  fn cycles(</span>
+<span id="L487"> 487      records: &amp;[Record],</span>
+<span id="L488"> 488      references: &amp;[Reference],</span>
+<span id="L489"> 489      report: &amp;mut AnalysisReport,</span>
+<span id="L490"> 490      l: &amp;Limits,</span>
+<span id="L491"> 491      start: Instant,</span>
+<span id="L492"> 492  ) -&gt; Result&lt;()&gt; {</span>
+<span id="L493"> 493      let edges: BTreeMap&lt;usize, usize&gt; = references</span>
+<span id="L494"> 494          .iter()</span>
+<span id="L495"> 495          .filter(|r| {</span>
+<span id="L496"> 496              r.state == ReferenceState::Resolved</span>
+<span id="L497"> 497                  &amp;&amp; (r.field == &quot;parentID&quot; || r.field == &quot;supersededBy&quot;)</span>
+<span id="L498"> 498          })</span>
+<span id="L499"> 499          .map(|r| (r.owner, r.target_record.unwrap()))</span>
+<span id="L500"> 500          .collect();</span>
+<span id="L501"> 501      let mut done = BTreeSet::new();</span>
+<span id="L502"> 502      for first in edges.keys() {</span>
+<span id="L503"> 503          let mut path = BTreeSet::new();</span>
+<span id="L504"> 504          let mut current = *first;</span>
+<span id="L505"> 505          while !done.contains(&amp;current) {</span>
+<span id="L506"> 506              l.check(start)?;</span>
+<span id="L507"> 507              if !path.insert(current) {</span>
+<span id="L508"> 508                  diagnostic(</span>
+<span id="L509"> 509                      report,</span>
+<span id="L510"> 510                      &quot;REFERENCE_CYCLE&quot;,</span>
+<span id="L511"> 511                      &quot;parentID_or_supersededBy&quot;,</span>
+<span id="L512"> 512                      Some(&amp;records[current].locator),</span>
+<span id="L513"> 513                  );</span>
+<span id="L514"> 514                  report.status = &quot;blocked&quot;.into();</span>
+<span id="L515"> 515                  break;</span>
+<span id="L516"> 516              }</span>
+<span id="L517"> 517              if let Some(n) = edges.get(&amp;current) {</span>
+<span id="L518"> 518                  current = *n;</span>
+<span id="L519"> 519              } else {</span>
+<span id="L520"> 520                  break;</span>
+<span id="L521"> 521              }</span>
+<span id="L522"> 522          }</span>
+<span id="L523"> 523          done.extend(path);</span>
+<span id="L524"> 524      }</span>
+<span id="L525"> 525      Ok(())</span>
+<span id="L526"> 526  }</span>
+<span id="L527"> 527  // Bound retained JSON complexity across the entire view, including opaque kinds.</span>
+<span id="L528"> 528  fn account(value: &amp;Value, nodes: &amp;mut usize, l: &amp;Limits, start: Instant) -&gt; Result&lt;()&gt; {</span>
+<span id="L529"> 529      l.check(start)?;</span>
+<span id="L530"> 530      *nodes += 1;</span>
+<span id="L531"> 531      ensure!(*nodes &lt;= l.nodes, &quot;PM_VIEW_TOTAL_NODES&quot;);</span>
+<span id="L532"> 532      match value {</span>
+<span id="L533"> 533          Value::Object(o) =&gt; {</span>
+<span id="L534"> 534              for v in o.values() {</span>
+<span id="L535"> 535                  account(v, nodes, l, start)?;</span>
+<span id="L536"> 536              }</span>
+<span id="L537"> 537          }</span>
+<span id="L538"> 538          Value::Array(a) =&gt; {</span>
+<span id="L539"> 539              for v in a {</span>
+<span id="L540"> 540                  account(v, nodes, l, start)?;</span>
+<span id="L541"> 541              }</span>
+<span id="L542"> 542          }</span>
+<span id="L543"> 543          _ =&gt; {}</span>
+<span id="L544"> 544      }</span>
+<span id="L545"> 545      Ok(())</span>
+<span id="L546"> 546  }</span>
+<span id="L547"> 547  /// Analyze supplied immutable bytes only. Integrity is a separate capability: use</span>
+<span id="L548"> 548  /// the converter&#x27;s read wrapper to bind this view to the hardened directory reader.</span>
+<span id="L549"> 549  pub fn analyze(files: BTreeMap&lt;String, Vec&lt;u8&gt;&gt;, limits: &amp;Limits) -&gt; Result&lt;Archive&gt; {</span>
+<span id="L550"> 550      let mut l = limits.clone();</span>
+<span id="L551"> 551      l.input_bytes = l.input_bytes.min(64 * 1024 * 1024);</span>
+<span id="L552"> 552      l.depth = l.depth.min(32);</span>
+<span id="L553"> 553      l.duration = l.duration.min(Duration::from_secs(30));</span>
+<span id="L554"> 554      l.nodes = l.nodes.min(1_000_000);</span>
+<span id="L555"> 555      let start = Instant::now();</span>
+<span id="L556"> 556      l.check(start)?;</span>
+<span id="L557"> 557      ensure!(</span>
+<span id="L558"> 558          files.len() &lt;= 4096</span>
+<span id="L559"> 559              &amp;&amp; files</span>
+<span id="L560"> 560                  .values()</span>
+<span id="L561"> 561                  .try_fold(0usize, |n, b| n.checked_add(b.len()))</span>
+<span id="L562"> 562                  .is_some_and(|n| n &lt;= l.input_bytes)</span>
+<span id="L563"> 563              &amp;&amp; files.values().all(|b| b.len() &lt;= 16 * 1024 * 1024),</span>
+<span id="L564"> 564          &quot;PM_VIEW_LIMIT&quot;</span>
+<span id="L565"> 565      );</span>
+<span id="L566"> 566      let mut folded = BTreeSet::new();</span>
+<span id="L567"> 567      for p in files.keys() {</span>
+<span id="L568"> 568          ensure!(</span>
+<span id="L569"> 569              !p.is_empty()</span>
+<span id="L570"> 570                  &amp;&amp; p.len() &lt;= 1024</span>
+<span id="L571"> 571                  &amp;&amp; p.split(&#x27;/&#x27;).count() &lt;= 16</span>
+<span id="L572"> 572                  &amp;&amp; p.split(&#x27;/&#x27;).all(|c| !c.is_empty()</span>
+<span id="L573"> 573                      &amp;&amp; c != &quot;.&quot;</span>
+<span id="L574"> 574                      &amp;&amp; c != &quot;..&quot;</span>
+<span id="L575"> 575                      &amp;&amp; c.len() &lt;= 255</span>
+<span id="L576"> 576                      &amp;&amp; !c.ends_with(&#x27;.&#x27;)</span>
+<span id="L577"> 577                      &amp;&amp; c.bytes()</span>
+<span id="L578"> 578                          .all(|b| b.is_ascii_alphanumeric() || b&quot;._-&quot;.contains(&amp;b))),</span>
+<span id="L579"> 579              &quot;PM_VIEW_PATH&quot;</span>
+<span id="L580"> 580          );</span>
+<span id="L581"> 581          ensure!(folded.insert(p.to_ascii_lowercase()), &quot;PM_VIEW_PATH_ALIAS&quot;);</span>
+<span id="L582"> 582          ensure!(</span>
+<span id="L583"> 583              kind(p).is_some()</span>
+<span id="L584"> 584                  || p.starts_with(&quot;embeddings/&quot;)</span>
+<span id="L585"> 585                  || [&quot;manifest.json&quot;, &quot;CHECKSUMS&quot;, &quot;manifest.sig&quot;].contains(&amp;p.as_str()),</span>
+<span id="L586"> 586              &quot;PM_VIEW_DATA_PATH&quot;</span>
+<span id="L587"> 587          );</span>
+<span id="L588"> 588      }</span>
+<span id="L589"> 589      let hashes: BTreeMap&lt;_, _&gt; = files.iter().map(|(p, b)| (p, sha256(b))).collect();</span>
+<span id="L590"> 590      let mut report = AnalysisReport {</span>
+<span id="L591"> 591          format: &quot;smem.portable-memory-analysis/1&quot;.into(),</span>
+<span id="L592"> 592          status: &quot;review_required&quot;.into(),</span>
+<span id="L593"> 593          profile_commit: PIN.into(),</span>
+<span id="L594"> 594          inventory_sha256: sha256(&amp;serde_json::to_vec(&amp;hashes)?),</span>
+<span id="L595"> 595          typed_records: 0,</span>
+<span id="L596"> 596          invalid_records: 0,</span>
+<span id="L597"> 597          opaque_records: 0,</span>
+<span id="L598"> 598          unknown_fields_retained: 0,</span>
+<span id="L599"> 599          manifest_shape_valid: false,</span>
+<span id="L600"> 600          manifest_coverage_checked: false,</span>
+<span id="L601"> 601          manifest_scopes_checked: false,</span>
+<span id="L602"> 602          identity_conflicts: 0,</span>
+<span id="L603"> 603          references: 0,</span>
+<span id="L604"> 604          references_resolved: 0,</span>
+<span id="L605"> 605          references_missing: 0,</span>
+<span id="L606"> 606          references_ambiguous: 0,</span>
+<span id="L607"> 607          references_external: 0,</span>
+<span id="L608"> 608          diagnostics: vec![],</span>
+<span id="L609"> 609          diagnostics_omitted: 0,</span>
+<span id="L610"> 610          mapping_limits: vec![],</span>
+<span id="L611"> 611          integrity_validation_performed: false,</span>
+<span id="L612"> 612          pinned_field_shape_validation_performed: true,</span>
+<span id="L613"> 613          full_schema_validation_performed: false,</span>
+<span id="L614"> 614          full_semantic_validation_performed: false,</span>
+<span id="L615"> 615          canonical_validation_performed: false,</span>
+<span id="L616"> 616          authentication_performed: false,</span>
+<span id="L617"> 617          source_authority_confirmed: false,</span>
+<span id="L618"> 618          original_bytes_retained: true,</span>
+<span id="L619"> 619          native_import_allowed: false,</span>
+<span id="L620"> 620          native_mapping_performed: false,</span>
+<span id="L621"> 621          lifecycle_applied: false,</span>
+<span id="L622"> 622          source_writes_performed: false,</span>
+<span id="L623"> 623          acknowledgement_can_override: false,</span>
+<span id="L624"> 624          conformance_awarded: None,</span>
+<span id="L625"> 625          gates: vec![</span>
+<span id="L626"> 626              &quot;NO_NATIVE_IMPORT&quot;,</span>
+<span id="L627"> 627              &quot;LIFECYCLE_LEDGER_UNIMPLEMENTED&quot;,</span>
+<span id="L628"> 628              &quot;BITEMPORAL_HISTORY_UNIMPLEMENTED&quot;,</span>
+<span id="L629"> 629              &quot;TRUST_UNVERIFIED&quot;,</span>
+<span id="L630"> 630              &quot;SOURCE_AUTHORITY_UNCONFIRMED&quot;,</span>
+<span id="L631"> 631              &quot;CANONICAL_WRITER_UNIMPLEMENTED&quot;,</span>
+<span id="L632"> 632              &quot;UNKNOWN_FIELDS_RETAINED_NOT_EXECUTED&quot;,</span>
+<span id="L633"> 633              &quot;RFC_1_2_FEATURES_NOT_ADOPTED&quot;,</span>
+<span id="L634"> 634          ]</span>
+<span id="L635"> 635          .into_iter()</span>
+<span id="L636"> 636          .map(str::to_owned)</span>
+<span id="L637"> 637          .collect(),</span>
+<span id="L638"> 638      };</span>
+<span id="L639"> 639      let raw = files.get(&quot;manifest.json&quot;).context(&quot;PM_VIEW_MANIFEST&quot;)?;</span>
+<span id="L640"> 640      ensure!(raw.len() &lt;= 1024 * 1024, &quot;PM_VIEW_MANIFEST_LIMIT&quot;);</span>
+<span id="L641"> 641      let parsed_manifest = lexical::parse(raw, &amp;l)?;</span>
+<span id="L642"> 642      let mut total_nodes = 0;</span>
+<span id="L643"> 643      account(&amp;parsed_manifest, &amp;mut total_nodes, &amp;l, start)?;</span>
+<span id="L644"> 644      let mut manifest = match Manifest::decode(parsed_manifest) {</span>
+<span id="L645"> 645          Ok(m) =&gt; Some(m),</span>
+<span id="L646"> 646          Err(e) =&gt; {</span>
+<span id="L647"> 647              diagnostic(&amp;mut report, e.code, &amp;e.field, None);</span>
+<span id="L648"> 648              report.status = &quot;blocked&quot;.into();</span>
+<span id="L649"> 649              None</span>
+<span id="L650"> 650          }</span>
+<span id="L651"> 651      };</span>
+<span id="L652"> 652      if let Some(m) = &amp;manifest {</span>
+<span id="L653"> 653          ensure!(</span>
+<span id="L654"> 654              [&quot;1.0.0&quot;, &quot;1.1.0&quot;].contains(&amp;m.field_format.as_str()),</span>
+<span id="L655"> 655              &quot;PM_VIEW_VERSION&quot;</span>
+<span id="L656"> 656          );</span>
+<span id="L657"> 657          if ![&quot;L0&quot;, &quot;L1&quot;, &quot;L2&quot;, &quot;L3&quot;].contains(&amp;m.field_conformance_level.as_str())</span>
+<span id="L658"> 658              || ![&quot;full&quot;, &quot;incremental&quot;].contains(&amp;m.field_export_mode.as_str())</span>
+<span id="L659"> 659          {</span>
+<span id="L660"> 660              diagnostic(</span>
+<span id="L661"> 661                  &amp;mut report,</span>
+<span id="L662"> 662                  &quot;MANIFEST_ENUM&quot;,</span>
+<span id="L663"> 663                  &quot;conformanceLevel_or_exportMode&quot;,</span>
+<span id="L664"> 664                  None,</span>
+<span id="L665"> 665              );</span>
+<span id="L666"> 666              report.status = &quot;blocked&quot;.into();</span>
+<span id="L667"> 667              manifest = None;</span>
+<span id="L668"> 668          }</span>
+<span id="L669"> 669      }</span>
+<span id="L670"> 670      report.manifest_shape_valid = manifest.is_some();</span>
+<span id="L671"> 671      if let Some(m) = &amp;manifest {</span>
+<span id="L672"> 672          report.unknown_fields_retained += m.extensions.len()</span>
+<span id="L673"> 673              + m.field_files</span>
+<span id="L674"> 674                  .iter()</span>
+<span id="L675"> 675                  .map(|f| f.extensions.len())</span>
+<span id="L676"> 676                  .sum::&lt;usize&gt;();</span>
+<span id="L677"> 677          if matches!(&amp;m.field_coverage, Presence::Value(c) if !c.extensions.is_empty()) {</span>
+<span id="L678"> 678              diagnostic(&amp;mut report, &quot;COVERAGE_UNKNOWN_FIELD&quot;, &quot;coverage&quot;, None);</span>
+<span id="L679"> 679              report.status = &quot;blocked&quot;.into();</span>
+<span id="L680"> 680              report.manifest_shape_valid = false;</span>
+<span id="L681"> 681          }</span>
+<span id="L682"> 682      }</span>
+<span id="L683"> 683      let mut records = Vec::new();</span>
+<span id="L684"> 684      let mut references = Vec::new();</span>
+<span id="L685"> 685      let mut indices = BTreeMap::&lt;LocalKey, Vec&lt;usize&gt;&gt;::new();</span>
+<span id="L686"> 686      let mut counts = BTreeMap::&lt;String, usize&gt;::new();</span>
+<span id="L687"> 687      let mut times = Vec::new();</span>
+<span id="L688"> 688      let mut scopes = BTreeSet::new();</span>
+<span id="L689"> 689      for (path, raw) in &amp;files {</span>
+<span id="L690"> 690          l.check(start)?;</span>
+<span id="L691"> 691          let Some(k) = kind(path) else { continue };</span>
+<span id="L692"> 692          ensure!(</span>
+<span id="L693"> 693              !raw.is_empty() &amp;&amp; raw.ends_with(b&quot;\n&quot;) &amp;&amp; !raw.contains(&amp;b&#x27;\r&#x27;),</span>
+<span id="L694"> 694              &quot;PM_VIEW_JSONL&quot;</span>
+<span id="L695"> 695          );</span>
+<span id="L696"> 696          let mut offset = 0;</span>
+<span id="L697"> 697          for (line, bytes) in raw[..raw.len() - 1].split(|b| *b == b&#x27;\n&#x27;).enumerate() {</span>
+<span id="L698"> 698              l.check(start)?;</span>
+<span id="L699"> 699              ensure!(</span>
+<span id="L700"> 700                  records.len() &lt; 100_000.min(l.objects) &amp;&amp; bytes.len() &lt;= 1024 * 1024,</span>
+<span id="L701"> 701                  &quot;PM_VIEW_RECORD_LIMIT&quot;</span>
+<span id="L702"> 702              );</span>
+<span id="L703"> 703              let loc = Locator {</span>
+<span id="L704"> 704                  path: path.clone(),</span>
+<span id="L705"> 705                  line: line + 1,</span>
+<span id="L706"> 706              };</span>
+<span id="L707"> 707              let value = lexical::parse(bytes, &amp;l)?;</span>
+<span id="L708"> 708              account(&amp;value, &amp;mut total_nodes, &amp;l, start)?;</span>
+<span id="L709"> 709              let Value::Object(o) = &amp;value else {</span>
+<span id="L710"> 710                  anyhow::bail!(&quot;PM_VIEW_OBJECT&quot;)</span>
+<span id="L711"> 711              };</span>
+<span id="L712"> 712              let local_key = key(k, o, line + 1);</span>
+<span id="L713"> 713              let rs = refs(k, o, records.len());</span>
+<span id="L714"> 714              let interval_bad = matches!((value_text(o,&quot;tValidFrom&quot;),value_text(o,&quot;tValidTo&quot;)),(Some(a),Some(b)) if a&gt;b);</span>
+<span id="L715"> 715              let episode_time = if k == &quot;episode&quot; {</span>
+<span id="L716"> 716                  value_text(o, &quot;eventTime&quot;).map(str::to_owned)</span>
+<span id="L717"> 717              } else {</span>
+<span id="L718"> 718                  None</span>
+<span id="L719"> 719              };</span>
+<span id="L720"> 720              let scope = if k == &quot;episode&quot; {</span>
+<span id="L721"> 721                  value_text(o, &quot;contextID&quot;)</span>
+<span id="L722"> 722              } else if k == &quot;context&quot; {</span>
+<span id="L723"> 723                  value_text(o, &quot;id&quot;)</span>
+<span id="L724"> 724              } else {</span>
+<span id="L725"> 725                  None</span>
+<span id="L726"> 726              }</span>
+<span id="L727"> 727              .map(str::to_owned);</span>
+<span id="L728"> 728              let mut payload = match Payload::decode(k, value) {</span>
+<span id="L729"> 729                  Ok(v) =&gt; v,</span>
+<span id="L730"> 730                  Err(e) =&gt; {</span>
+<span id="L731"> 731                      diagnostic(&amp;mut report, e.code, &amp;e.field, Some(&amp;loc));</span>
+<span id="L732"> 732                      report.status = &quot;blocked&quot;.into();</span>
+<span id="L733"> 733                      Payload::Invalid</span>
+<span id="L734"> 734                  }</span>
+<span id="L735"> 735              };</span>
+<span id="L736"> 736              if let Payload::Tombstone(t) = &amp;payload</span>
+<span id="L737"> 737                  &amp;&amp; ![&quot;delete&quot;, &quot;redact&quot;].contains(&amp;t.field_op.as_str())</span>
+<span id="L738"> 738              {</span>
+<span id="L739"> 739                  diagnostic(&amp;mut report, &quot;TOMBSTONE_OP_ENUM&quot;, &quot;op&quot;, Some(&amp;loc));</span>
+<span id="L740"> 740                  report.status = &quot;blocked&quot;.into();</span>
+<span id="L741"> 741                  payload = Payload::Invalid;</span>
+<span id="L742"> 742              }</span>
+<span id="L743"> 743              let valid = !matches!(payload, Payload::Invalid);</span>
+<span id="L744"> 744              if valid {</span>
+<span id="L745"> 745                  if KINDS.contains(&amp;k) {</span>
+<span id="L746"> 746                      report.typed_records += 1;</span>
+<span id="L747"> 747                      report.unknown_fields_retained += payload.extension_count();</span>
+<span id="L748"> 748                  } else {</span>
+<span id="L749"> 749                      report.opaque_records += 1;</span>
+<span id="L750"> 750                  }</span>
+<span id="L751"> 751                  if let Some(key) = &amp;local_key {</span>
+<span id="L752"> 752                      if key.parts.iter().any(String::is_empty) {</span>
+<span id="L753"> 753                          diagnostic(&amp;mut report, &quot;EMPTY_IDENTITY&quot;, &quot;identity&quot;, Some(&amp;loc));</span>
+<span id="L754"> 754                          report.status = &quot;blocked&quot;.into();</span>
+<span id="L755"> 755                      }</span>
+<span id="L756"> 756                      let group = indices.entry(key.clone()).or_default();</span>
+<span id="L757"> 757                      if !group.is_empty() {</span>
+<span id="L758"> 758                          report.identity_conflicts += 1;</span>
+<span id="L759"> 759                          diagnostic(&amp;mut report, &quot;IDENTITY_CONFLICT&quot;, &quot;identity&quot;, Some(&amp;loc));</span>
+<span id="L760"> 760                          report.status = &quot;blocked&quot;.into();</span>
+<span id="L761"> 761                      }</span>
+<span id="L762"> 762                      group.push(records.len());</span>
+<span id="L763"> 763                  }</span>
+<span id="L764"> 764                  ensure!(</span>
+<span id="L765"> 765                      references.len().saturating_add(rs.len()) &lt;= 200_000.min(l.relations),</span>
+<span id="L766"> 766                      &quot;PM_VIEW_REFERENCE_LIMIT&quot;</span>
+<span id="L767"> 767                  );</span>
+<span id="L768"> 768                  references.extend(rs);</span>
+<span id="L769"> 769                  if let Some(t) = episode_time {</span>
+<span id="L770"> 770                      times.push(t);</span>
+<span id="L771"> 771                  }</span>
+<span id="L772"> 772                  if let Some(s) = scope {</span>
+<span id="L773"> 773                      scopes.insert(s);</span>
+<span id="L774"> 774                  }</span>
+<span id="L775"> 775                  if interval_bad {</span>
+<span id="L776"> 776                      diagnostic(</span>
+<span id="L777"> 777                          &amp;mut report,</span>
+<span id="L778"> 778                          &quot;REVERSED_VALID_INTERVAL&quot;,</span>
+<span id="L779"> 779                          &quot;tValidTo&quot;,</span>
+<span id="L780"> 780                          Some(&amp;loc),</span>
+<span id="L781"> 781                      );</span>
+<span id="L782"> 782                      report.status = &quot;blocked&quot;.into();</span>
+<span id="L783"> 783                  }</span>
+<span id="L784"> 784                  if KINDS.contains(&amp;k) {</span>
+<span id="L785"> 785                      let expected = if k == &quot;tombstone&quot; {</span>
+<span id="L786"> 786                          &quot;audit/tombstones.jsonl&quot;.into()</span>
+<span id="L787"> 787                      } else if k == &quot;log&quot; {</span>
+<span id="L788"> 788                          &quot;audit/log.jsonl&quot;.into()</span>
+<span id="L789"> 789                      } else {</span>
+<span id="L790"> 790                          format!(&quot;items/{k}.jsonl&quot;)</span>
+<span id="L791"> 791                      };</span>
+<span id="L792"> 792                      if *path != expected {</span>
+<span id="L793"> 793                          diagnostic(&amp;mut report, &quot;NONCANONICAL_KIND_PATH&quot;, &quot;path&quot;, Some(&amp;loc));</span>
+<span id="L794"> 794                          report.status = &quot;blocked&quot;.into();</span>
+<span id="L795"> 795                      }</span>
+<span id="L796"> 796                  }</span>
+<span id="L797"> 797              } else {</span>
+<span id="L798"> 798                  report.invalid_records += 1;</span>
+<span id="L799"> 799              }</span>
+<span id="L800"> 800              *counts.entry(k.into()).or_default() += 1;</span>
+<span id="L801"> 801              records.push(Record {</span>
+<span id="L802"> 802                  locator: loc,</span>
+<span id="L803"> 803                  kind: k.into(),</span>
+<span id="L804"> 804                  byte_offset: offset,</span>
+<span id="L805"> 805                  byte_len: bytes.len() + 1,</span>
+<span id="L806"> 806                  original_sha256: sha256(&amp;raw[offset..offset + bytes.len() + 1]),</span>
+<span id="L807"> 807                  key: if valid { local_key } else { None },</span>
+<span id="L808"> 808                  payload,</span>
+<span id="L809"> 809              });</span>
+<span id="L810"> 810              offset += bytes.len() + 1;</span>
+<span id="L811"> 811          }</span>
+<span id="L812"> 812      }</span>
+<span id="L813"> 813      for r in &amp;mut references {</span>
+<span id="L814"> 814          l.check(start)?;</span>
+<span id="L815"> 815          if r.target_kind != &quot;*&quot; &amp;&amp; !KINDS.contains(&amp;r.target_kind.as_str()) {</span>
+<span id="L816"> 816              r.state = ReferenceState::External;</span>
+<span id="L817"> 817              report.references_external += 1;</span>
+<span id="L818"> 818              continue;</span>
+<span id="L819"> 819          }</span>
+<span id="L820"> 820          let domain = if [&quot;category&quot;, &quot;preference&quot;].contains(&amp;r.target_kind.as_str()) {</span>
+<span id="L821"> 821              r.target_kind.clone()</span>
+<span id="L822"> 822          } else {</span>
+<span id="L823"> 823              &quot;global_id&quot;.into()</span>
+<span id="L824"> 824          };</span>
+<span id="L825"> 825          if let Some(group) = indices.get(&amp;LocalKey {</span>
+<span id="L826"> 826              domain,</span>
+<span id="L827"> 827              parts: vec![r.target_key.clone()],</span>
+<span id="L828"> 828          }) {</span>
+<span id="L829"> 829              if group.len() &gt; 1 {</span>
+<span id="L830"> 830                  r.state = ReferenceState::Ambiguous;</span>
+<span id="L831"> 831                  report.references_ambiguous += 1;</span>
+<span id="L832"> 832              } else if r.target_kind == &quot;*&quot; || records[group[0]].kind == r.target_kind {</span>
+<span id="L833"> 833                  r.state = ReferenceState::Resolved;</span>
+<span id="L834"> 834                  r.target_record = Some(group[0]);</span>
+<span id="L835"> 835                  report.references_resolved += 1;</span>
+<span id="L836"> 836              } else {</span>
+<span id="L837"> 837                  report.references_missing += 1;</span>
+<span id="L838"> 838                  diagnostic(</span>
+<span id="L839"> 839                      &amp;mut report,</span>
+<span id="L840"> 840                      &quot;REFERENCE_KIND_MISMATCH&quot;,</span>
+<span id="L841"> 841                      &amp;r.field,</span>
+<span id="L842"> 842                      Some(&amp;records[r.owner].locator),</span>
+<span id="L843"> 843                  );</span>
+<span id="L844"> 844                  report.status = &quot;blocked&quot;.into();</span>
+<span id="L845"> 845              }</span>
+<span id="L846"> 846          } else {</span>
+<span id="L847"> 847              report.references_missing += 1;</span>
+<span id="L848"> 848          }</span>
+<span id="L849"> 849      }</span>
+<span id="L850"> 850      report.references = references.len();</span>
+<span id="L851"> 851      cycles(&amp;records, &amp;references, &amp;mut report, &amp;l, start)?;</span>
+<span id="L852"> 852      if let Some(m) = &amp;manifest {</span>
+<span id="L853"> 853          if m.field_export_mode == &quot;incremental&quot; &amp;&amp; !matches!(m.field_since, Presence::Value(_)) {</span>
+<span id="L854"> 854              diagnostic(&amp;mut report, &quot;INCREMENTAL_SINCE_REQUIRED&quot;, &quot;since&quot;, None);</span>
+<span id="L855"> 855              report.status = &quot;blocked&quot;.into();</span>
+<span id="L856"> 856          }</span>
+<span id="L857"> 857          if let Presence::Value(c) = &amp;m.field_coverage {</span>
+<span id="L858"> 858              report.manifest_coverage_checked = true;</span>
+<span id="L859"> 859              times.sort();</span>
+<span id="L860"> 860              if times.first() != Some(&amp;c.field_from) || times.last() != Some(&amp;c.field_to) {</span>
+<span id="L861"> 861                  diagnostic(&amp;mut report, &quot;COVERAGE_MISMATCH&quot;, &quot;coverage&quot;, None);</span>
+<span id="L862"> 862                  report.status = &quot;blocked&quot;.into();</span>
+<span id="L863"> 863              }</span>
+<span id="L864"> 864          }</span>
+<span id="L865"> 865          if let Presence::Value(s) = &amp;m.field_scopes {</span>
+<span id="L866"> 866              report.manifest_scopes_checked = true;</span>
+<span id="L867"> 867              if *s != scopes.into_iter().collect::&lt;Vec&lt;_&gt;&gt;() {</span>
+<span id="L868"> 868                  diagnostic(&amp;mut report, &quot;SCOPES_MISMATCH&quot;, &quot;scopes&quot;, None);</span>
+<span id="L869"> 869                  report.status = &quot;blocked&quot;.into();</span>
+<span id="L870"> 870              }</span>
+<span id="L871"> 871          }</span>
+<span id="L872"> 872      }</span>
+<span id="L873"> 873      if files.keys().any(|p| p.starts_with(&quot;embeddings/&quot;)) {</span>
+<span id="L874"> 874          counts.insert(</span>
+<span id="L875"> 875              &quot;embeddings&quot;.into(),</span>
+<span id="L876"> 876              files</span>
+<span id="L877"> 877                  .keys()</span>
+<span id="L878"> 878                  .filter(|p| p.starts_with(&quot;embeddings/&quot;))</span>
+<span id="L879"> 879                  .count(),</span>
+<span id="L880"> 880          );</span>
+<span id="L881"> 881      }</span>
+<span id="L882"> 882      report.mapping_limits = counts</span>
+<span id="L883"> 883          .into_iter()</span>
+<span id="L884"> 884          .map(|(k, n)| MappingLimit {</span>
+<span id="L885"> 885              prospective_target: target(&amp;k).into(),</span>
+<span id="L886"> 886              blockers: limits_for(&amp;k),</span>
+<span id="L887"> 887              source_kind: k,</span>
+<span id="L888"> 888              records: n,</span>
+<span id="L889"> 889              original_bytes_retained: true,</span>
+<span id="L890"> 890              semantic_mapping_performed: false,</span>
+<span id="L891"> 891          })</span>
+<span id="L892"> 892          .collect();</span>
+<span id="L893"> 893      l.check(start)?;</span>
+<span id="L894"> 894      Ok(Archive {</span>
+<span id="L895"> 895          manifest,</span>
+<span id="L896"> 896          records,</span>
+<span id="L897"> 897          references,</span>
+<span id="L898"> 898          report,</span>
+<span id="L899"> 899          files,</span>
+<span id="L900"> 900      })</span>
+<span id="L901"> 901  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

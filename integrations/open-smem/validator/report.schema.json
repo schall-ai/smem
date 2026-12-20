@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smem:validation:1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "smem.validation/1"
+    },
+    "implementation": {
+      "const": "smem-validator-python/1"
+    },
+    "profile": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "specification": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "valid",
+        "invalid",
+        "unsupported",
+        "limit",
+        "io_error"
+      ]
+    },
+    "profile_valid": {
+      "type": "boolean"
+    },
+    "source_sha256": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "model_sha256": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "checks_completed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]+$"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conformance_awarded": {
+      "type": "null"
+    },
+    "validated_artifact_status": {
+      "enum": [
+        "blocked",
+        "review_required"
+      ]
+    },
+    "optional_extension_semantics_checked": {
+      "const": false
+    },
+    "reference_sdk_called": {
+      "const": false
+    },
+    "database_backend": {
+      "const": false
+    },
+    "signature_trust_checked": {
+      "const": false
+    },
+    "native_import": {
+      "const": false
+    },
+    "native_mapping": {
+      "const": false
+    },
+    "writes": {
+      "const": false
+    },
+    "execution": {
+      "const": false
+    },
+    "authentication": {
+      "const": false
+    },
+    "source_authority": {
+      "const": false
+    },
+    "lifecycle_applied": {
+      "const": false
+    },
+    "privacy_closure_verified": {
+      "const": false
+    },
+    "secret_safety_verified": {
+      "const": false
+    },
+    "acknowledgement_override": {
+      "const": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "input_bytes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "decoded_bytes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "nodes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "records": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "references": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "files": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "input_bytes",
+        "decoded_bytes",
+        "nodes",
+        "records",
+        "references",
+        "files",
+        "depth",
+        "seconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "implementation",
+    "profile",
+    "specification",
+    "status",
+    "profile_valid",
+    "source_sha256",
+    "model_sha256",
+    "checks_completed",
+    "counts",
+    "diagnostics",
+    "conformance_awarded",
+    "optional_extension_semantics_checked",
+    "reference_sdk_called",
+    "database_backend",
+    "signature_trust_checked",
+    "native_import",
+    "native_mapping",
+    "writes",
+    "execution",
+    "authentication",
+    "source_authority",
+    "lifecycle_applied",
+    "privacy_closure_verified",
+    "secret_safety_verified",
+    "acknowledgement_override",
+    "limits"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "valid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "profile_valid": {
+            "const": true
+          },
+          "diagnostics": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "profile_valid": {
+            "const": false
+          },
+          "checks_completed": {
+            "maxItems": 0,
+            "type": "array"
+          },
+          "diagnostics": {
+            "minItems": 1,
+            "type": "array"
+          }
+        }
+      }
+    }
+  ]
+}

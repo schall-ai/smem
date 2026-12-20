@@ -1,0 +1,1 @@
+{"id":"tombstone_1","op":"delete","targetKind":"episode","targetID":"episode_1","deletedAt":"2026-12-01T12:00:00Z","actor":"public","derived":{"sentenceIDs":["sentence_1"],"factIDs":["fact_1"],"edgeIDs":["edge_1"],"entityIDs":["entity_1"],"chunkIDs":["chunk_1"],"episodeLinkCount":1,"embeddingCacheKeys":["cache_public"]}}

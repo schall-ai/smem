@@ -1,0 +1,23 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / lib.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>lib.rs</h1><pre><code><span id="L1">   1  //! Versioned semantic data, never host configuration or execution authority.</span>
+<span id="L2">   2  pub mod codecs;</span>
+<span id="L3">   3  pub mod lexical;</span>
+<span id="L4">   4  pub mod model;</span>
+<span id="L5">   5  pub mod registry;</span>
+<span id="L6">   6  pub mod validate;</span>
+<span id="L7">   7  pub use model::*;</span>
+<span id="L8">   8  pub use validate::validate;</span>
+<span id="L9">   9  pub fn sha256(bytes: &amp;[u8]) -&gt; String {</span>
+<span id="L10">  10      use sha2::{Digest, Sha256};</span>
+<span id="L11">  11      format!(&quot;{:x}&quot;, Sha256::digest(bytes))</span>
+<span id="L12">  12  }</span>
+<span id="L13">  13  pub mod edit;</span>
+<span id="L14">  14  pub mod merge;</span>
+<span id="L15">  15  </span>
+<span id="L16">  16  pub mod jsonl;</span>
+<span id="L17">  17  </span>
+<span id="L18">  18  pub mod probe;</span>
+<span id="L19">  19  </span>
+<span id="L20">  20  pub mod portable_memory;</span>
+<span id="L21">  21  </span>
+<span id="L22">  22  pub mod platform;</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

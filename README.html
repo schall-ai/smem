@@ -1,0 +1,20 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>README</title><link rel="stylesheet" href="docs/assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p></header><main><h1 id="s-59f8483280">SMEM 0.1.0-preview.1</h1>
+<p>Open, provider-independent memory interchange for applications and AI systems. This developer preview freezes the existing exchange/1 and portable/1 profiles. The portable file is plaintext. Native encrypted .smem files keep their separate unchanged formats and Import78 compatibility contract.</p>
+<h2 id="s-e4bb9f1ece">Start</h2>
+<p>The release includes smem-tools, two Rust SDK crates, the independent Python validator, public conformance cases, a fresh consumer and the ten-language handbook. See docs/index.html in the built documentation package, or docs-source/en.md in a source checkout. English is authoritative for normative profile definitions.</p>
+<pre><code class="language-sh">smem-tools --help
+smem-tools validate json examples/hello.bundle.json
+smem-tools pack json examples/hello.bundle.json example.smemp --new
+smem-tools check example.smemp
+smem-tools unpack example.smemp json restored.json --new
+python3 smem-validate.pyz portable-file/1 example.smemp</code></pre>
+<p>Each output must be new and its parent directory must exist. Never retry an exit3 without checking whether publication already happened. Keep native backups separately.</p>
+<h2 id="s-2163563fe3">Source build</h2>
+<p>Use Rust1.89 or newer. The distribution is one independent Cargo workspace. The maintainer qualification is executed exclusively on Studio. Independent implementers may build and test on their own systems; the format requires no Schall machine or account. The ordinary source commands are:</p>
+<pre><code class="language-sh">cargo build --release --locked --offline -j2 --workspace
+cargo test --locked --offline -j2 --workspace</code></pre>
+<p>Offline builds require the pinned dependency sources to be present already. A source checkout does not contain a compiler or Cargo registry cache. CLI validation does not require Python. The separate validator requires Python3.9+. Initial binary qualification is macOS ARM64 and x86_64 under Rosetta. Other targets are not qualified by this preview. No account, application license, model, database, network service or Schall AI Memory instance is needed for portable exchange.</p>
+<h2 id="s-b073f6c68e">Scope</h2>
+<p>Generic exchange JSON, bound Markdown, JSONL and indexed portable snapshots are supported. Optional profile0 planning and passive foreign integrity checks expose limited claims. Application imports, FileMaker integration, live providers, native store editing, distributed synchronization and trusted deletion are separate work. Examples are synthetic. Hashes prove byte agreement, not truth or source authority.</p>
+<h2 id="s-6d5d900479">Licenses</h2>
+<p>Project-authored code and schemas: Apache-2.0. Handbook/specification text: CC-BY-4.0. Project-authored synthetic examples and fixtures: CC0-1.0. Third-party license texts and components retain their original terms. See LICENSING.md and THIRD_PARTY.md. This explicit public source subset does not relicense the commercial application. See release.json for actual publication and qualification status.</p></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

@@ -1,0 +1,516 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / portable_memory.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>portable_memory.rs</h1><pre><code><span id="L1">   1  //! Passive, explicitly selected Portable Memory directory integrity inspection.</span>
+<span id="L2">   2  //! No archive extraction, semantic import, signature trust, URI fetch or host writes.</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use schall_smem_exchange::{Limits, Value, lexical, sha256};</span>
+<span id="L5">   5  use serde::Serialize;</span>
+<span id="L6">   6  use std::{</span>
+<span id="L7">   7      collections::{BTreeMap, BTreeSet},</span>
+<span id="L8">   8      ffi::{CStr, CString},</span>
+<span id="L9">   9      fs::{File, Metadata},</span>
+<span id="L10">  10      io::Read,</span>
+<span id="L11">  11      os::{</span>
+<span id="L12">  12          fd::{AsRawFd, FromRawFd},</span>
+<span id="L13">  13          unix::{ffi::OsStrExt, fs::MetadataExt},</span>
+<span id="L14">  14      },</span>
+<span id="L15">  15      path::Path,</span>
+<span id="L16">  16      time::{Duration, Instant},</span>
+<span id="L17">  17  };</span>
+<span id="L18">  18  pub const MAX_FILES: usize = 4096;</span>
+<span id="L19">  19  pub const MAX_BYTES: usize = 64 * 1024 * 1024;</span>
+<span id="L20">  20  pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;</span>
+<span id="L21">  21  pub const MAX_RECORDS: usize = 100_000;</span>
+<span id="L22">  22  pub const MAX_LINE_BYTES: usize = 1024 * 1024;</span>
+<span id="L23">  23  const KINDS: &amp;[&amp;str] = &amp;[</span>
+<span id="L24">  24      &quot;episode&quot;,</span>
+<span id="L25">  25      &quot;entity&quot;,</span>
+<span id="L26">  26      &quot;edge&quot;,</span>
+<span id="L27">  27      &quot;fact&quot;,</span>
+<span id="L28">  28      &quot;factLink&quot;,</span>
+<span id="L29">  29      &quot;episodeLink&quot;,</span>
+<span id="L30">  30      &quot;resource&quot;,</span>
+<span id="L31">  31      &quot;chunk&quot;,</span>
+<span id="L32">  32      &quot;core&quot;,</span>
+<span id="L33">  33      &quot;procedure&quot;,</span>
+<span id="L34">  34      &quot;context&quot;,</span>
+<span id="L35">  35      &quot;community&quot;,</span>
+<span id="L36">  36      &quot;category&quot;,</span>
+<span id="L37">  37      &quot;preference&quot;,</span>
+<span id="L38">  38      &quot;secretRef&quot;,</span>
+<span id="L39">  39      &quot;tombstone&quot;,</span>
+<span id="L40">  40      &quot;log&quot;,</span>
+<span id="L41">  41  ];</span>
+<span id="L42">  42  #[derive(Debug, Serialize)]</span>
+<span id="L43">  43  #[serde(deny_unknown_fields)]</span>
+<span id="L44">  44  pub struct Entry {</span>
+<span id="L45">  45      pub path: String,</span>
+<span id="L46">  46      pub bytes: usize,</span>
+<span id="L47">  47      pub sha256: String,</span>
+<span id="L48">  48      pub role: String,</span>
+<span id="L49">  49      pub records: Option&lt;usize&gt;,</span>
+<span id="L50">  50  }</span>
+<span id="L51">  51  #[derive(Debug, Serialize)]</span>
+<span id="L52">  52  #[serde(deny_unknown_fields)]</span>
+<span id="L53">  53  pub struct Report {</span>
+<span id="L54">  54      pub format: String,</span>
+<span id="L55">  55      pub status: String,</span>
+<span id="L56">  56      pub source_format: String,</span>
+<span id="L57">  57      pub source_claimed_conformance: String,</span>
+<span id="L58">  58      pub manifest_sha256: String,</span>
+<span id="L59">  59      pub checksums_sha256: String,</span>
+<span id="L60">  60      /// SHA-256 of compact JSON of the sorted path -&gt; exact-file-SHA256 map.</span>
+<span id="L61">  61      pub inventory_sha256: String,</span>
+<span id="L62">  62      pub total_bytes: usize,</span>
+<span id="L63">  63      pub entries: Vec&lt;Entry&gt;,</span>
+<span id="L64">  64      pub record_counts: BTreeMap&lt;String, usize&gt;,</span>
+<span id="L65">  65      pub opaque_kinds: Vec&lt;String&gt;,</span>
+<span id="L66">  66      pub bundle_digest_present: bool,</span>
+<span id="L67">  67      pub signature_present: bool,</span>
+<span id="L68">  68      pub signature_status: String,</span>
+<span id="L69">  69      pub authentication_performed: bool,</span>
+<span id="L70">  70      pub canonical_validation_performed: bool,</span>
+<span id="L71">  71      pub record_schema_validation_performed: bool,</span>
+<span id="L72">  72      pub semantic_validation_performed: bool,</span>
+<span id="L73">  73      pub full_validation_performed: bool,</span>
+<span id="L74">  74      pub conformance_awarded: Option&lt;String&gt;,</span>
+<span id="L75">  75      pub auto_import: bool,</span>
+<span id="L76">  76      pub native_mapping_performed: bool,</span>
+<span id="L77">  77      pub tombstones_applied: bool,</span>
+<span id="L78">  78      pub source_writes_performed: bool,</span>
+<span id="L79">  79      pub notices: Vec&lt;String&gt;,</span>
+<span id="L80">  80  }</span>
+<span id="L81">  81  fn same(a: &amp;Metadata, b: &amp;Metadata) -&gt; bool {</span>
+<span id="L82">  82      a.dev() == b.dev()</span>
+<span id="L83">  83          &amp;&amp; a.ino() == b.ino()</span>
+<span id="L84">  84          &amp;&amp; a.mode() == b.mode()</span>
+<span id="L85">  85          &amp;&amp; a.nlink() == b.nlink()</span>
+<span id="L86">  86          &amp;&amp; a.len() == b.len()</span>
+<span id="L87">  87          &amp;&amp; a.mtime() == b.mtime()</span>
+<span id="L88">  88          &amp;&amp; a.mtime_nsec() == b.mtime_nsec()</span>
+<span id="L89">  89          &amp;&amp; a.ctime() == b.ctime()</span>
+<span id="L90">  90          &amp;&amp; a.ctime_nsec() == b.ctime_nsec()</span>
+<span id="L91">  91  }</span>
+<span id="L92">  92  fn open_at(dir: &amp;File, name: &amp;CStr) -&gt; Result&lt;File&gt; {</span>
+<span id="L93">  93      let fd = unsafe {</span>
+<span id="L94">  94          libc::openat(</span>
+<span id="L95">  95              dir.as_raw_fd(),</span>
+<span id="L96">  96              name.as_ptr(),</span>
+<span id="L97">  97              libc::O_RDONLY | libc::O_NOFOLLOW | libc::O_NONBLOCK | libc::O_CLOEXEC,</span>
+<span id="L98">  98          )</span>
+<span id="L99">  99      };</span>
+<span id="L100"> 100      ensure!(fd &gt;= 0, &quot;PM_OPEN: {}&quot;, std::io::Error::last_os_error());</span>
+<span id="L101"> 101      Ok(unsafe { File::from_raw_fd(fd) })</span>
+<span id="L102"> 102  }</span>
+<span id="L103"> 103  struct Dir(*mut libc::DIR);</span>
+<span id="L104"> 104  impl Drop for Dir {</span>
+<span id="L105"> 105      fn drop(&amp;mut self) {</span>
+<span id="L106"> 106          unsafe {</span>
+<span id="L107"> 107              libc::closedir(self.0);</span>
+<span id="L108"> 108          }</span>
+<span id="L109"> 109      }</span>
+<span id="L110"> 110  }</span>
+<span id="L111"> 111  // fdopendir owns a separately opened description; it never consumes the traversal fd.</span>
+<span id="L112"> 112  fn names(dir: &amp;File, l: &amp;Limits, start: Instant) -&gt; Result&lt;Vec&lt;String&gt;&gt; {</span>
+<span id="L113"> 113      let f = open_at(dir, c&quot;.&quot;)?;</span>
+<span id="L114"> 114      use std::os::fd::IntoRawFd;</span>
+<span id="L115"> 115      let fd = f.into_raw_fd();</span>
+<span id="L116"> 116      let ptr = unsafe { libc::fdopendir(fd) };</span>
+<span id="L117"> 117      if ptr.is_null() {</span>
+<span id="L118"> 118          unsafe {</span>
+<span id="L119"> 119              libc::close(fd);</span>
+<span id="L120"> 120          }</span>
+<span id="L121"> 121          anyhow::bail!(&quot;PM_DIRECTORY&quot;);</span>
+<span id="L122"> 122      }</span>
+<span id="L123"> 123      let stream = Dir(ptr);</span>
+<span id="L124"> 124      let mut out = BTreeSet::new();</span>
+<span id="L125"> 125      loop {</span>
+<span id="L126"> 126          l.check(start)?;</span>
+<span id="L127"> 127          // POSIX requires errno=0 to distinguish end-of-directory from failure.</span>
+<span id="L128"> 128          #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L129"> 129          unsafe {</span>
+<span id="L130"> 130              *libc::__error() = 0;</span>
+<span id="L131"> 131          }</span>
+<span id="L132"> 132          #[cfg(target_os = &quot;linux&quot;)]</span>
+<span id="L133"> 133          unsafe {</span>
+<span id="L134"> 134              *libc::__errno_location() = 0;</span>
+<span id="L135"> 135          }</span>
+<span id="L136"> 136          let entry = unsafe { libc::readdir(stream.0) };</span>
+<span id="L137"> 137          if entry.is_null() {</span>
+<span id="L138"> 138              ensure!(</span>
+<span id="L139"> 139                  std::io::Error::last_os_error().raw_os_error() == Some(0),</span>
+<span id="L140"> 140                  &quot;PM_READDIR&quot;</span>
+<span id="L141"> 141              );</span>
+<span id="L142"> 142              break;</span>
+<span id="L143"> 143          }</span>
+<span id="L144"> 144          let raw = unsafe { CStr::from_ptr((*entry).d_name.as_ptr()) };</span>
+<span id="L145"> 145          if raw.to_bytes() == b&quot;.&quot; || raw.to_bytes() == b&quot;..&quot; {</span>
+<span id="L146"> 146              continue;</span>
+<span id="L147"> 147          }</span>
+<span id="L148"> 148          let s = raw.to_str().context(&quot;PM_PATH_ENCODING&quot;)?;</span>
+<span id="L149"> 149          crate::directory::portable(s)?;</span>
+<span id="L150"> 150          ensure!(</span>
+<span id="L151"> 151              out.insert(s.to_owned()) &amp;&amp; out.len() &lt;= MAX_FILES * 2,</span>
+<span id="L152"> 152              &quot;PM_ENTRY_LIMIT&quot;</span>
+<span id="L153"> 153          );</span>
+<span id="L154"> 154      }</span>
+<span id="L155"> 155      Ok(out.into_iter().collect())</span>
+<span id="L156"> 156  }</span>
+<span id="L157"> 157  struct Inventory {</span>
+<span id="L158"> 158      files: BTreeMap&lt;String, Vec&lt;u8&gt;&gt;,</span>
+<span id="L159"> 159      dirs: BTreeSet&lt;String&gt;,</span>
+<span id="L160"> 160      total: usize,</span>
+<span id="L161"> 161      entries: usize,</span>
+<span id="L162"> 162  }</span>
+<span id="L163"> 163  fn walk(dir: &amp;File, prefix: &amp;str, inv: &amp;mut Inventory, l: &amp;Limits, start: Instant) -&gt; Result&lt;()&gt; {</span>
+<span id="L164"> 164      l.check(start)?;</span>
+<span id="L165"> 165      let before = dir.metadata()?;</span>
+<span id="L166"> 166      ensure!(before.is_dir(), &quot;PM_DIRECTORY&quot;);</span>
+<span id="L167"> 167      let entries = names(dir, l, start)?;</span>
+<span id="L168"> 168      for name in &amp;entries {</span>
+<span id="L169"> 169          l.check(start)?;</span>
+<span id="L170"> 170          inv.entries += 1;</span>
+<span id="L171"> 171          ensure!(inv.entries &lt;= MAX_FILES * 2, &quot;PM_ENTRY_LIMIT&quot;);</span>
+<span id="L172"> 172          let path = if prefix.is_empty() {</span>
+<span id="L173"> 173              name.clone()</span>
+<span id="L174"> 174          } else {</span>
+<span id="L175"> 175              format!(&quot;{prefix}/{name}&quot;)</span>
+<span id="L176"> 176          };</span>
+<span id="L177"> 177          crate::directory::portable(&amp;path)?;</span>
+<span id="L178"> 178          let c = CString::new(name.as_str())?;</span>
+<span id="L179"> 179          let mut st = std::mem::MaybeUninit::&lt;libc::stat&gt;::uninit();</span>
+<span id="L180"> 180          ensure!(</span>
+<span id="L181"> 181              unsafe {</span>
+<span id="L182"> 182                  libc::fstatat(</span>
+<span id="L183"> 183                      dir.as_raw_fd(),</span>
+<span id="L184"> 184                      c.as_ptr(),</span>
+<span id="L185"> 185                      st.as_mut_ptr(),</span>
+<span id="L186"> 186                      libc::AT_SYMLINK_NOFOLLOW,</span>
+<span id="L187"> 187                  )</span>
+<span id="L188"> 188              } == 0,</span>
+<span id="L189"> 189              &quot;PM_STAT&quot;</span>
+<span id="L190"> 190          );</span>
+<span id="L191"> 191          let st = unsafe { st.assume_init() };</span>
+<span id="L192"> 192          let ty = st.st_mode &amp; libc::S_IFMT;</span>
+<span id="L193"> 193          ensure!(</span>
+<span id="L194"> 194              ty == libc::S_IFDIR || (ty == libc::S_IFREG &amp;&amp; st.st_nlink == 1),</span>
+<span id="L195"> 195              &quot;PM_REGULAR_SINGLE_LINK&quot;</span>
+<span id="L196"> 196          );</span>
+<span id="L197"> 197          let mut f = open_at(dir, &amp;c)?;</span>
+<span id="L198"> 198          let m = f.metadata()?;</span>
+<span id="L199"> 199          ensure!(</span>
+<span id="L200"> 200              m.dev() == st.st_dev as u64 &amp;&amp; m.ino() == st.st_ino &amp;&amp; m.mode() == st.st_mode as u32,</span>
+<span id="L201"> 201              &quot;PM_SOURCE_CHANGED&quot;</span>
+<span id="L202"> 202          );</span>
+<span id="L203"> 203          if m.is_dir() {</span>
+<span id="L204"> 204              inv.dirs.insert(path.clone());</span>
+<span id="L205"> 205              walk(&amp;f, &amp;path, inv, l, start)?;</span>
+<span id="L206"> 206          } else {</span>
+<span id="L207"> 207              ensure!(m.is_file() &amp;&amp; m.nlink() == 1, &quot;PM_REGULAR_SINGLE_LINK&quot;);</span>
+<span id="L208"> 208              ensure!(</span>
+<span id="L209"> 209                  inv.files.len() &lt; MAX_FILES &amp;&amp; m.len() &lt;= MAX_FILE_BYTES as u64,</span>
+<span id="L210"> 210                  &quot;PM_FILE_LIMIT&quot;</span>
+<span id="L211"> 211              );</span>
+<span id="L212"> 212              let cap = l</span>
+<span id="L213"> 213                  .input_bytes</span>
+<span id="L214"> 214                  .min(MAX_BYTES)</span>
+<span id="L215"> 215                  .saturating_sub(inv.total)</span>
+<span id="L216"> 216                  .min(MAX_FILE_BYTES);</span>
+<span id="L217"> 217              ensure!(m.len() &lt;= cap as u64, &quot;PM_TOTAL_LIMIT&quot;);</span>
+<span id="L218"> 218              let mut raw = Vec::new();</span>
+<span id="L219"> 219              let mut buf = [0; 8192];</span>
+<span id="L220"> 220              let mut reader = (&amp;mut f).take(cap as u64 + 1);</span>
+<span id="L221"> 221              loop {</span>
+<span id="L222"> 222                  l.check(start)?;</span>
+<span id="L223"> 223                  let n = reader.read(&amp;mut buf)?;</span>
+<span id="L224"> 224                  if n == 0 {</span>
+<span id="L225"> 225                      break;</span>
+<span id="L226"> 226                  }</span>
+<span id="L227"> 227                  ensure!(raw.len() + n &lt;= cap, &quot;PM_TOTAL_LIMIT&quot;);</span>
+<span id="L228"> 228                  raw.extend_from_slice(&amp;buf[..n]);</span>
+<span id="L229"> 229              }</span>
+<span id="L230"> 230              ensure!(</span>
+<span id="L231"> 231                  raw.len() as u64 == m.len() &amp;&amp; same(&amp;m, &amp;f.metadata()?),</span>
+<span id="L232"> 232                  &quot;PM_SOURCE_CHANGED&quot;</span>
+<span id="L233"> 233              );</span>
+<span id="L234"> 234              inv.total += raw.len();</span>
+<span id="L235"> 235              ensure!(inv.files.insert(path, raw).is_none(), &quot;PM_PATH_COLLISION&quot;);</span>
+<span id="L236"> 236          }</span>
+<span id="L237"> 237          // Verify the name still binds the object just read/traversed; no link following.</span>
+<span id="L238"> 238          let again = open_at(dir, &amp;c)?;</span>
+<span id="L239"> 239          ensure!(same(&amp;m, &amp;again.metadata()?), &quot;PM_SOURCE_CHANGED&quot;);</span>
+<span id="L240"> 240      }</span>
+<span id="L241"> 241      ensure!(</span>
+<span id="L242"> 242          same(&amp;before, &amp;dir.metadata()?) &amp;&amp; entries == names(dir, l, start)?,</span>
+<span id="L243"> 243          &quot;PM_SOURCE_CHANGED&quot;</span>
+<span id="L244"> 244      );</span>
+<span id="L245"> 245      Ok(())</span>
+<span id="L246"> 246  }</span>
+<span id="L247"> 247  fn obj(v: &amp;Value) -&gt; Result&lt;&amp;BTreeMap&lt;String, Value&gt;&gt; {</span>
+<span id="L248"> 248      match v {</span>
+<span id="L249"> 249          Value::Object(o) =&gt; Ok(o),</span>
+<span id="L250"> 250          _ =&gt; anyhow::bail!(&quot;PM_JSON_OBJECT&quot;),</span>
+<span id="L251"> 251      }</span>
+<span id="L252"> 252  }</span>
+<span id="L253"> 253  fn text(v: &amp;Value) -&gt; Result&lt;&amp;str&gt; {</span>
+<span id="L254"> 254      match v {</span>
+<span id="L255"> 255          Value::Text(s) =&gt; Ok(s),</span>
+<span id="L256"> 256          _ =&gt; anyhow::bail!(&quot;PM_STRING&quot;),</span>
+<span id="L257"> 257      }</span>
+<span id="L258"> 258  }</span>
+<span id="L259"> 259  fn field&lt;&#x27;a&gt;(o: &amp;&#x27;a BTreeMap&lt;String, Value&gt;, k: &amp;str) -&gt; Result&lt;&amp;&#x27;a Value&gt; {</span>
+<span id="L260"> 260      o.get(k).context(&quot;PM_REQUIRED_FIELD&quot;)</span>
+<span id="L261"> 261  }</span>
+<span id="L262"> 262  fn uint(v: &amp;Value) -&gt; Result&lt;usize&gt; {</span>
+<span id="L263"> 263      match v {</span>
+<span id="L264"> 264          Value::Integer(s) if s.bytes().all(|b| b.is_ascii_digit()) =&gt; Ok(s.parse()?),</span>
+<span id="L265"> 265          _ =&gt; anyhow::bail!(&quot;PM_INTEGER&quot;),</span>
+<span id="L266"> 266      }</span>
+<span id="L267"> 267  }</span>
+<span id="L268"> 268  fn hash(s: &amp;str) -&gt; bool {</span>
+<span id="L269"> 269      s.len() == 64</span>
+<span id="L270"> 270          &amp;&amp; s.bytes()</span>
+<span id="L271"> 271              .all(|b| b.is_ascii_digit() || (b&#x27;a&#x27;..=b&#x27;f&#x27;).contains(&amp;b))</span>
+<span id="L272"> 272  }</span>
+<span id="L273"> 273  fn kind(path: &amp;str) -&gt; Option&lt;&amp;str&gt; {</span>
+<span id="L274"> 274      if path == &quot;audit/tombstones.jsonl&quot; {</span>
+<span id="L275"> 275          Some(&quot;tombstone&quot;)</span>
+<span id="L276"> 276      } else if path == &quot;audit/log.jsonl&quot; {</span>
+<span id="L277"> 277          Some(&quot;log&quot;)</span>
+<span id="L278"> 278      } else {</span>
+<span id="L279"> 279          path.strip_prefix(&quot;items/&quot;)?</span>
+<span id="L280"> 280              .strip_suffix(&quot;.jsonl&quot;)</span>
+<span id="L281"> 281              .filter(|s| !s.is_empty() &amp;&amp; !s.contains(&#x27;/&#x27;))</span>
+<span id="L282"> 282      }</span>
+<span id="L283"> 283  }</span>
+<span id="L284"> 284  fn parse(raw: &amp;[u8], l: &amp;Limits) -&gt; Result&lt;Value&gt; {</span>
+<span id="L285"> 285      ensure!(!raw.starts_with(b&quot;\xef\xbb\xbf&quot;), &quot;PM_BOM&quot;);</span>
+<span id="L286"> 286      lexical::parse(raw, l)</span>
+<span id="L287"> 287  }</span>
+<span id="L288"> 288  /// Read an already unpacked, explicitly selected directory. This is integrity and</span>
+<span id="L289"> 289  /// JSON-object framing inspection only; even a successful report grants no trust.</span>
+<span id="L290"> 290  /// No atomic filesystem snapshot is claimed; observable mutations are rejected.</span>
+<span id="L291"> 291  pub fn inspect(source: &amp;Path, limits: &amp;Limits) -&gt; Result&lt;Report&gt; {</span>
+<span id="L292"> 292      Ok(read_snapshot(source, limits)?.0)</span>
+<span id="L293"> 293  }</span>
+<span id="L294"> 294  pub(crate) fn read_snapshot(</span>
+<span id="L295"> 295      source: &amp;Path,</span>
+<span id="L296"> 296      limits: &amp;Limits,</span>
+<span id="L297"> 297  ) -&gt; Result&lt;(Report, BTreeMap&lt;String, Vec&lt;u8&gt;&gt;)&gt; {</span>
+<span id="L298"> 298      let mut l = limits.clone();</span>
+<span id="L299"> 299      l.input_bytes = l.input_bytes.min(MAX_BYTES);</span>
+<span id="L300"> 300      l.depth = l.depth.min(32);</span>
+<span id="L301"> 301      l.nodes = l.nodes.min(1_000_000);</span>
+<span id="L302"> 302      l.duration = l.duration.min(Duration::from_secs(30));</span>
+<span id="L303"> 303      let start = Instant::now();</span>
+<span id="L304"> 304      l.check(start)?;</span>
+<span id="L305"> 305      let name = CString::new(source.as_os_str().as_bytes())?;</span>
+<span id="L306"> 306      let fd = unsafe {</span>
+<span id="L307"> 307          libc::open(</span>
+<span id="L308"> 308              name.as_ptr(),</span>
+<span id="L309"> 309              libc::O_RDONLY</span>
+<span id="L310"> 310                  | libc::O_DIRECTORY</span>
+<span id="L311"> 311                  | libc::O_NOFOLLOW</span>
+<span id="L312"> 312                  | libc::O_NONBLOCK</span>
+<span id="L313"> 313                  | libc::O_CLOEXEC,</span>
+<span id="L314"> 314          )</span>
+<span id="L315"> 315      };</span>
+<span id="L316"> 316      ensure!(fd &gt;= 0, &quot;PM_ROOT: {}&quot;, std::io::Error::last_os_error());</span>
+<span id="L317"> 317      let root = unsafe { File::from_raw_fd(fd) };</span>
+<span id="L318"> 318      let mut inv = Inventory {</span>
+<span id="L319"> 319          files: BTreeMap::new(),</span>
+<span id="L320"> 320          dirs: BTreeSet::new(),</span>
+<span id="L321"> 321          total: 0,</span>
+<span id="L322"> 322          entries: 0,</span>
+<span id="L323"> 323      };</span>
+<span id="L324"> 324      walk(&amp;root, &quot;&quot;, &amp;mut inv, &amp;l, start)?;</span>
+<span id="L325"> 325      // Reject case aliases for files AND directory components, even on case-sensitive FS.</span>
+<span id="L326"> 326      let mut folded = BTreeSet::new();</span>
+<span id="L327"> 327      for p in inv.files.keys().chain(inv.dirs.iter()) {</span>
+<span id="L328"> 328          ensure!(folded.insert(p.to_ascii_lowercase()), &quot;PM_PATH_COLLISION&quot;);</span>
+<span id="L329"> 329      }</span>
+<span id="L330"> 330      let raw = inv.files.get(&quot;manifest.json&quot;).context(&quot;PM_MANIFEST&quot;)?;</span>
+<span id="L331"> 331      ensure!(raw.len() &lt;= MAX_LINE_BYTES, &quot;PM_MANIFEST_LIMIT&quot;);</span>
+<span id="L332"> 332      let value = parse(raw, &amp;l)?;</span>
+<span id="L333"> 333      let m = obj(&amp;value)?;</span>
+<span id="L334"> 334      let version = text(field(m, &quot;format&quot;)?)?;</span>
+<span id="L335"> 335      ensure!(</span>
+<span id="L336"> 336          [&quot;1.0.0&quot;, &quot;1.1.0&quot;].contains(&amp;version),</span>
+<span id="L337"> 337          &quot;PM_UNSUPPORTED_VERSION&quot;</span>
+<span id="L338"> 338      );</span>
+<span id="L339"> 339      let level = text(field(m, &quot;conformanceLevel&quot;)?)?;</span>
+<span id="L340"> 340      ensure!(</span>
+<span id="L341"> 341          [&quot;L0&quot;, &quot;L1&quot;, &quot;L2&quot;, &quot;L3&quot;].contains(&amp;level),</span>
+<span id="L342"> 342          &quot;PM_CONFORMANCE_CLAIM&quot;</span>
+<span id="L343"> 343      );</span>
+<span id="L344"> 344      let declared = match field(m, &quot;files&quot;)? {</span>
+<span id="L345"> 345          Value::Array(a) =&gt; a,</span>
+<span id="L346"> 346          _ =&gt; anyhow::bail!(&quot;PM_FILES&quot;),</span>
+<span id="L347"> 347      };</span>
+<span id="L348"> 348      ensure!(declared.len() &lt;= MAX_FILES - 2, &quot;PM_FILE_LIMIT&quot;);</span>
+<span id="L349"> 349      let mut listed = BTreeMap::new();</span>
+<span id="L350"> 350      let mut expected_dirs = BTreeSet::new();</span>
+<span id="L351"> 351      let mut checksums = String::new();</span>
+<span id="L352"> 352      for e in declared {</span>
+<span id="L353"> 353          l.check(start)?;</span>
+<span id="L354"> 354          let e = obj(e)?;</span>
+<span id="L355"> 355          let p = text(field(e, &quot;path&quot;)?)?;</span>
+<span id="L356"> 356          crate::directory::portable(p)?;</span>
+<span id="L357"> 357          ensure!(</span>
+<span id="L358"> 358              kind(p).is_some() || p.starts_with(&quot;embeddings/&quot;),</span>
+<span id="L359"> 359              &quot;PM_UNSUPPORTED_DATA_PATH&quot;</span>
+<span id="L360"> 360          );</span>
+<span id="L361"> 361          let h = text(field(e, &quot;sha256&quot;)?)?;</span>
+<span id="L362"> 362          ensure!(hash(h), &quot;PM_HASH_ENCODING&quot;);</span>
+<span id="L363"> 363          let n = uint(field(e, &quot;bytes&quot;)?)?;</span>
+<span id="L364"> 364          ensure!(n &lt;= MAX_FILE_BYTES, &quot;PM_FILE_LIMIT&quot;);</span>
+<span id="L365"> 365          ensure!(</span>
+<span id="L366"> 366              listed.insert(p.to_owned(), (n, h.to_owned())).is_none(),</span>
+<span id="L367"> 367              &quot;PM_PATH_COLLISION&quot;</span>
+<span id="L368"> 368          );</span>
+<span id="L369"> 369          for (i, _) in p.match_indices(&#x27;/&#x27;) {</span>
+<span id="L370"> 370              expected_dirs.insert(p[..i].to_owned());</span>
+<span id="L371"> 371          }</span>
+<span id="L372"> 372      }</span>
+<span id="L373"> 373      ensure!(inv.dirs == expected_dirs, &quot;PM_UNLISTED_DIRECTORY&quot;);</span>
+<span id="L374"> 374      let allowed: BTreeSet&lt;_&gt; = listed</span>
+<span id="L375"> 375          .keys()</span>
+<span id="L376"> 376          .map(String::as_str)</span>
+<span id="L377"> 377          .chain([&quot;manifest.json&quot;, &quot;CHECKSUMS&quot;])</span>
+<span id="L378"> 378          .chain(</span>
+<span id="L379"> 379              inv.files</span>
+<span id="L380"> 380                  .contains_key(&quot;manifest.sig&quot;)</span>
+<span id="L381"> 381                  .then_some(&quot;manifest.sig&quot;),</span>
+<span id="L382"> 382          )</span>
+<span id="L383"> 383          .collect();</span>
+<span id="L384"> 384      ensure!(</span>
+<span id="L385"> 385          inv.files</span>
+<span id="L386"> 386              .keys()</span>
+<span id="L387"> 387              .map(String::as_str)</span>
+<span id="L388"> 388              .collect::&lt;BTreeSet&lt;_&gt;&gt;()</span>
+<span id="L389"> 389              == allowed,</span>
+<span id="L390"> 390          &quot;PM_CLOSED_INVENTORY&quot;</span>
+<span id="L391"> 391      );</span>
+<span id="L392"> 392      for (p, (n, h)) in &amp;listed {</span>
+<span id="L393"> 393          let bytes = inv.files.get(p).context(&quot;PM_MISSING_FILE&quot;)?;</span>
+<span id="L394"> 394          ensure!(</span>
+<span id="L395"> 395              bytes.len() == *n &amp;&amp; sha256(bytes) == *h,</span>
+<span id="L396"> 396              &quot;PM_FILE_INTEGRITY&quot;</span>
+<span id="L397"> 397          );</span>
+<span id="L398"> 398          checksums.push_str(&amp;format!(&quot;{h}  {p}\n&quot;));</span>
+<span id="L399"> 399      }</span>
+<span id="L400"> 400      let checks = inv.files.get(&quot;CHECKSUMS&quot;).context(&quot;PM_CHECKSUMS&quot;)?;</span>
+<span id="L401"> 401      ensure!(checks.as_slice() == checksums.as_bytes(), &quot;PM_CHECKSUMS&quot;);</span>
+<span id="L402"> 402      let checks_hash = sha256(checks);</span>
+<span id="L403"> 403      if let Some(v) = m.get(&quot;bundleDigest&quot;) {</span>
+<span id="L404"> 404          ensure!(text(v)? == checks_hash, &quot;PM_BUNDLE_DIGEST&quot;);</span>
+<span id="L405"> 405      }</span>
+<span id="L406"> 406      let mut counts = BTreeMap::&lt;String, usize&gt;::new();</span>
+<span id="L407"> 407      let mut entries = Vec::new();</span>
+<span id="L408"> 408      let mut records = 0;</span>
+<span id="L409"> 409      for (p, bytes) in &amp;inv.files {</span>
+<span id="L410"> 410          l.check(start)?;</span>
+<span id="L411"> 411          let mut count = None;</span>
+<span id="L412"> 412          let role = if let Some(k) = kind(p) {</span>
+<span id="L413"> 413              ensure!(</span>
+<span id="L414"> 414                  !bytes.is_empty() &amp;&amp; bytes.ends_with(b&quot;\n&quot;) &amp;&amp; !bytes.contains(&amp;b&#x27;\r&#x27;),</span>
+<span id="L415"> 415                  &quot;PM_JSONL_FRAMING&quot;</span>
+<span id="L416"> 416              );</span>
+<span id="L417"> 417              let mut n = 0;</span>
+<span id="L418"> 418              for line in bytes[..bytes.len() - 1].split(|b| *b == b&#x27;\n&#x27;) {</span>
+<span id="L419"> 419                  l.check(start)?;</span>
+<span id="L420"> 420                  records += 1;</span>
+<span id="L421"> 421                  ensure!(</span>
+<span id="L422"> 422                      records &lt;= MAX_RECORDS.min(l.objects) &amp;&amp; line.len() &lt;= MAX_LINE_BYTES,</span>
+<span id="L423"> 423                      &quot;PM_RECORD_LIMIT&quot;</span>
+<span id="L424"> 424                  );</span>
+<span id="L425"> 425                  obj(&amp;parse(line, &amp;l)?)?;</span>
+<span id="L426"> 426                  n += 1;</span>
+<span id="L427"> 427              }</span>
+<span id="L428"> 428              ensure!(</span>
+<span id="L429"> 429                  counts.insert(k.to_owned(), n).is_none(),</span>
+<span id="L430"> 430                  &quot;PM_DUPLICATE_KIND&quot;</span>
+<span id="L431"> 431              );</span>
+<span id="L432"> 432              count = Some(n);</span>
+<span id="L433"> 433              if KINDS.contains(&amp;k) {</span>
+<span id="L434"> 434                  &quot;record_object_framing_only&quot;</span>
+<span id="L435"> 435              } else {</span>
+<span id="L436"> 436                  &quot;opaque_vendor_object_framing_only&quot;</span>
+<span id="L437"> 437              }</span>
+<span id="L438"> 438          } else if p.starts_with(&quot;embeddings/&quot;) {</span>
+<span id="L439"> 439              &quot;opaque_embedding_bytes&quot;</span>
+<span id="L440"> 440          } else if p == &quot;manifest.sig&quot; {</span>
+<span id="L441"> 441              &quot;unverified_signature_bytes&quot;</span>
+<span id="L442"> 442          } else {</span>
+<span id="L443"> 443              &quot;integrity_metadata&quot;</span>
+<span id="L444"> 444          };</span>
+<span id="L445"> 445          entries.push(Entry {</span>
+<span id="L446"> 446              path: p.clone(),</span>
+<span id="L447"> 447              bytes: bytes.len(),</span>
+<span id="L448"> 448              sha256: sha256(bytes),</span>
+<span id="L449"> 449              role: role.into(),</span>
+<span id="L450"> 450              records: count,</span>
+<span id="L451"> 451          });</span>
+<span id="L452"> 452      }</span>
+<span id="L453"> 453      let declared_counts = obj(field(m, &quot;counts&quot;)?)?;</span>
+<span id="L454"> 454      for (k, v) in declared_counts {</span>
+<span id="L455"> 455          ensure!(uint(v)? == counts.get(k).copied().unwrap_or(0), &quot;PM_COUNTS&quot;);</span>
+<span id="L456"> 456      }</span>
+<span id="L457"> 457      ensure!(</span>
+<span id="L458"> 458          counts.keys().all(|k| declared_counts.contains_key(k)),</span>
+<span id="L459"> 459          &quot;PM_COUNTS&quot;</span>
+<span id="L460"> 460      );</span>
+<span id="L461"> 461      let signature = inv.files.contains_key(&quot;manifest.sig&quot;);</span>
+<span id="L462"> 462      let file_hashes: BTreeMap&lt;_, _&gt; = entries.iter().map(|e| (&amp;e.path, &amp;e.sha256)).collect();</span>
+<span id="L463"> 463      l.check(start)?;</span>
+<span id="L464"> 464      let report = Report {</span>
+<span id="L465"> 465          format: &quot;smem.portable-memory-inspection/1&quot;.into(),</span>
+<span id="L466"> 466          status: &quot;integrity_checked&quot;.into(),</span>
+<span id="L467"> 467          source_format: version.into(),</span>
+<span id="L468"> 468          source_claimed_conformance: level.into(),</span>
+<span id="L469"> 469          manifest_sha256: sha256(raw),</span>
+<span id="L470"> 470          checksums_sha256: checks_hash,</span>
+<span id="L471"> 471          inventory_sha256: sha256(&amp;serde_json::to_vec(&amp;file_hashes)?),</span>
+<span id="L472"> 472          total_bytes: inv.total,</span>
+<span id="L473"> 473          entries,</span>
+<span id="L474"> 474          opaque_kinds: counts</span>
+<span id="L475"> 475              .keys()</span>
+<span id="L476"> 476              .filter(|k| !KINDS.contains(&amp;k.as_str()))</span>
+<span id="L477"> 477              .cloned()</span>
+<span id="L478"> 478              .collect(),</span>
+<span id="L479"> 479          record_counts: counts,</span>
+<span id="L480"> 480          bundle_digest_present: m.contains_key(&quot;bundleDigest&quot;),</span>
+<span id="L481"> 481          signature_present: signature,</span>
+<span id="L482"> 482          signature_status: if signature {</span>
+<span id="L483"> 483              &quot;present_unverified_no_trusted_keys&quot;</span>
+<span id="L484"> 484          } else {</span>
+<span id="L485"> 485              &quot;absent_no_trusted_keys&quot;</span>
+<span id="L486"> 486          }</span>
+<span id="L487"> 487          .into(),</span>
+<span id="L488"> 488          authentication_performed: false,</span>
+<span id="L489"> 489          canonical_validation_performed: false,</span>
+<span id="L490"> 490          record_schema_validation_performed: false,</span>
+<span id="L491"> 491          semantic_validation_performed: false,</span>
+<span id="L492"> 492          full_validation_performed: false,</span>
+<span id="L493"> 493          conformance_awarded: None,</span>
+<span id="L494"> 494          auto_import: false,</span>
+<span id="L495"> 495          native_mapping_performed: false,</span>
+<span id="L496"> 496          tombstones_applied: false,</span>
+<span id="L497"> 497          source_writes_performed: false,</span>
+<span id="L498"> 498          notices: vec![</span>
+<span id="L499"> 499              &quot;INTEGRITY_AND_JSON_OBJECT_FRAMING_ONLY&quot;,</span>
+<span id="L500"> 500              &quot;PUBLIC_HASHES_DO_NOT_AUTHENTICATE&quot;,</span>
+<span id="L501"> 501              &quot;SIGNATURES_IGNORED_NO_TRUST_CONFIGURATION&quot;,</span>
+<span id="L502"> 502              &quot;SOURCE_CONFORMANCE_IS_UNVERIFIED_CLAIM&quot;,</span>
+<span id="L503"> 503              &quot;NO_SEMANTIC_OR_NATIVE_IMPORT&quot;,</span>
+<span id="L504"> 504              &quot;NO_TOMBSTONE_OR_REDACTION_LIFECYCLE&quot;,</span>
+<span id="L505"> 505              &quot;ALL_CONTENT_AND_URIS_INERT&quot;,</span>
+<span id="L506"> 506              &quot;NO_CANONICAL_JSON_OR_FULL_SCHEMA_VALIDATION&quot;,</span>
+<span id="L507"> 507              &quot;BOUNDED_ASCII_PATH_PROFILE&quot;,</span>
+<span id="L508"> 508              &quot;OBSERVED_READ_STATE_NOT_ATOMIC_SNAPSHOT&quot;,</span>
+<span id="L509"> 509          ]</span>
+<span id="L510"> 510          .into_iter()</span>
+<span id="L511"> 511          .map(str::to_owned)</span>
+<span id="L512"> 512          .collect(),</span>
+<span id="L513"> 513      };</span>
+<span id="L514"> 514      Ok((report, inv.files))</span>
+<span id="L515"> 515  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

@@ -1,0 +1,209 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / platform.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>platform.rs</h1><pre><code><span id="L1">   1  //! Explicit passive bridge. The chosen PortableMemory directory is read once;</span>
+<span id="L2">   2  //! mappings are caller statements, never inferred source authority or native types.</span>
+<span id="L3">   3  use anyhow::{Context, Result, ensure};</span>
+<span id="L4">   4  use schall_smem_exchange::{self as ex, Limits, Raw, Value, platform as p};</span>
+<span id="L5">   5  use serde::{Deserialize, Serialize};</span>
+<span id="L6">   6  use std::{</span>
+<span id="L7">   7      collections::{BTreeMap, BTreeSet},</span>
+<span id="L8">   8      path::Path,</span>
+<span id="L9">   9      time::{Duration, Instant},</span>
+<span id="L10">  10  };</span>
+<span id="L11">  11  #[derive(Clone, Debug, Serialize, Deserialize)]</span>
+<span id="L12">  12  #[serde(deny_unknown_fields)]</span>
+<span id="L13">  13  pub struct Entry {</span>
+<span id="L14">  14      pub path: String,</span>
+<span id="L15">  15      pub line: usize,</span>
+<span id="L16">  16      pub original_sha256: String,</span>
+<span id="L17">  17      pub object: ex::Identity,</span>
+<span id="L18">  18      pub kind: p::PlatformKind,</span>
+<span id="L19">  19      pub revision_id: String,</span>
+<span id="L20">  20      pub representation_id: String,</span>
+<span id="L21">  21      pub text_field: Option&lt;String&gt;,</span>
+<span id="L22">  22  }</span>
+<span id="L23">  23  #[derive(Clone, Debug, Serialize, Deserialize)]</span>
+<span id="L24">  24  #[serde(deny_unknown_fields)]</span>
+<span id="L25">  25  pub struct Mapping {</span>
+<span id="L26">  26      pub format: String,</span>
+<span id="L27">  27      pub version: u32,</span>
+<span id="L28">  28      pub source_inventory_sha256: String,</span>
+<span id="L29">  29      pub platform_id: String,</span>
+<span id="L30">  30      pub adapter_id: String,</span>
+<span id="L31">  31      pub adapter_version: String,</span>
+<span id="L32">  32      pub entries: Vec&lt;Entry&gt;,</span>
+<span id="L33">  33  }</span>
+<span id="L34">  34  pub fn read_file(path: &amp;Path, l: &amp;Limits) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L35">  35      crate::io::read_bytes(path, l)</span>
+<span id="L36">  36  }</span>
+<span id="L37">  37  pub fn read_source(format: &amp;str, path: &amp;Path, l: &amp;Limits) -&gt; Result&lt;p::Snapshot&gt; {</span>
+<span id="L38">  38      let f = match format {</span>
+<span id="L39">  39          &quot;source-json&quot; =&gt; p::InputFormat::SourceJson,</span>
+<span id="L40">  40          &quot;exchange-json&quot; =&gt; p::InputFormat::ExchangeJson,</span>
+<span id="L41">  41          _ =&gt; anyhow::bail!(&quot;PLATFORM_EXPLICIT_FORMAT_REQUIRED&quot;),</span>
+<span id="L42">  42      };</span>
+<span id="L43">  43      p::read_source(&amp;read_file(path, l)?, f, l)</span>
+<span id="L44">  44  }</span>
+<span id="L45">  45  pub fn read_portable(root: &amp;Path, mapping_bytes: &amp;[u8], limits: &amp;Limits) -&gt; Result&lt;p::Snapshot&gt; {</span>
+<span id="L46">  46      let start = Instant::now();</span>
+<span id="L47">  47      let mut l = limits.clone();</span>
+<span id="L48">  48      l.input_bytes = l.input_bytes.min(64 * 1024 * 1024);</span>
+<span id="L49">  49      l.decoded_bytes = l.decoded_bytes.min(64 * 1024 * 1024);</span>
+<span id="L50">  50      l.objects = l.objects.min(100000);</span>
+<span id="L51">  51      l.relations = l.relations.min(200000);</span>
+<span id="L52">  52      l.nodes = l.nodes.min(1000000);</span>
+<span id="L53">  53      l.depth = l.depth.min(32);</span>
+<span id="L54">  54      l.duration = l.duration.min(Duration::from_secs(30));</span>
+<span id="L55">  55      let l = &amp;l;</span>
+<span id="L56">  56      ex::lexical::parse(mapping_bytes, l)?;</span>
+<span id="L57">  57      let m: Mapping = serde_json::from_slice(mapping_bytes)</span>
+<span id="L58">  58          .map_err(|_| anyhow::anyhow!(&quot;PLATFORM_MAPPING_SHAPE&quot;))?;</span>
+<span id="L59">  59      ensure!(</span>
+<span id="L60">  60          m.format == &quot;smem.platform-portable-map/0&quot; &amp;&amp; m.version == 0,</span>
+<span id="L61">  61          &quot;PLATFORM_MAPPING_VERSION&quot;</span>
+<span id="L62">  62      );</span>
+<span id="L63">  63      ensure!(</span>
+<span id="L64">  64          !m.entries.is_empty() &amp;&amp; m.entries.len() &lt;= l.objects,</span>
+<span id="L65">  65          &quot;PLATFORM_MAPPING_LIMIT&quot;</span>
+<span id="L66">  66      );</span>
+<span id="L67">  67      let mut read_limits = l.clone();</span>
+<span id="L68">  68      read_limits.duration = read_limits</span>
+<span id="L69">  69          .duration</span>
+<span id="L70">  70          .checked_sub(start.elapsed())</span>
+<span id="L71">  71          .context(&quot;PLATFORM_MAPPING_DEADLINE&quot;)?;</span>
+<span id="L72">  72      let view = crate::portable_memory_view::read(root, &amp;read_limits)?;</span>
+<span id="L73">  73      ensure!(</span>
+<span id="L74">  74          view.archive.report.status != &quot;blocked&quot;,</span>
+<span id="L75">  75          &quot;PLATFORM_SOURCE_BLOCKED&quot;</span>
+<span id="L76">  76      );</span>
+<span id="L77">  77      ensure!(</span>
+<span id="L78">  78          m.source_inventory_sha256 == view.inspection.inventory_sha256,</span>
+<span id="L79">  79          &quot;PLATFORM_MAPPING_INVENTORY&quot;</span>
+<span id="L80">  80      );</span>
+<span id="L81">  81      let records: BTreeMap&lt;_, _&gt; = view</span>
+<span id="L82">  82          .archive</span>
+<span id="L83">  83          .records</span>
+<span id="L84">  84          .iter()</span>
+<span id="L85">  85          .map(|r| ((r.locator.path.as_str(), r.locator.line), r))</span>
+<span id="L86">  86          .collect();</span>
+<span id="L87">  87      let mut seen = BTreeSet::new();</span>
+<span id="L88">  88      let mut bundle = ex::Bundle::default();</span>
+<span id="L89">  89      let mut profile = p::Profile {</span>
+<span id="L90">  90          format: p::PROFILE_FORMAT.into(),</span>
+<span id="L91">  91          version: 0,</span>
+<span id="L92">  92          platform_id: m.platform_id,</span>
+<span id="L93">  93          adapter_id: m.adapter_id,</span>
+<span id="L94">  94          adapter_version: m.adapter_version,</span>
+<span id="L95">  95          records: vec![],</span>
+<span id="L96">  96          dependencies: vec![],</span>
+<span id="L97">  97          representations: vec![],</span>
+<span id="L98">  98      };</span>
+<span id="L99">  99      let mut scopes = BTreeSet::new();</span>
+<span id="L100"> 100      for e in m.entries {</span>
+<span id="L101"> 101          l.check(start)?;</span>
+<span id="L102"> 102          ensure!(</span>
+<span id="L103"> 103              e.kind != p::PlatformKind::TestResult,</span>
+<span id="L104"> 104              &quot;PLATFORM_MAPPING_TEST_CLAIMS_REQUIRED&quot;</span>
+<span id="L105"> 105          );</span>
+<span id="L106"> 106          ensure!(</span>
+<span id="L107"> 107              seen.insert((e.path.clone(), e.line)),</span>
+<span id="L108"> 108              &quot;PLATFORM_MAPPING_DUPLICATE&quot;</span>
+<span id="L109"> 109          );</span>
+<span id="L110"> 110          let r = records</span>
+<span id="L111"> 111              .get(&amp;(e.path.as_str(), e.line))</span>
+<span id="L112"> 112              .context(&quot;PLATFORM_MAPPING_LOCATOR&quot;)?;</span>
+<span id="L113"> 113          ensure!(</span>
+<span id="L114"> 114              r.original_sha256 == e.original_sha256,</span>
+<span id="L115"> 115              &quot;PLATFORM_MAPPING_RECORD_HASH&quot;</span>
+<span id="L116"> 116          );</span>
+<span id="L117"> 117          ensure!(</span>
+<span id="L118"> 118              !matches!(</span>
+<span id="L119"> 119                  r.payload,</span>
+<span id="L120"> 120                  ex::portable_memory::Payload::Invalid | ex::portable_memory::Payload::Opaque(_)</span>
+<span id="L121"> 121              ),</span>
+<span id="L122"> 122              &quot;PLATFORM_MAPPING_TYPED_ONLY&quot;</span>
+<span id="L123"> 123          );</span>
+<span id="L124"> 124          let raw = view</span>
+<span id="L125"> 125              .archive</span>
+<span id="L126"> 126              .original_record(r)</span>
+<span id="L127"> 127              .context(&quot;PLATFORM_MAPPING_BYTES&quot;)?;</span>
+<span id="L128"> 128          let data = ex::lexical::parse(raw, l)?;</span>
+<span id="L129"> 129          let text = if let Some(field) = e.text_field {</span>
+<span id="L130"> 130              match &amp;data {</span>
+<span id="L131"> 131                  Value::Object(o) =&gt; match o.get(&amp;field) {</span>
+<span id="L132"> 132                      Some(Value::Text(s)) =&gt; Some(s.clone()),</span>
+<span id="L133"> 133                      _ =&gt; anyhow::bail!(&quot;PLATFORM_MAPPING_TEXT_FIELD&quot;),</span>
+<span id="L134"> 134                  },</span>
+<span id="L135"> 135                  _ =&gt; anyhow::bail!(&quot;PLATFORM_MAPPING_RECORD&quot;),</span>
+<span id="L136"> 136              }</span>
+<span id="L137"> 137          } else {</span>
+<span id="L138"> 138              None</span>
+<span id="L139"> 139          };</span>
+<span id="L140"> 140          scopes.insert((e.object.namespace.clone(), e.object.scope.clone()));</span>
+<span id="L141"> 141          let reference = p::RevisionRef {</span>
+<span id="L142"> 142              object: e.object.clone(),</span>
+<span id="L143"> 143              revision: e.revision_id.clone(),</span>
+<span id="L144"> 144              external: false,</span>
+<span id="L145"> 145          };</span>
+<span id="L146"> 146          bundle.objects.push(ex::Object {</span>
+<span id="L147"> 147              id: e.object.clone(),</span>
+<span id="L148"> 148              kind: e.kind.core_kind(),</span>
+<span id="L149"> 149              title: String::new(),</span>
+<span id="L150"> 150              current: e.revision_id.clone(),</span>
+<span id="L151"> 151              revisions: vec![ex::Revision {</span>
+<span id="L152"> 152                  id: e.revision_id.clone(),</span>
+<span id="L153"> 153                  original: Some(Raw::new(&quot;application/json&quot;, raw)),</span>
+<span id="L154"> 154                  text,</span>
+<span id="L155"> 155                  data: Some(data),</span>
+<span id="L156"> 156                  times: BTreeMap::new(),</span>
+<span id="L157"> 157                  provenance: vec![],</span>
+<span id="L158"> 158              }],</span>
+<span id="L159"> 159              fields: BTreeMap::from([(&quot;portable_memory_kind&quot;.into(), Value::Text(r.kind.clone()))]),</span>
+<span id="L160"> 160              attachments: vec![],</span>
+<span id="L161"> 161          });</span>
+<span id="L162"> 162          profile.records.push(p::Record {</span>
+<span id="L163"> 163              object: e.object,</span>
+<span id="L164"> 164              kind: e.kind,</span>
+<span id="L165"> 165              ancestry: vec![p::Parents {</span>
+<span id="L166"> 166                  revision: e.revision_id,</span>
+<span id="L167"> 167                  parents: vec![],</span>
+<span id="L168"> 168              }],</span>
+<span id="L169"> 169              test_claims: vec![],</span>
+<span id="L170"> 170          });</span>
+<span id="L171"> 171          profile.representations.push(p::Representation {</span>
+<span id="L172"> 172              id: e.representation_id,</span>
+<span id="L173"> 173              owner: reference.clone(),</span>
+<span id="L174"> 174              kind: p::RepresentationKind::Original,</span>
+<span id="L175"> 175              sources: vec![reference.clone()],</span>
+<span id="L176"> 176              depends_on: vec![],</span>
+<span id="L177"> 177              transformation: None,</span>
+<span id="L178"> 178              output: p::Output::Original { source: reference },</span>
+<span id="L179"> 179          });</span>
+<span id="L180"> 180      }</span>
+<span id="L181"> 181      bundle.scopes = scopes</span>
+<span id="L182"> 182          .into_iter()</span>
+<span id="L183"> 183          .map(|(namespace, scope)| ex::Scope {</span>
+<span id="L184"> 184              namespace,</span>
+<span id="L185"> 185              scope,</span>
+<span id="L186"> 186              complete: false,</span>
+<span id="L187"> 187              deletion_semantics: false,</span>
+<span id="L188"> 188          })</span>
+<span id="L189"> 189          .collect();</span>
+<span id="L190"> 190      let mut rest = l.clone();</span>
+<span id="L191"> 191      rest.duration = rest</span>
+<span id="L192"> 192          .duration</span>
+<span id="L193"> 193          .checked_sub(start.elapsed())</span>
+<span id="L194"> 194          .context(&quot;PLATFORM_MAPPING_DEADLINE&quot;)?;</span>
+<span id="L195"> 195      p::bind_mapped_snapshot(</span>
+<span id="L196"> 196          p::Source {</span>
+<span id="L197"> 197              format: p::SOURCE_FORMAT.into(),</span>
+<span id="L198"> 198              version: 0,</span>
+<span id="L199"> 199              bundle,</span>
+<span id="L200"> 200              profile,</span>
+<span id="L201"> 201          },</span>
+<span id="L202"> 202          &amp;view.inspection.inventory_sha256,</span>
+<span id="L203"> 203          &amp;ex::sha256(mapping_bytes),</span>
+<span id="L204"> 204          view.archive.records.len(),</span>
+<span id="L205"> 205          view.archive.files().len(),</span>
+<span id="L206"> 206          &amp;rest,</span>
+<span id="L207"> 207      )</span>
+<span id="L208"> 208  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

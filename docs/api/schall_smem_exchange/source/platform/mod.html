@@ -1,0 +1,852 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / platform/mod.rs</title><link rel="stylesheet" href="../../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../../index.html">API</a></nav></header><main><h1>platform/mod.rs</h1><pre><code><span id="L1">   1  //! U01: inert Platform Memory model and source-bound projection plans.</span>
+<span id="L2">   2  //! No native writes, platform execution, model calls, grants or lifecycle application.</span>
+<span id="L3">   3  use crate::{Bundle, Identity, Kind, Limits, Raw, codecs, lexical, sha256, validate};</span>
+<span id="L4">   4  use anyhow::{Context, Result, ensure};</span>
+<span id="L5">   5  use serde::{Deserialize, Serialize};</span>
+<span id="L6">   6  use std::{</span>
+<span id="L7">   7      collections::{BTreeMap, BTreeSet, VecDeque},</span>
+<span id="L8">   8      time::Instant,</span>
+<span id="L9">   9  };</span>
+<span id="L10">  10  mod plan;</span>
+<span id="L11">  11  pub use plan::*;</span>
+<span id="L12">  12  pub const SOURCE_FORMAT: &amp;str = &quot;smem.platform-source/0&quot;;</span>
+<span id="L13">  13  pub const PROFILE_FORMAT: &amp;str = &quot;smem.platform-memory/0&quot;;</span>
+<span id="L14">  14  pub const NAMESPACE: &amp;str = &quot;schall.platform-memory/0&quot;;</span>
+<span id="L15">  15  pub const MAPPING_VERSION: &amp;str = &quot;platform-projection/0.1&quot;;</span>
+<span id="L16">  16  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L17">  17  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L18">  18  pub enum PlatformKind {</span>
+<span id="L19">  19      SystemObject,</span>
+<span id="L20">  20      DataStructure,</span>
+<span id="L21">  21      Layout,</span>
+<span id="L22">  22      LayoutObject,</span>
+<span id="L23">  23      FunctionContainer,</span>
+<span id="L24">  24      Dependency,</span>
+<span id="L25">  25      Requirement,</span>
+<span id="L26">  26      Decision,</span>
+<span id="L27">  27      Issue,</span>
+<span id="L28">  28      Experiment,</span>
+<span id="L29">  29      TestResult,</span>
+<span id="L30">  30      HistoricalContext,</span>
+<span id="L31">  31  }</span>
+<span id="L32">  32  impl PlatformKind {</span>
+<span id="L33">  33      pub fn core_kind(&amp;self) -&gt; Kind {</span>
+<span id="L34">  34          match self {</span>
+<span id="L35">  35              Self::SystemObject | Self::LayoutObject =&gt; Kind::Entity,</span>
+<span id="L36">  36              Self::Issue | Self::TestResult =&gt; Kind::Event,</span>
+<span id="L37">  37              _ =&gt; Kind::Document,</span>
+<span id="L38">  38          }</span>
+<span id="L39">  39      }</span>
+<span id="L40">  40  }</span>
+<span id="L41">  41  #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]</span>
+<span id="L42">  42  #[serde(deny_unknown_fields)]</span>
+<span id="L43">  43  pub struct RevisionRef {</span>
+<span id="L44">  44      pub object: Identity,</span>
+<span id="L45">  45      pub revision: String,</span>
+<span id="L46">  46      pub external: bool,</span>
+<span id="L47">  47  }</span>
+<span id="L48">  48  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L49">  49  #[serde(deny_unknown_fields)]</span>
+<span id="L50">  50  pub struct Parents {</span>
+<span id="L51">  51      pub revision: String,</span>
+<span id="L52">  52      pub parents: Vec&lt;String&gt;,</span>
+<span id="L53">  53  }</span>
+<span id="L54">  54  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L55">  55  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L56">  56  pub enum TestStatus {</span>
+<span id="L57">  57      NotRun,</span>
+<span id="L58">  58      Passed,</span>
+<span id="L59">  59      Failed,</span>
+<span id="L60">  60      Error,</span>
+<span id="L61">  61      Unsupported,</span>
+<span id="L62">  62  }</span>
+<span id="L63">  63  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L64">  64  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L65">  65  pub enum TestMethod {</span>
+<span id="L66">  66      Static,</span>
+<span id="L67">  67      Simulated,</span>
+<span id="L68">  68      Executed,</span>
+<span id="L69">  69  }</span>
+<span id="L70">  70  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L71">  71  #[serde(deny_unknown_fields)]</span>
+<span id="L72">  72  pub struct TestClaim {</span>
+<span id="L73">  73      pub revision: String,</span>
+<span id="L74">  74      pub status: TestStatus,</span>
+<span id="L75">  75      pub method: TestMethod,</span>
+<span id="L76">  76      pub suite_sha256: Option&lt;String&gt;,</span>
+<span id="L77">  77      pub code_sha256: Option&lt;String&gt;,</span>
+<span id="L78">  78      pub input_sha256: Option&lt;String&gt;,</span>
+<span id="L79">  79      pub evidence_sha256: Option&lt;String&gt;,</span>
+<span id="L80">  80  }</span>
+<span id="L81">  81  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L82">  82  #[serde(deny_unknown_fields)]</span>
+<span id="L83">  83  pub struct Record {</span>
+<span id="L84">  84      pub object: Identity,</span>
+<span id="L85">  85      pub kind: PlatformKind,</span>
+<span id="L86">  86      pub ancestry: Vec&lt;Parents&gt;,</span>
+<span id="L87">  87      pub test_claims: Vec&lt;TestClaim&gt;,</span>
+<span id="L88">  88  }</span>
+<span id="L89">  89  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L90">  90  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L91">  91  pub enum DependencyKind {</span>
+<span id="L92">  92      UsesDefinition,</span>
+<span id="L93">  93      UsesSchema,</span>
+<span id="L94">  94      ImplementsRequirement,</span>
+<span id="L95">  95      ChecksExperiment,</span>
+<span id="L96">  96      RecordsDecision,</span>
+<span id="L97">  97      ObservesIssue,</span>
+<span id="L98">  98      DerivesFrom,</span>
+<span id="L99">  99      ContextMember,</span>
+<span id="L100"> 100  }</span>
+<span id="L101"> 101  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L102"> 102  #[serde(deny_unknown_fields)]</span>
+<span id="L103"> 103  pub struct Dependency {</span>
+<span id="L104"> 104      pub id: String,</span>
+<span id="L105"> 105      pub from: RevisionRef,</span>
+<span id="L106"> 106      pub to: RevisionRef,</span>
+<span id="L107"> 107      pub kind: DependencyKind,</span>
+<span id="L108"> 108      pub required: bool,</span>
+<span id="L109"> 109  }</span>
+<span id="L110"> 110  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L111"> 111  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L112"> 112  pub enum RepresentationKind {</span>
+<span id="L113"> 113      Original,</span>
+<span id="L114"> 114      Relational,</span>
+<span id="L115"> 115      Graph,</span>
+<span id="L116"> 116      Vector,</span>
+<span id="L117"> 117      TrainingDataset,</span>
+<span id="L118"> 118      History,</span>
+<span id="L119"> 119  }</span>
+<span id="L120"> 120  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L121"> 121  #[serde(deny_unknown_fields)]</span>
+<span id="L122"> 122  pub struct Transformation {</span>
+<span id="L123"> 123      pub id: String,</span>
+<span id="L124"> 124      pub version: String,</span>
+<span id="L125"> 125      pub parameters_sha256: String,</span>
+<span id="L126"> 126  }</span>
+<span id="L127"> 127  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L128"> 128  #[serde(deny_unknown_fields)]</span>
+<span id="L129"> 129  pub struct VectorKey {</span>
+<span id="L130"> 130      pub subject: Identity,</span>
+<span id="L131"> 131      pub revision: String,</span>
+<span id="L132"> 132      pub segment: String,</span>
+<span id="L133"> 133      pub model: String,</span>
+<span id="L134"> 134      pub model_digest: String,</span>
+<span id="L135"> 135      pub preprocessing: String,</span>
+<span id="L136"> 136  }</span>
+<span id="L137"> 137  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L138"> 138  #[serde(tag = &quot;kind&quot;, rename_all = &quot;snake_case&quot;, deny_unknown_fields)]</span>
+<span id="L139"> 139  pub enum Output {</span>
+<span id="L140"> 140      Original { source: RevisionRef },</span>
+<span id="L141"> 141      Record { source: RevisionRef },</span>
+<span id="L142"> 142      Graph { relations: Vec&lt;Identity&gt; },</span>
+<span id="L143"> 143      Vector { key: VectorKey },</span>
+<span id="L144"> 144      TrainingDataset { sha256: String },</span>
+<span id="L145"> 145      History { revisions: Vec&lt;RevisionRef&gt; },</span>
+<span id="L146"> 146      Unavailable { reason: Unavailable },</span>
+<span id="L147"> 147  }</span>
+<span id="L148"> 148  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L149"> 149  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L150"> 150  pub enum Unavailable {</span>
+<span id="L151"> 151      NotMaterialized,</span>
+<span id="L152"> 152      Unsupported,</span>
+<span id="L153"> 153  }</span>
+<span id="L154"> 154  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L155"> 155  #[serde(deny_unknown_fields)]</span>
+<span id="L156"> 156  pub struct Representation {</span>
+<span id="L157"> 157      pub id: String,</span>
+<span id="L158"> 158      pub owner: RevisionRef,</span>
+<span id="L159"> 159      pub kind: RepresentationKind,</span>
+<span id="L160"> 160      pub sources: Vec&lt;RevisionRef&gt;,</span>
+<span id="L161"> 161      pub depends_on: Vec&lt;String&gt;,</span>
+<span id="L162"> 162      pub transformation: Option&lt;Transformation&gt;,</span>
+<span id="L163"> 163      pub output: Output,</span>
+<span id="L164"> 164  }</span>
+<span id="L165"> 165  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L166"> 166  #[serde(deny_unknown_fields)]</span>
+<span id="L167"> 167  pub struct Profile {</span>
+<span id="L168"> 168      pub format: String,</span>
+<span id="L169"> 169      pub version: u32,</span>
+<span id="L170"> 170      pub platform_id: String,</span>
+<span id="L171"> 171      pub adapter_id: String,</span>
+<span id="L172"> 172      pub adapter_version: String,</span>
+<span id="L173"> 173      pub records: Vec&lt;Record&gt;,</span>
+<span id="L174"> 174      pub dependencies: Vec&lt;Dependency&gt;,</span>
+<span id="L175"> 175      pub representations: Vec&lt;Representation&gt;,</span>
+<span id="L176"> 176  }</span>
+<span id="L177"> 177  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L178"> 178  #[serde(deny_unknown_fields)]</span>
+<span id="L179"> 179  pub struct Source {</span>
+<span id="L180"> 180      pub format: String,</span>
+<span id="L181"> 181      pub version: u32,</span>
+<span id="L182"> 182      pub bundle: Bundle,</span>
+<span id="L183"> 183      pub profile: Profile,</span>
+<span id="L184"> 184  }</span>
+<span id="L185"> 185  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L186"> 186  #[serde(rename_all = &quot;kebab-case&quot;)]</span>
+<span id="L187"> 187  pub enum InputFormat {</span>
+<span id="L188"> 188      SourceJson,</span>
+<span id="L189"> 189      ExchangeJson,</span>
+<span id="L190"> 190  }</span>
+<span id="L191"> 191  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L192"> 192  #[serde(tag = &quot;kind&quot;, rename_all = &quot;snake_case&quot;, deny_unknown_fields)]</span>
+<span id="L193"> 193  pub enum Origin {</span>
+<span id="L194"> 194      File {</span>
+<span id="L195"> 195          format: InputFormat,</span>
+<span id="L196"> 196          sha256: String,</span>
+<span id="L197"> 197      },</span>
+<span id="L198"> 198      PortableMemorySnapshot {</span>
+<span id="L199"> 199          inventory_sha256: String,</span>
+<span id="L200"> 200          mapping_sha256: String,</span>
+<span id="L201"> 201          source_records: usize,</span>
+<span id="L202"> 202          mapped_records: usize,</span>
+<span id="L203"> 203          source_files: usize,</span>
+<span id="L204"> 204      },</span>
+<span id="L205"> 205  }</span>
+<span id="L206"> 206  pub struct Snapshot {</span>
+<span id="L207"> 207      model: Source,</span>
+<span id="L208"> 208      origin: Origin,</span>
+<span id="L209"> 209      model_sha256: String,</span>
+<span id="L210"> 210      original_input: Option&lt;Vec&lt;u8&gt;&gt;,</span>
+<span id="L211"> 211      carrier_raw: Option&lt;(usize, Raw)&gt;,</span>
+<span id="L212"> 212  }</span>
+<span id="L213"> 213  impl Snapshot {</span>
+<span id="L214"> 214      pub fn source(&amp;self) -&gt; &amp;Source {</span>
+<span id="L215"> 215          &amp;self.model</span>
+<span id="L216"> 216      }</span>
+<span id="L217"> 217      pub fn origin(&amp;self) -&gt; &amp;Origin {</span>
+<span id="L218"> 218          &amp;self.origin</span>
+<span id="L219"> 219      }</span>
+<span id="L220"> 220      pub fn original_input(&amp;self) -&gt; Option&lt;&amp;[u8]&gt; {</span>
+<span id="L221"> 221          self.original_input.as_deref()</span>
+<span id="L222"> 222      }</span>
+<span id="L223"> 223      /// A generic inert carrier, not a native candidate or an executed projection.</span>
+<span id="L224"> 224      pub fn carrier(&amp;self, l: &amp;Limits) -&gt; Result&lt;Bundle&gt; {</span>
+<span id="L225"> 225          let bounded = budget(l);</span>
+<span id="L226"> 226          let l = &amp;bounded;</span>
+<span id="L227"> 227          let start = Instant::now();</span>
+<span id="L228"> 228          l.check(start)?;</span>
+<span id="L229"> 229          validate_source(&amp;self.model, &amp;remaining(l, start)?)?;</span>
+<span id="L230"> 230          let mut b = self.model.bundle.clone();</span>
+<span id="L231"> 231          let (position, raw) = if let Some((n, r)) = &amp;self.carrier_raw {</span>
+<span id="L232"> 232              (*n, r.clone())</span>
+<span id="L233"> 233          } else {</span>
+<span id="L234"> 234              (</span>
+<span id="L235"> 235                  b.extensions.len(),</span>
+<span id="L236"> 236                  Raw::new(</span>
+<span id="L237"> 237                      &quot;application/json&quot;,</span>
+<span id="L238"> 238                      &amp;serde_json::to_vec(&amp;self.model.profile)?,</span>
+<span id="L239"> 239                  ),</span>
+<span id="L240"> 240              )</span>
+<span id="L241"> 241          };</span>
+<span id="L242"> 242          b.extensions.insert(</span>
+<span id="L243"> 243              position,</span>
+<span id="L244"> 244              crate::Extension {</span>
+<span id="L245"> 245                  namespace: NAMESPACE.into(),</span>
+<span id="L246"> 246                  required: false,</span>
+<span id="L247"> 247                  raw,</span>
+<span id="L248"> 248              },</span>
+<span id="L249"> 249          );</span>
+<span id="L250"> 250          validate(&amp;b, &amp;remaining(l, start)?)?;</span>
+<span id="L251"> 251          codecs::write_json(&amp;b, &amp;remaining(l, start)?)?;</span>
+<span id="L252"> 252          l.check(start)?;</span>
+<span id="L253"> 253          Ok(b)</span>
+<span id="L254"> 254      }</span>
+<span id="L255"> 255  }</span>
+<span id="L256"> 256  fn id(s: &amp;str) -&gt; Result&lt;()&gt; {</span>
+<span id="L257"> 257      ensure!(</span>
+<span id="L258"> 258          !s.is_empty() &amp;&amp; s.len() &lt;= 1024 &amp;&amp; !s.chars().any(char::is_control),</span>
+<span id="L259"> 259          &quot;PLATFORM_ID&quot;</span>
+<span id="L260"> 260      );</span>
+<span id="L261"> 261      Ok(())</span>
+<span id="L262"> 262  }</span>
+<span id="L263"> 263  fn identity(i: &amp;Identity) -&gt; Result&lt;()&gt; {</span>
+<span id="L264"> 264      id(&amp;i.namespace)?;</span>
+<span id="L265"> 265      id(&amp;i.scope)?;</span>
+<span id="L266"> 266      id(&amp;i.id)</span>
+<span id="L267"> 267  }</span>
+<span id="L268"> 268  fn digest(s: &amp;str) -&gt; Result&lt;()&gt; {</span>
+<span id="L269"> 269      ensure!(crate::validate::digest(s), &quot;PLATFORM_DIGEST&quot;);</span>
+<span id="L270"> 270      Ok(())</span>
+<span id="L271"> 271  }</span>
+<span id="L272"> 272  fn parse&lt;T: serde::de::DeserializeOwned&gt;(raw: &amp;[u8], l: &amp;Limits) -&gt; Result&lt;T&gt; {</span>
+<span id="L273"> 273      let mut wire = l.clone();</span>
+<span id="L274"> 274      wire.depth = l.depth.saturating_mul(3).saturating_add(16).min(96);</span>
+<span id="L275"> 275      lexical::parse(raw, &amp;wire)?;</span>
+<span id="L276"> 276      serde_json::from_slice(raw).map_err(|_| anyhow::anyhow!(&quot;PLATFORM_JSON_SHAPE&quot;))</span>
+<span id="L277"> 277  }</span>
+<span id="L278"> 278  struct Index&lt;&#x27;a&gt; {</span>
+<span id="L279"> 279      objects: BTreeMap&lt;&amp;&#x27;a Identity, &amp;&#x27;a crate::Object&gt;,</span>
+<span id="L280"> 280      records: BTreeMap&lt;&amp;&#x27;a Identity, &amp;&#x27;a Record&gt;,</span>
+<span id="L281"> 281      revisions: BTreeMap&lt;(&amp;&#x27;a Identity, &amp;&#x27;a str), &amp;&#x27;a crate::Revision&gt;,</span>
+<span id="L282"> 282  }</span>
+<span id="L283"> 283  impl&lt;&#x27;a&gt; Index&lt;&#x27;a&gt; {</span>
+<span id="L284"> 284      fn new(s: &amp;&#x27;a Source) -&gt; Self {</span>
+<span id="L285"> 285          Self {</span>
+<span id="L286"> 286              objects: s.bundle.objects.iter().map(|o| (&amp;o.id, o)).collect(),</span>
+<span id="L287"> 287              records: s.profile.records.iter().map(|r| (&amp;r.object, r)).collect(),</span>
+<span id="L288"> 288              revisions: s</span>
+<span id="L289"> 289                  .bundle</span>
+<span id="L290"> 290                  .objects</span>
+<span id="L291"> 291                  .iter()</span>
+<span id="L292"> 292                  .flat_map(|o| o.revisions.iter().map(move |r| ((&amp;o.id, r.id.as_str()), r)))</span>
+<span id="L293"> 293                  .collect(),</span>
+<span id="L294"> 294          }</span>
+<span id="L295"> 295      }</span>
+<span id="L296"> 296      fn reference(&amp;self, r: &amp;RevisionRef, allow_external: bool) -&gt; Result&lt;()&gt; {</span>
+<span id="L297"> 297          identity(&amp;r.object)?;</span>
+<span id="L298"> 298          id(&amp;r.revision)?;</span>
+<span id="L299"> 299          ensure!(</span>
+<span id="L300"> 300              (allow_external &amp;&amp; r.external)</span>
+<span id="L301"> 301                  || (!r.external</span>
+<span id="L302"> 302                      &amp;&amp; self</span>
+<span id="L303"> 303                          .revisions</span>
+<span id="L304"> 304                          .contains_key(&amp;(&amp;r.object, r.revision.as_str()))),</span>
+<span id="L305"> 305              &quot;PLATFORM_REFERENCE&quot;</span>
+<span id="L306"> 306          );</span>
+<span id="L307"> 307          Ok(())</span>
+<span id="L308"> 308      }</span>
+<span id="L309"> 309  }</span>
+<span id="L310"> 310  fn topological(</span>
+<span id="L311"> 311      n: usize,</span>
+<span id="L312"> 312      edges: impl Iterator&lt;Item = (usize, usize)&gt;,</span>
+<span id="L313"> 313      l: &amp;Limits,</span>
+<span id="L314"> 314      start: Instant,</span>
+<span id="L315"> 315  ) -&gt; Result&lt;Vec&lt;usize&gt;&gt; {</span>
+<span id="L316"> 316      let mut incoming = vec![0usize; n];</span>
+<span id="L317"> 317      let mut children = vec![Vec::new(); n];</span>
+<span id="L318"> 318      let mut count = 0;</span>
+<span id="L319"> 319      for (from, to) in edges {</span>
+<span id="L320"> 320          l.check(start)?;</span>
+<span id="L321"> 321          count += 1;</span>
+<span id="L322"> 322          ensure!(</span>
+<span id="L323"> 323              count &lt;= l.nodes &amp;&amp; from &lt; n &amp;&amp; to &lt; n,</span>
+<span id="L324"> 324              &quot;PLATFORM_EDGE_LIMIT&quot;</span>
+<span id="L325"> 325          );</span>
+<span id="L326"> 326          incoming[to] += 1;</span>
+<span id="L327"> 327          children[from].push(to);</span>
+<span id="L328"> 328      }</span>
+<span id="L329"> 329      let mut ready: VecDeque&lt;_&gt; = incoming</span>
+<span id="L330"> 330          .iter()</span>
+<span id="L331"> 331          .enumerate()</span>
+<span id="L332"> 332          .filter(|(_, n)| **n == 0)</span>
+<span id="L333"> 333          .map(|(i, _)| i)</span>
+<span id="L334"> 334          .collect();</span>
+<span id="L335"> 335      let mut order = Vec::new();</span>
+<span id="L336"> 336      while let Some(i) = ready.pop_front() {</span>
+<span id="L337"> 337          l.check(start)?;</span>
+<span id="L338"> 338          order.push(i);</span>
+<span id="L339"> 339          for child in &amp;children[i] {</span>
+<span id="L340"> 340              incoming[*child] -= 1;</span>
+<span id="L341"> 341              if incoming[*child] == 0 {</span>
+<span id="L342"> 342                  ready.push_back(*child);</span>
+<span id="L343"> 343              }</span>
+<span id="L344"> 344          }</span>
+<span id="L345"> 345      }</span>
+<span id="L346"> 346      ensure!(order.len() == n, &quot;PLATFORM_CYCLE&quot;);</span>
+<span id="L347"> 347      Ok(order)</span>
+<span id="L348"> 348  }</span>
+<span id="L349"> 349  fn validate_source(s: &amp;Source, l: &amp;Limits) -&gt; Result&lt;()&gt; {</span>
+<span id="L350"> 350      let bounded = budget(l);</span>
+<span id="L351"> 351      let l = &amp;bounded;</span>
+<span id="L352"> 352      let start = Instant::now();</span>
+<span id="L353"> 353      l.check(start)?;</span>
+<span id="L354"> 354      ensure!(</span>
+<span id="L355"> 355          s.format == SOURCE_FORMAT</span>
+<span id="L356"> 356              &amp;&amp; s.version == 0</span>
+<span id="L357"> 357              &amp;&amp; s.profile.format == PROFILE_FORMAT</span>
+<span id="L358"> 358              &amp;&amp; s.profile.version == 0,</span>
+<span id="L359"> 359          &quot;PLATFORM_VERSION&quot;</span>
+<span id="L360"> 360      );</span>
+<span id="L361"> 361      validate(&amp;s.bundle, l)?;</span>
+<span id="L362"> 362      ensure!(</span>
+<span id="L363"> 363          !s.bundle</span>
+<span id="L364"> 364              .required</span>
+<span id="L365"> 365              .iter()</span>
+<span id="L366"> 366              .any(|c| c == crate::NATIVE_ROUNDTRIP_CAPABILITY)</span>
+<span id="L367"> 367              &amp;&amp; !s.bundle.extensions.iter().any(|e| e.namespace == NAMESPACE),</span>
+<span id="L368"> 368          &quot;PLATFORM_RESERVED_PROFILE&quot;</span>
+<span id="L369"> 369      );</span>
+<span id="L370"> 370      for x in [</span>
+<span id="L371"> 371          &amp;s.profile.platform_id,</span>
+<span id="L372"> 372          &amp;s.profile.adapter_id,</span>
+<span id="L373"> 373          &amp;s.profile.adapter_version,</span>
+<span id="L374"> 374      ] {</span>
+<span id="L375"> 375          id(x)?;</span>
+<span id="L376"> 376      }</span>
+<span id="L377"> 377      ensure!(</span>
+<span id="L378"> 378          !s.profile.records.is_empty()</span>
+<span id="L379"> 379              &amp;&amp; s.profile.records.len() == s.bundle.objects.len()</span>
+<span id="L380"> 380              &amp;&amp; s.profile.records.len() &lt;= l.objects</span>
+<span id="L381"> 381              &amp;&amp; s.profile.dependencies.len() &lt;= l.relations</span>
+<span id="L382"> 382              &amp;&amp; s.profile.representations.len() &lt;= l.objects,</span>
+<span id="L383"> 383          &quot;PLATFORM_RECORD_LIMIT&quot;</span>
+<span id="L384"> 384      );</span>
+<span id="L385"> 385      let index = Index::new(s);</span>
+<span id="L386"> 386      ensure!(</span>
+<span id="L387"> 387          index.records.len() == s.profile.records.len(),</span>
+<span id="L388"> 388          &quot;PLATFORM_DUPLICATE_RECORD&quot;</span>
+<span id="L389"> 389      );</span>
+<span id="L390"> 390      let mut parent_count = 0;</span>
+<span id="L391"> 391      let mut claims = 0;</span>
+<span id="L392"> 392      for r in &amp;s.profile.records {</span>
+<span id="L393"> 393          l.check(start)?;</span>
+<span id="L394"> 394          let o = index.objects.get(&amp;r.object).context(&quot;PLATFORM_OBJECT&quot;)?;</span>
+<span id="L395"> 395          ensure!(o.kind == r.kind.core_kind(), &quot;PLATFORM_CORE_KIND&quot;);</span>
+<span id="L396"> 396          let ancestors: BTreeMap&lt;_, _&gt; = r</span>
+<span id="L397"> 397              .ancestry</span>
+<span id="L398"> 398              .iter()</span>
+<span id="L399"> 399              .enumerate()</span>
+<span id="L400"> 400              .map(|(i, p)| (p.revision.as_str(), i))</span>
+<span id="L401"> 401              .collect();</span>
+<span id="L402"> 402          ensure!(</span>
+<span id="L403"> 403              ancestors.len() == r.ancestry.len()</span>
+<span id="L404"> 404                  &amp;&amp; ancestors.len() == o.revisions.len()</span>
+<span id="L405"> 405                  &amp;&amp; o.revisions</span>
+<span id="L406"> 406                      .iter()</span>
+<span id="L407"> 407                      .all(|v| ancestors.contains_key(v.id.as_str())),</span>
+<span id="L408"> 408              &quot;PLATFORM_ANCESTRY&quot;</span>
+<span id="L409"> 409          );</span>
+<span id="L410"> 410          let mut edges = Vec::new();</span>
+<span id="L411"> 411          for (i, p) in r.ancestry.iter().enumerate() {</span>
+<span id="L412"> 412              let mut seen = BTreeSet::new();</span>
+<span id="L413"> 413              for parent in &amp;p.parents {</span>
+<span id="L414"> 414                  parent_count += 1;</span>
+<span id="L415"> 415                  ensure!(</span>
+<span id="L416"> 416                      parent_count &lt;= l.nodes &amp;&amp; seen.insert(parent),</span>
+<span id="L417"> 417                      &quot;PLATFORM_PARENT_LIMIT&quot;</span>
+<span id="L418"> 418                  );</span>
+<span id="L419"> 419                  edges.push((</span>
+<span id="L420"> 420                      *ancestors.get(parent.as_str()).context(&quot;PLATFORM_PARENT&quot;)?,</span>
+<span id="L421"> 421                      i,</span>
+<span id="L422"> 422                  ));</span>
+<span id="L423"> 423              }</span>
+<span id="L424"> 424          }</span>
+<span id="L425"> 425          topological(r.ancestry.len(), edges.into_iter(), l, start)?;</span>
+<span id="L426"> 426          let mut tests = BTreeSet::new();</span>
+<span id="L427"> 427          for t in &amp;r.test_claims {</span>
+<span id="L428"> 428              claims += 1;</span>
+<span id="L429"> 429              ensure!(</span>
+<span id="L430"> 430                  claims &lt;= l.nodes</span>
+<span id="L431"> 431                      &amp;&amp; r.kind == PlatformKind::TestResult</span>
+<span id="L432"> 432                      &amp;&amp; ancestors.contains_key(t.revision.as_str())</span>
+<span id="L433"> 433                      &amp;&amp; tests.insert(&amp;t.revision),</span>
+<span id="L434"> 434                  &quot;PLATFORM_TEST_CLAIM&quot;</span>
+<span id="L435"> 435              );</span>
+<span id="L436"> 436              for h in [</span>
+<span id="L437"> 437                  &amp;t.suite_sha256,</span>
+<span id="L438"> 438                  &amp;t.code_sha256,</span>
+<span id="L439"> 439                  &amp;t.input_sha256,</span>
+<span id="L440"> 440                  &amp;t.evidence_sha256,</span>
+<span id="L441"> 441              ]</span>
+<span id="L442"> 442              .into_iter()</span>
+<span id="L443"> 443              .flatten()</span>
+<span id="L444"> 444              {</span>
+<span id="L445"> 445                  digest(h)?;</span>
+<span id="L446"> 446              }</span>
+<span id="L447"> 447              if t.status != TestStatus::NotRun {</span>
+<span id="L448"> 448                  ensure!(</span>
+<span id="L449"> 449                      [</span>
+<span id="L450"> 450                          &amp;t.suite_sha256,</span>
+<span id="L451"> 451                          &amp;t.code_sha256,</span>
+<span id="L452"> 452                          &amp;t.input_sha256,</span>
+<span id="L453"> 453                          &amp;t.evidence_sha256</span>
+<span id="L454"> 454                      ]</span>
+<span id="L455"> 455                      .iter()</span>
+<span id="L456"> 456                      .all(|x| x.is_some()),</span>
+<span id="L457"> 457                      &quot;PLATFORM_TEST_BINDING&quot;</span>
+<span id="L458"> 458                  );</span>
+<span id="L459"> 459              }</span>
+<span id="L460"> 460          }</span>
+<span id="L461"> 461          ensure!(</span>
+<span id="L462"> 462              (r.kind == PlatformKind::TestResult &amp;&amp; tests.len() == o.revisions.len())</span>
+<span id="L463"> 463                  || (r.kind != PlatformKind::TestResult &amp;&amp; tests.is_empty()),</span>
+<span id="L464"> 464              &quot;PLATFORM_TEST_CLAIM&quot;</span>
+<span id="L465"> 465          );</span>
+<span id="L466"> 466      }</span>
+<span id="L467"> 467      let mut dependencies = BTreeSet::new();</span>
+<span id="L468"> 468      for d in &amp;s.profile.dependencies {</span>
+<span id="L469"> 469          l.check(start)?;</span>
+<span id="L470"> 470          id(&amp;d.id)?;</span>
+<span id="L471"> 471          ensure!(dependencies.insert(&amp;d.id), &quot;PLATFORM_DUPLICATE_DEPENDENCY&quot;);</span>
+<span id="L472"> 472          index.reference(&amp;d.from, false)?;</span>
+<span id="L473"> 473          index.reference(&amp;d.to, true)?;</span>
+<span id="L474"> 474          if !d.to.external {</span>
+<span id="L475"> 475              let from = &amp;index.records[&amp;d.from.object].kind;</span>
+<span id="L476"> 476              let to = &amp;index.records[&amp;d.to.object].kind;</span>
+<span id="L477"> 477              let good = match d.kind {</span>
+<span id="L478"> 478                  DependencyKind::UsesDefinition =&gt; {</span>
+<span id="L479"> 479                      matches!(from, PlatformKind::Layout | PlatformKind::LayoutObject)</span>
+<span id="L480"> 480                          &amp;&amp; *to == PlatformKind::FunctionContainer</span>
+<span id="L481"> 481                  }</span>
+<span id="L482"> 482                  DependencyKind::UsesSchema =&gt; *to == PlatformKind::DataStructure,</span>
+<span id="L483"> 483                  DependencyKind::ImplementsRequirement =&gt; *to == PlatformKind::Requirement,</span>
+<span id="L484"> 484                  DependencyKind::ChecksExperiment =&gt; {</span>
+<span id="L485"> 485                      *from == PlatformKind::TestResult &amp;&amp; *to == PlatformKind::Experiment</span>
+<span id="L486"> 486                  }</span>
+<span id="L487"> 487                  DependencyKind::RecordsDecision =&gt; *to == PlatformKind::Decision,</span>
+<span id="L488"> 488                  DependencyKind::ObservesIssue =&gt; *to == PlatformKind::Issue,</span>
+<span id="L489"> 489                  _ =&gt; true,</span>
+<span id="L490"> 490              };</span>
+<span id="L491"> 491              ensure!(good, &quot;PLATFORM_DEPENDENCY_KIND&quot;);</span>
+<span id="L492"> 492          }</span>
+<span id="L493"> 493      }</span>
+<span id="L494"> 494      let relation_index: BTreeMap&lt;_, _&gt; = s.bundle.relations.iter().map(|r| (&amp;r.id, r)).collect();</span>
+<span id="L495"> 495      let assets: BTreeSet&lt;_&gt; = s.bundle.attachments.iter().map(|a| &amp;a.sha256).collect();</span>
+<span id="L496"> 496      let vectors: BTreeSet&lt;_&gt; = s</span>
+<span id="L497"> 497          .bundle</span>
+<span id="L498"> 498          .embeddings</span>
+<span id="L499"> 499          .iter()</span>
+<span id="L500"> 500          .map(|e| {</span>
+<span id="L501"> 501              (</span>
+<span id="L502"> 502                  &amp;e.subject,</span>
+<span id="L503"> 503                  e.revision.as_str(),</span>
+<span id="L504"> 504                  e.segment.as_str(),</span>
+<span id="L505"> 505                  e.model.as_str(),</span>
+<span id="L506"> 506                  e.model_digest.as_str(),</span>
+<span id="L507"> 507                  e.preprocessing.as_str(),</span>
+<span id="L508"> 508              )</span>
+<span id="L509"> 509          })</span>
+<span id="L510"> 510          .collect();</span>
+<span id="L511"> 511      let reps: BTreeMap&lt;_, _&gt; = s</span>
+<span id="L512"> 512          .profile</span>
+<span id="L513"> 513          .representations</span>
+<span id="L514"> 514          .iter()</span>
+<span id="L515"> 515          .enumerate()</span>
+<span id="L516"> 516          .map(|(i, r)| (r.id.as_str(), i))</span>
+<span id="L517"> 517          .collect();</span>
+<span id="L518"> 518      ensure!(</span>
+<span id="L519"> 519          reps.len() == s.profile.representations.len(),</span>
+<span id="L520"> 520          &quot;PLATFORM_DUPLICATE_REPRESENTATION&quot;</span>
+<span id="L521"> 521      );</span>
+<span id="L522"> 522      let mut edges = Vec::new();</span>
+<span id="L523"> 523      let mut ref_count = 0;</span>
+<span id="L524"> 524      for (i, r) in s.profile.representations.iter().enumerate() {</span>
+<span id="L525"> 525          l.check(start)?;</span>
+<span id="L526"> 526          id(&amp;r.id)?;</span>
+<span id="L527"> 527          index.reference(&amp;r.owner, false)?;</span>
+<span id="L528"> 528          ensure!(!r.sources.is_empty(), &quot;PLATFORM_REPRESENTATION_SOURCES&quot;);</span>
+<span id="L529"> 529          let mut sources = BTreeSet::new();</span>
+<span id="L530"> 530          let mut source_keys = BTreeSet::new();</span>
+<span id="L531"> 531          let mut source_objects: BTreeMap&lt;&amp;Identity, BTreeSet&lt;&amp;str&gt;&gt; = BTreeMap::new();</span>
+<span id="L532"> 532          for source in &amp;r.sources {</span>
+<span id="L533"> 533              ensure!(</span>
+<span id="L534"> 534                  sources.insert(source) &amp;&amp; source_keys.insert((&amp;source.object, &amp;source.revision)),</span>
+<span id="L535"> 535                  &quot;PLATFORM_DUPLICATE_SOURCE&quot;</span>
+<span id="L536"> 536              );</span>
+<span id="L537"> 537              ref_count += 1;</span>
+<span id="L538"> 538              ensure!(ref_count &lt;= l.relations, &quot;PLATFORM_REFERENCE_LIMIT&quot;);</span>
+<span id="L539"> 539              index.reference(source, true)?;</span>
+<span id="L540"> 540              source_objects</span>
+<span id="L541"> 541                  .entry(&amp;source.object)</span>
+<span id="L542"> 542                  .or_default()</span>
+<span id="L543"> 543                  .insert(source.revision.as_str());</span>
+<span id="L544"> 544          }</span>
+<span id="L545"> 545          let mut seen = BTreeSet::new();</span>
+<span id="L546"> 546          for parent in &amp;r.depends_on {</span>
+<span id="L547"> 547              l.check(start)?;</span>
+<span id="L548"> 548              ensure!(edges.len() &lt; l.nodes, &quot;PLATFORM_EDGE_LIMIT&quot;);</span>
+<span id="L549"> 549              ensure!(</span>
+<span id="L550"> 550                  seen.insert(parent),</span>
+<span id="L551"> 551                  &quot;PLATFORM_DUPLICATE_REPRESENTATION_PARENT&quot;</span>
+<span id="L552"> 552              );</span>
+<span id="L553"> 553              edges.push((</span>
+<span id="L554"> 554                  *reps</span>
+<span id="L555"> 555                      .get(parent.as_str())</span>
+<span id="L556"> 556                      .context(&quot;PLATFORM_REPRESENTATION_PARENT&quot;)?,</span>
+<span id="L557"> 557                  i,</span>
+<span id="L558"> 558              ));</span>
+<span id="L559"> 559          }</span>
+<span id="L560"> 560          if let Some(t) = &amp;r.transformation {</span>
+<span id="L561"> 561              id(&amp;t.id)?;</span>
+<span id="L562"> 562              id(&amp;t.version)?;</span>
+<span id="L563"> 563              digest(&amp;t.parameters_sha256)?;</span>
+<span id="L564"> 564          }</span>
+<span id="L565"> 565          ensure!(</span>
+<span id="L566"> 566              r.kind == RepresentationKind::Original || r.transformation.is_some(),</span>
+<span id="L567"> 567              &quot;PLATFORM_TRANSFORMATION&quot;</span>
+<span id="L568"> 568          );</span>
+<span id="L569"> 569          if r.kind == RepresentationKind::Original {</span>
+<span id="L570"> 570              ensure!(</span>
+<span id="L571"> 571                  r.sources.len() == 1</span>
+<span id="L572"> 572                      &amp;&amp; r.sources[0] == r.owner</span>
+<span id="L573"> 573                      &amp;&amp; r.depends_on.is_empty()</span>
+<span id="L574"> 574                      &amp;&amp; r.transformation.is_none(),</span>
+<span id="L575"> 575                  &quot;PLATFORM_ORIGINAL_LINEAGE&quot;</span>
+<span id="L576"> 576              );</span>
+<span id="L577"> 577          }</span>
+<span id="L578"> 578          match &amp;r.output {</span>
+<span id="L579"> 579              Output::Original { source } =&gt; {</span>
+<span id="L580"> 580                  ensure!(</span>
+<span id="L581"> 581                      r.kind == RepresentationKind::Original,</span>
+<span id="L582"> 582                      &quot;PLATFORM_OUTPUT_KIND&quot;</span>
+<span id="L583"> 583                  );</span>
+<span id="L584"> 584                  index.reference(source, false)?;</span>
+<span id="L585"> 585                  ensure!(</span>
+<span id="L586"> 586                      *source == r.owner</span>
+<span id="L587"> 587                          &amp;&amp; sources.contains(source)</span>
+<span id="L588"> 588                          &amp;&amp; r.sources.len() == 1</span>
+<span id="L589"> 589                          &amp;&amp; r.depends_on.is_empty()</span>
+<span id="L590"> 590                          &amp;&amp; r.transformation.is_none(),</span>
+<span id="L591"> 591                      &quot;PLATFORM_ORIGINAL_LINEAGE&quot;</span>
+<span id="L592"> 592                  );</span>
+<span id="L593"> 593                  ensure!(</span>
+<span id="L594"> 594                      index.revisions[&amp;(&amp;source.object, source.revision.as_str())]</span>
+<span id="L595"> 595                          .original</span>
+<span id="L596"> 596                          .is_some(),</span>
+<span id="L597"> 597                      &quot;PLATFORM_ORIGINAL_MISSING&quot;</span>
+<span id="L598"> 598                  );</span>
+<span id="L599"> 599              }</span>
+<span id="L600"> 600              Output::Record { source } =&gt; {</span>
+<span id="L601"> 601                  ensure!(</span>
+<span id="L602"> 602                      r.kind == RepresentationKind::Relational,</span>
+<span id="L603"> 603                      &quot;PLATFORM_OUTPUT_KIND&quot;</span>
+<span id="L604"> 604                  );</span>
+<span id="L605"> 605                  index.reference(source, false)?;</span>
+<span id="L606"> 606                  ensure!(sources.contains(source), &quot;PLATFORM_OUTPUT_LINEAGE&quot;);</span>
+<span id="L607"> 607              }</span>
+<span id="L608"> 608              Output::Graph { relations } =&gt; {</span>
+<span id="L609"> 609                  ensure!(</span>
+<span id="L610"> 610                      r.kind == RepresentationKind::Graph &amp;&amp; !relations.is_empty(),</span>
+<span id="L611"> 611                      &quot;PLATFORM_OUTPUT_KIND&quot;</span>
+<span id="L612"> 612                  );</span>
+<span id="L613"> 613                  let mut seen = BTreeSet::new();</span>
+<span id="L614"> 614                  for rel in relations {</span>
+<span id="L615"> 615                      ref_count += 1;</span>
+<span id="L616"> 616                      ensure!(</span>
+<span id="L617"> 617                          ref_count &lt;= l.relations</span>
+<span id="L618"> 618                              &amp;&amp; seen.insert(rel)</span>
+<span id="L619"> 619                              &amp;&amp; relation_index.contains_key(rel),</span>
+<span id="L620"> 620                          &quot;PLATFORM_GRAPH_REFERENCE&quot;</span>
+<span id="L621"> 621                      );</span>
+<span id="L622"> 622                      let edge = relation_index[rel];</span>
+<span id="L623"> 623                      ensure!(</span>
+<span id="L624"> 624                          source_objects.contains_key(&amp;edge.from)</span>
+<span id="L625"> 625                              &amp;&amp; source_objects.contains_key(&amp;edge.to),</span>
+<span id="L626"> 626                          &quot;PLATFORM_GRAPH_LINEAGE&quot;</span>
+<span id="L627"> 627                      );</span>
+<span id="L628"> 628                      for e in &amp;edge.evidence {</span>
+<span id="L629"> 629                          l.check(start)?;</span>
+<span id="L630"> 630                          ref_count += 1;</span>
+<span id="L631"> 631                          ensure!(ref_count &lt;= l.relations, &quot;PLATFORM_REFERENCE_LIMIT&quot;);</span>
+<span id="L632"> 632                          ensure!(</span>
+<span id="L633"> 633                              source_objects.get(&amp;e.source).is_some_and(|revs| e</span>
+<span id="L634"> 634                                  .revision</span>
+<span id="L635"> 635                                  .as_ref()</span>
+<span id="L636"> 636                                  .is_none_or(|rev| revs.contains(rev.as_str()))),</span>
+<span id="L637"> 637                              &quot;PLATFORM_GRAPH_LINEAGE&quot;</span>
+<span id="L638"> 638                          );</span>
+<span id="L639"> 639                      }</span>
+<span id="L640"> 640                  }</span>
+<span id="L641"> 641              }</span>
+<span id="L642"> 642              Output::Vector { key } =&gt; {</span>
+<span id="L643"> 643                  for v in [</span>
+<span id="L644"> 644                      &amp;key.revision,</span>
+<span id="L645"> 645                      &amp;key.segment,</span>
+<span id="L646"> 646                      &amp;key.model,</span>
+<span id="L647"> 647                      &amp;key.model_digest,</span>
+<span id="L648"> 648                      &amp;key.preprocessing,</span>
+<span id="L649"> 649                  ] {</span>
+<span id="L650"> 650                      id(v)?;</span>
+<span id="L651"> 651                  }</span>
+<span id="L652"> 652                  ensure!(</span>
+<span id="L653"> 653                      r.kind == RepresentationKind::Vector</span>
+<span id="L654"> 654                          &amp;&amp; vectors.contains(&amp;(</span>
+<span id="L655"> 655                              &amp;key.subject,</span>
+<span id="L656"> 656                              key.revision.as_str(),</span>
+<span id="L657"> 657                              key.segment.as_str(),</span>
+<span id="L658"> 658                              key.model.as_str(),</span>
+<span id="L659"> 659                              key.model_digest.as_str(),</span>
+<span id="L660"> 660                              key.preprocessing.as_str()</span>
+<span id="L661"> 661                          ))</span>
+<span id="L662"> 662                          &amp;&amp; r.sources.iter().any(|v| !v.external</span>
+<span id="L663"> 663                              &amp;&amp; v.object == key.subject</span>
+<span id="L664"> 664                              &amp;&amp; v.revision == key.revision),</span>
+<span id="L665"> 665                      &quot;PLATFORM_VECTOR_REFERENCE&quot;</span>
+<span id="L666"> 666                  );</span>
+<span id="L667"> 667              }</span>
+<span id="L668"> 668              Output::TrainingDataset { sha256 } =&gt; {</span>
+<span id="L669"> 669                  ensure!(</span>
+<span id="L670"> 670                      r.kind == RepresentationKind::TrainingDataset &amp;&amp; assets.contains(sha256),</span>
+<span id="L671"> 671                      &quot;PLATFORM_TRAINING_REFERENCE&quot;</span>
+<span id="L672"> 672                  );</span>
+<span id="L673"> 673              }</span>
+<span id="L674"> 674              Output::History { revisions } =&gt; {</span>
+<span id="L675"> 675                  ensure!(</span>
+<span id="L676"> 676                      r.kind == RepresentationKind::History &amp;&amp; !revisions.is_empty(),</span>
+<span id="L677"> 677                      &quot;PLATFORM_OUTPUT_KIND&quot;</span>
+<span id="L678"> 678                  );</span>
+<span id="L679"> 679                  let mut seen = BTreeSet::new();</span>
+<span id="L680"> 680                  for source in revisions {</span>
+<span id="L681"> 681                      ensure!(seen.insert(source), &quot;PLATFORM_DUPLICATE_HISTORY_SOURCE&quot;);</span>
+<span id="L682"> 682                      ref_count += 1;</span>
+<span id="L683"> 683                      ensure!(ref_count &lt;= l.relations, &quot;PLATFORM_REFERENCE_LIMIT&quot;);</span>
+<span id="L684"> 684                      index.reference(source, false)?;</span>
+<span id="L685"> 685                      ensure!(sources.contains(source), &quot;PLATFORM_OUTPUT_LINEAGE&quot;);</span>
+<span id="L686"> 686                  }</span>
+<span id="L687"> 687              }</span>
+<span id="L688"> 688              Output::Unavailable { .. } =&gt; {}</span>
+<span id="L689"> 689          }</span>
+<span id="L690"> 690      }</span>
+<span id="L691"> 691      topological(reps.len(), edges.into_iter(), l, start)?;</span>
+<span id="L692"> 692      l.check(start)</span>
+<span id="L693"> 693  }</span>
+<span id="L694"> 694  fn bound(</span>
+<span id="L695"> 695      model: Source,</span>
+<span id="L696"> 696      origin: Origin,</span>
+<span id="L697"> 697      original_input: Option&lt;Vec&lt;u8&gt;&gt;,</span>
+<span id="L698"> 698      carrier_raw: Option&lt;(usize, Raw)&gt;,</span>
+<span id="L699"> 699      l: &amp;Limits,</span>
+<span id="L700"> 700  ) -&gt; Result&lt;Snapshot&gt; {</span>
+<span id="L701"> 701      let bounded = budget(l);</span>
+<span id="L702"> 702      let l = &amp;bounded;</span>
+<span id="L703"> 703      let start = Instant::now();</span>
+<span id="L704"> 704      l.check(start)?;</span>
+<span id="L705"> 705      match &amp;origin {</span>
+<span id="L706"> 706          Origin::File { sha256, .. } =&gt; digest(sha256)?,</span>
+<span id="L707"> 707          Origin::PortableMemorySnapshot {</span>
+<span id="L708"> 708              inventory_sha256,</span>
+<span id="L709"> 709              mapping_sha256,</span>
+<span id="L710"> 710              source_records,</span>
+<span id="L711"> 711              mapped_records,</span>
+<span id="L712"> 712              source_files,</span>
+<span id="L713"> 713          } =&gt; {</span>
+<span id="L714"> 714              digest(inventory_sha256)?;</span>
+<span id="L715"> 715              digest(mapping_sha256)?;</span>
+<span id="L716"> 716              ensure!(</span>
+<span id="L717"> 717                  *mapped_records == model.profile.records.len()</span>
+<span id="L718"> 718                      &amp;&amp; *mapped_records &lt;= *source_records</span>
+<span id="L719"> 719                      &amp;&amp; *source_records &lt;= 100000</span>
+<span id="L720"> 720                      &amp;&amp; *source_files &gt; 0</span>
+<span id="L721"> 721                      &amp;&amp; *source_files &lt;= 4096,</span>
+<span id="L722"> 722                  &quot;PLATFORM_MAPPING_COUNTS&quot;</span>
+<span id="L723"> 723              );</span>
+<span id="L724"> 724          }</span>
+<span id="L725"> 725      }</span>
+<span id="L726"> 726      validate_source(&amp;model, &amp;remaining(l, start)?)?;</span>
+<span id="L727"> 727      let raw = serde_json::to_vec(&amp;model)?;</span>
+<span id="L728"> 728      ensure!(raw.len() &lt;= l.input_bytes, &quot;PLATFORM_INPUT_LIMIT&quot;);</span>
+<span id="L729"> 729      let snapshot = Snapshot {</span>
+<span id="L730"> 730          model,</span>
+<span id="L731"> 731          origin,</span>
+<span id="L732"> 732          model_sha256: sha256(&amp;raw),</span>
+<span id="L733"> 733          original_input,</span>
+<span id="L734"> 734          carrier_raw,</span>
+<span id="L735"> 735      };</span>
+<span id="L736"> 736      snapshot.carrier(&amp;remaining(l, start)?)?;</span>
+<span id="L737"> 737      l.check(start)?;</span>
+<span id="L738"> 738      Ok(snapshot)</span>
+<span id="L739"> 739  }</span>
+<span id="L740"> 740  /// Exact source/request bytes are binding data, never authentication or authority.</span>
+<span id="L741"> 741  pub fn read_source(raw: &amp;[u8], format: InputFormat, l: &amp;Limits) -&gt; Result&lt;Snapshot&gt; {</span>
+<span id="L742"> 742      let bounded = budget(l);</span>
+<span id="L743"> 743      let l = &amp;bounded;</span>
+<span id="L744"> 744      let start = Instant::now();</span>
+<span id="L745"> 745      l.check(start)?;</span>
+<span id="L746"> 746      let snapshot = match format {</span>
+<span id="L747"> 747          InputFormat::SourceJson =&gt; bound(</span>
+<span id="L748"> 748              parse(raw, &amp;remaining(l, start)?)?,</span>
+<span id="L749"> 749              Origin::File {</span>
+<span id="L750"> 750                  format,</span>
+<span id="L751"> 751                  sha256: sha256(raw),</span>
+<span id="L752"> 752              },</span>
+<span id="L753"> 753              Some(raw.to_vec()),</span>
+<span id="L754"> 754              None,</span>
+<span id="L755"> 755              &amp;remaining(l, start)?,</span>
+<span id="L756"> 756          ),</span>
+<span id="L757"> 757          InputFormat::ExchangeJson =&gt; {</span>
+<span id="L758"> 758              let mut b = codecs::read_json(raw, &amp;remaining(l, start)?)?;</span>
+<span id="L759"> 759              let position = b</span>
+<span id="L760"> 760                  .extensions</span>
+<span id="L761"> 761                  .iter()</span>
+<span id="L762"> 762                  .position(|e| e.namespace == NAMESPACE)</span>
+<span id="L763"> 763                  .context(&quot;PLATFORM_PROFILE_REQUIRED&quot;)?;</span>
+<span id="L764"> 764              let e = b.extensions.remove(position);</span>
+<span id="L765"> 765              ensure!(</span>
+<span id="L766"> 766                  !e.required &amp;&amp; e.raw.media_type == &quot;application/json&quot;,</span>
+<span id="L767"> 767                  &quot;PLATFORM_EXTENSION&quot;</span>
+<span id="L768"> 768              );</span>
+<span id="L769"> 769              let profile = parse(</span>
+<span id="L770"> 770                  &amp;crate::validate::decode(&amp;e.raw.base64, l.decoded_bytes)?,</span>
+<span id="L771"> 771                  &amp;remaining(l, start)?,</span>
+<span id="L772"> 772              )?;</span>
+<span id="L773"> 773              bound(</span>
+<span id="L774"> 774                  Source {</span>
+<span id="L775"> 775                      format: SOURCE_FORMAT.into(),</span>
+<span id="L776"> 776                      version: 0,</span>
+<span id="L777"> 777                      bundle: b,</span>
+<span id="L778"> 778                      profile,</span>
+<span id="L779"> 779                  },</span>
+<span id="L780"> 780                  Origin::File {</span>
+<span id="L781"> 781                      format,</span>
+<span id="L782"> 782                      sha256: sha256(raw),</span>
+<span id="L783"> 783                  },</span>
+<span id="L784"> 784                  Some(raw.to_vec()),</span>
+<span id="L785"> 785                  Some((position, e.raw)),</span>
+<span id="L786"> 786                  &amp;remaining(l, start)?,</span>
+<span id="L787"> 787              )</span>
+<span id="L788"> 788          }</span>
+<span id="L789"> 789      }?;</span>
+<span id="L790"> 790      l.check(start)?;</span>
+<span id="L791"> 791      Ok(snapshot)</span>
+<span id="L792"> 792  }</span>
+<span id="L793"> 793  pub fn write_source(s: &amp;Source, l: &amp;Limits) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L794"> 794      let bounded = budget(l);</span>
+<span id="L795"> 795      let l = &amp;bounded;</span>
+<span id="L796"> 796      let start = Instant::now();</span>
+<span id="L797"> 797      validate_source(s, &amp;remaining(l, start)?)?;</span>
+<span id="L798"> 798      let bytes = serde_json::to_vec_pretty(s)?;</span>
+<span id="L799"> 799      ensure!(bytes.len() &lt;= l.input_bytes, &quot;PLATFORM_OUTPUT_LIMIT&quot;);</span>
+<span id="L800"> 800      l.check(start)?;</span>
+<span id="L801"> 801      Ok(bytes)</span>
+<span id="L802"> 802  }</span>
+<span id="L803"> 803  /// Binds explicit passive mappings to a caller-verified inventory. This pure API</span>
+<span id="L804"> 804  /// cannot authenticate a filesystem or signer; the converter verifies that origin.</span>
+<span id="L805"> 805  pub fn bind_mapped_snapshot(</span>
+<span id="L806"> 806      s: Source,</span>
+<span id="L807"> 807      inventory_sha256: &amp;str,</span>
+<span id="L808"> 808      mapping_sha256: &amp;str,</span>
+<span id="L809"> 809      source_records: usize,</span>
+<span id="L810"> 810      source_files: usize,</span>
+<span id="L811"> 811      l: &amp;Limits,</span>
+<span id="L812"> 812  ) -&gt; Result&lt;Snapshot&gt; {</span>
+<span id="L813"> 813      let mapped_records = s.profile.records.len();</span>
+<span id="L814"> 814      bound(</span>
+<span id="L815"> 815          s,</span>
+<span id="L816"> 816          Origin::PortableMemorySnapshot {</span>
+<span id="L817"> 817              inventory_sha256: inventory_sha256.into(),</span>
+<span id="L818"> 818              mapping_sha256: mapping_sha256.into(),</span>
+<span id="L819"> 819              source_records,</span>
+<span id="L820"> 820              mapped_records,</span>
+<span id="L821"> 821              source_files,</span>
+<span id="L822"> 822          },</span>
+<span id="L823"> 823          None,</span>
+<span id="L824"> 824          None,</span>
+<span id="L825"> 825          l,</span>
+<span id="L826"> 826      )</span>
+<span id="L827"> 827  }</span>
+<span id="L828"> 828  </span>
+<span id="L829"> 829  fn budget(l: &amp;Limits) -&gt; Limits {</span>
+<span id="L830"> 830      let d = Limits::default();</span>
+<span id="L831"> 831      let mut b = l.clone();</span>
+<span id="L832"> 832      b.input_bytes = b.input_bytes.min(d.input_bytes);</span>
+<span id="L833"> 833      b.decoded_bytes = b.decoded_bytes.min(d.decoded_bytes);</span>
+<span id="L834"> 834      b.objects = b.objects.min(d.objects);</span>
+<span id="L835"> 835      b.relations = b.relations.min(d.relations);</span>
+<span id="L836"> 836      b.nodes = b.nodes.min(d.nodes);</span>
+<span id="L837"> 837      b.depth = b.depth.min(d.depth);</span>
+<span id="L838"> 838      b.string_bytes = b.string_bytes.min(d.string_bytes);</span>
+<span id="L839"> 839      b.duration = b.duration.min(std::time::Duration::from_secs(30));</span>
+<span id="L840"> 840      b</span>
+<span id="L841"> 841  }</span>
+<span id="L842"> 842  </span>
+<span id="L843"> 843  fn remaining(l: &amp;Limits, start: Instant) -&gt; Result&lt;Limits&gt; {</span>
+<span id="L844"> 844      l.check(start)?;</span>
+<span id="L845"> 845      let mut r = l.clone();</span>
+<span id="L846"> 846      r.duration = r</span>
+<span id="L847"> 847          .duration</span>
+<span id="L848"> 848          .checked_sub(start.elapsed())</span>
+<span id="L849"> 849          .context(&quot;PLATFORM_DEADLINE&quot;)?;</span>
+<span id="L850"> 850      Ok(r)</span>
+<span id="L851"> 851  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

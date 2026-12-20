@@ -1,0 +1,1186 @@
+{
+  "format": "smem.exchange/1",
+  "version": 1,
+  "required": [
+    "identity/1",
+    "content/1"
+  ],
+  "scopes": [
+    {
+      "namespace": "example.org/platform",
+      "scope": "public-synthetic",
+      "complete": false,
+      "deletion_semantics": false
+    }
+  ],
+  "objects": [
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "system_object"
+      },
+      "kind": "entity",
+      "title": "Public synthetic system_object",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "b61c4c9603037197f871b76f28602e6dc3ff243d1cc434c37786612ab3764380",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBzeXN0ZW1fb2JqZWN0IHYxDQo="
+          },
+          "text": "Synthetic system_object v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "object_type": {
+                    "type": "text",
+                    "value": "synthetic_solution"
+                  },
+                  "source_layer": {
+                    "type": "text",
+                    "value": "SSC"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "data_structure"
+      },
+      "kind": "document",
+      "title": "Public synthetic data_structure",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "38c2bab6fca06ceb58af1f87b3e995527758594f282c28ce4e51ce92c5ecbf25",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBkYXRhX3N0cnVjdHVyZSB2MQ0K"
+          },
+          "text": "Synthetic data_structure v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "constraint": {
+                    "type": "text",
+                    "value": "name required"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "value": [
+                      {
+                        "type": "object",
+                        "value": {
+                          "name": {
+                            "type": "text",
+                            "value": "synthetic_name"
+                          },
+                          "type": {
+                            "type": "text",
+                            "value": "text"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "layout"
+      },
+      "kind": "document",
+      "title": "Public synthetic layout",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "6954153bf4996f4e88178d6745b23181cbd665b5ba710b967a79e12bbc65bb80",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBsYXlvdXQgdjENCg=="
+          },
+          "text": "Synthetic layout v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "placements": {
+                    "type": "array",
+                    "value": [
+                      {
+                        "type": "text",
+                        "value": "synthetic-placement-a"
+                      },
+                      {
+                        "type": "text",
+                        "value": "synthetic-placement-b"
+                      }
+                    ]
+                  },
+                  "shared_definition": {
+                    "type": "text",
+                    "value": "function_container"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "layout_object"
+      },
+      "kind": "entity",
+      "title": "Public synthetic layout_object",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "99aa778c1b8650511d53667ea8cde37d94fba28bff653533b1004d4e93286493",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBsYXlvdXRfb2JqZWN0IHYxDQo="
+          },
+          "text": "Synthetic layout_object v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "binding": {
+                    "type": "text",
+                    "value": "function_container"
+                  },
+                  "geometry": {
+                    "type": "object",
+                    "value": {
+                      "height": {
+                        "type": "integer",
+                        "value": "40"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "value": "120"
+                      },
+                      "x": {
+                        "type": "integer",
+                        "value": "10"
+                      },
+                      "y": {
+                        "type": "integer",
+                        "value": "20"
+                      }
+                    }
+                  },
+                  "placement_id": {
+                    "type": "text",
+                    "value": "synthetic-placement-a"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "function_container"
+      },
+      "kind": "document",
+      "title": "Public synthetic function_container",
+      "current": "v2",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "f66f5469e45210d2c41c0540c44ef2218746a13e3c14c7261a794f9bd6a270b6",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBmdW5jdGlvbl9jb250YWluZXIgdjENCg=="
+          },
+          "text": "Synthetic function_container v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "definition": {
+                    "type": "text",
+                    "value": "public synthetic declarative operation"
+                  },
+                  "implementation_status": {
+                    "type": "text",
+                    "value": "proposal"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        },
+        {
+          "id": "v2",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "5fc99117102f2ecf726962c4ac407eecc86389f2a6c7579712a97f2045b34f2a",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBmdW5jdGlvbl9jb250YWluZXIgdjINCg=="
+          },
+          "text": "Synthetic function_container v2",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "definition": {
+                    "type": "text",
+                    "value": "public synthetic declarative operation"
+                  },
+                  "implementation_status": {
+                    "type": "text",
+                    "value": "proposal"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": [
+        "d22101871533bae32fa90c9d51addded74d2ca858c8008afcac94756c3bfa0d8"
+      ]
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "dependency"
+      },
+      "kind": "document",
+      "title": "Public synthetic dependency",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "509e871e0219d666697a262eb4b78b6324fd0351bdf3126061c472e93777e4e5",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBkZXBlbmRlbmN5IHYxDQo="
+          },
+          "text": "Synthetic dependency v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "purpose": {
+                    "type": "text",
+                    "value": "one definition, multiple placements"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "requirement"
+      },
+      "kind": "document",
+      "title": "Public synthetic requirement",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "4228134b54c59bd203b2435f989c5456c4d2817b5e37b1bf6cbef2cf739ed378",
+            "base64": "cHVibGljIHN5bnRoZXRpYyByZXF1aXJlbWVudCB2MQ0K"
+          },
+          "text": "Synthetic requirement v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "acceptance": {
+                    "type": "array",
+                    "value": [
+                      {
+                        "type": "text",
+                        "value": "definition identity retained"
+                      },
+                      {
+                        "type": "text",
+                        "value": "no implicit execution"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "decision"
+      },
+      "kind": "document",
+      "title": "Public synthetic decision",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "5240405bfcaa719cd9de6dae80ea6be1bf4c30a2b0c033311637da7ffcacbfa1",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBkZWNpc2lvbiB2MQ0K"
+          },
+          "text": "Synthetic decision v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "alternatives": {
+                    "type": "array",
+                    "value": [
+                      {
+                        "type": "text",
+                        "value": "duplicate"
+                      },
+                      {
+                        "type": "text",
+                        "value": "reference"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "type": "text",
+                    "value": "single retained definition"
+                  },
+                  "selected": {
+                    "type": "text",
+                    "value": "reference"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "issue"
+      },
+      "kind": "event",
+      "title": "Public synthetic issue",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "e1c9b82d52d53f03ca8a61bd6dccfb7855576fb2e68f299489f17182adcaf7ab",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBpc3N1ZSB2MQ0K"
+          },
+          "text": "Synthetic issue v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "observation": {
+                    "type": "text",
+                    "value": "synthetic stale vector"
+                  },
+                  "reproduction": {
+                    "type": "text",
+                    "value": "compare v1 source with current v2"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "experiment"
+      },
+      "kind": "document",
+      "title": "Public synthetic experiment",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "5475ecbcfff49e2d73583706be130ec1988d3775f43e8d73c8ee6455491099cc",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBleHBlcmltZW50IHYxDQo="
+          },
+          "text": "Synthetic experiment v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "criterion": {
+                    "type": "text",
+                    "value": "dependent training view remains stale"
+                  },
+                  "hypothesis": {
+                    "type": "text",
+                    "value": "stale state propagates across representation parents"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "test_result"
+      },
+      "kind": "event",
+      "title": "Public synthetic test_result",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "8f540b36e28c17a50013937263b87e0ac70a0016de60037033ab548ad0e53f59",
+            "base64": "cHVibGljIHN5bnRoZXRpYyB0ZXN0X3Jlc3VsdCB2MQ0K"
+          },
+          "text": "Synthetic test_result v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "claim_only": {
+                    "type": "text",
+                    "value": "public synthetic static result, not an actual runtime execution"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    },
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "historical_context"
+      },
+      "kind": "document",
+      "title": "Public synthetic historical_context",
+      "current": "v1",
+      "revisions": [
+        {
+          "id": "v1",
+          "original": {
+            "media_type": "text/plain",
+            "sha256": "048ff63057b6d096a91295ee4f8dd1ee642a718bee045ecddb67a773ebc4c03b",
+            "base64": "cHVibGljIHN5bnRoZXRpYyBoaXN0b3JpY2FsX2NvbnRleHQgdjENCg=="
+          },
+          "text": "Synthetic historical_context v1",
+          "data": {
+            "type": "object",
+            "value": {
+              "huge": {
+                "type": "decimal",
+                "value": "1e9999"
+              },
+              "negative_zero": {
+                "type": "decimal",
+                "value": "-0.00"
+              },
+              "platform_example": {
+                "type": "object",
+                "value": {
+                  "completeness": {
+                    "type": "text",
+                    "value": "partial"
+                  },
+                  "retained_scope": {
+                    "type": "text",
+                    "value": "public synthetic two-revision snapshot"
+                  }
+                }
+              }
+            }
+          },
+          "times": {
+            "recorded": {
+              "value": {
+                "type": "text",
+                "value": "2026-12-04T00:00:00Z"
+              },
+              "unit": "iso8601"
+            }
+          },
+          "provenance": [
+            {
+              "source": {
+                "namespace": "example.org/platform",
+                "scope": "public-synthetic",
+                "id": "system_object"
+              },
+              "revision": "v1",
+              "locator": "#public-synthetic",
+              "unresolved": false
+            }
+          ]
+        }
+      ],
+      "fields": {
+        "exact_number": {
+          "type": "integer",
+          "value": "9007199254740993"
+        },
+        "present_null": {
+          "type": "null"
+        },
+        "synthetic_fixture": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      "attachments": []
+    }
+  ],
+  "relations": [
+    {
+      "id": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "graph-edge"
+      },
+      "from": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "layout"
+      },
+      "to": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "function_container"
+      },
+      "predicate": "uses",
+      "data": {
+        "type": "null"
+      },
+      "evidence": [],
+      "unresolved": false
+    }
+  ],
+  "attachments": [
+    {
+      "sha256": "d22101871533bae32fa90c9d51addded74d2ca858c8008afcac94756c3bfa0d8",
+      "media_type": "application/x-ndjson",
+      "bytes": 25,
+      "data": "cHVibGljIHN5bnRoZXRpYyBkYXRhc2V0Cg==",
+      "external": null,
+      "omitted": false
+    }
+  ],
+  "embeddings": [
+    {
+      "subject": {
+        "namespace": "example.org/platform",
+        "scope": "public-synthetic",
+        "id": "function_container"
+      },
+      "revision": "v1",
+      "segment": "body",
+      "model": "public-synthetic-vector",
+      "model_digest": "fixture-model-digest",
+      "preprocessing": "bytes/1",
+      "dimension": 2,
+      "encoding": "f32le",
+      "base64": "AAAAPwAAAIA="
+    }
+  ],
+  "extensions": [
+    {
+      "namespace": "example.org/inert/1",
+      "required": false,
+      "raw": {
+        "media_type": "application/octet-stream",
+        "sha256": "209ac9bb075d60b56ea6caaeef1fa560a541ab529a927c56f6f734ff6b0799ef",
+        "base64": "bmV2ZXIgZXhlY3V0ZSBvciBmZXRjaCBmaWxlOi8vL3ByaXZhdGUvc3ludGhldGlj"
+      }
+    },
+    {
+      "namespace": "schall.platform-memory/0",
+      "required": false,
+      "raw": {
+        "media_type": "application/json",
+        "sha256": "a3a1621f6d28a37770fb32988f5a63d496ed18f5e565f5178e9028e11b45c10e",
+        "base64": "eyJmb3JtYXQiOiJzbWVtLnBsYXRmb3JtLW1lbW9yeS8wIiwidmVyc2lvbiI6MCwicGxhdGZvcm1faWQiOiJleGFtcGxlLnBsYXRmb3JtIiwiYWRhcHRlcl9pZCI6ImV4YW1wbGUuYWRhcHRlciIsImFkYXB0ZXJfdmVyc2lvbiI6IjAuMS4wIiwicmVjb3JkcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJzeXN0ZW1fb2JqZWN0In0sImtpbmQiOiJzeXN0ZW1fb2JqZWN0IiwiYW5jZXN0cnkiOlt7InJldmlzaW9uIjoidjEiLCJwYXJlbnRzIjpbXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJkYXRhX3N0cnVjdHVyZSJ9LCJraW5kIjoiZGF0YV9zdHJ1Y3R1cmUiLCJhbmNlc3RyeSI6W3sicmV2aXNpb24iOiJ2MSIsInBhcmVudHMiOltdfV0sInRlc3RfY2xhaW1zIjpbXX0seyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImxheW91dCJ9LCJraW5kIjoibGF5b3V0IiwiYW5jZXN0cnkiOlt7InJldmlzaW9uIjoidjEiLCJwYXJlbnRzIjpbXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJsYXlvdXRfb2JqZWN0In0sImtpbmQiOiJsYXlvdXRfb2JqZWN0IiwiYW5jZXN0cnkiOlt7InJldmlzaW9uIjoidjEiLCJwYXJlbnRzIjpbXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwia2luZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciIsImFuY2VzdHJ5IjpbeyJyZXZpc2lvbiI6InYxIiwicGFyZW50cyI6W119LHsicmV2aXNpb24iOiJ2MiIsInBhcmVudHMiOlsidjEiXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJkZXBlbmRlbmN5In0sImtpbmQiOiJkZXBlbmRlbmN5IiwiYW5jZXN0cnkiOlt7InJldmlzaW9uIjoidjEiLCJwYXJlbnRzIjpbXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJyZXF1aXJlbWVudCJ9LCJraW5kIjoicmVxdWlyZW1lbnQiLCJhbmNlc3RyeSI6W3sicmV2aXNpb24iOiJ2MSIsInBhcmVudHMiOltdfV0sInRlc3RfY2xhaW1zIjpbXX0seyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImRlY2lzaW9uIn0sImtpbmQiOiJkZWNpc2lvbiIsImFuY2VzdHJ5IjpbeyJyZXZpc2lvbiI6InYxIiwicGFyZW50cyI6W119XSwidGVzdF9jbGFpbXMiOltdfSx7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiaXNzdWUifSwia2luZCI6Imlzc3VlIiwiYW5jZXN0cnkiOlt7InJldmlzaW9uIjoidjEiLCJwYXJlbnRzIjpbXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJleHBlcmltZW50In0sImtpbmQiOiJleHBlcmltZW50IiwiYW5jZXN0cnkiOlt7InJldmlzaW9uIjoidjEiLCJwYXJlbnRzIjpbXX1dLCJ0ZXN0X2NsYWltcyI6W119LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJ0ZXN0X3Jlc3VsdCJ9LCJraW5kIjoidGVzdF9yZXN1bHQiLCJhbmNlc3RyeSI6W3sicmV2aXNpb24iOiJ2MSIsInBhcmVudHMiOltdfV0sInRlc3RfY2xhaW1zIjpbeyJyZXZpc2lvbiI6InYxIiwic3RhdHVzIjoicGFzc2VkIiwibWV0aG9kIjoic3RhdGljIiwic3VpdGVfc2hhMjU2IjoiZjhlYmQ0M2RiZWYxZjAyOWJmNDkzMGM2NWM5YjdjNWNjNzZhZjQ3NjkyN2NlZTg2MWZmMThmY2M3M2JmYzRhYiIsImNvZGVfc2hhMjU2IjoiNTY5NGQwOGEyZTUzZmZjYWUwYzMxMDNlNWFkNmY2MDc2YWJkOTYwZWIxZjhhNTY1NzcwNDBiYzEwMjhmNzAyYiIsImlucHV0X3NoYTI1NiI6ImM5NmM2ZDViZThkMDhhMTJlN2I1Y2RjMWIyMDdmYTZiMjQzMDk3NGM4NjgwM2Q4ODkxNjc1ZTc2ZmQ5OTJjMjAiLCJldmlkZW5jZV9zaGEyNTYiOiJlZTgyNTBmYjc2ZTA5NGIzNGI0NzFmMTNhNzNkYmJlNTFkMWFlMTQyZTlkZjU5ZDdjMGQzMWVjMjBmMGEwYThlIn1dfSx7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiaGlzdG9yaWNhbF9jb250ZXh0In0sImtpbmQiOiJoaXN0b3JpY2FsX2NvbnRleHQiLCJhbmNlc3RyeSI6W3sicmV2aXNpb24iOiJ2MSIsInBhcmVudHMiOltdfV0sInRlc3RfY2xhaW1zIjpbXX1dLCJkZXBlbmRlbmNpZXMiOlt7ImlkIjoibGF5b3V0LWZ1bmN0aW9uIiwidG8iOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJ1c2VzX2RlZmluaXRpb24iLCJyZXF1aXJlZCI6dHJ1ZSwiZnJvbSI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImxheW91dCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX0seyJpZCI6ImxheW91dC1vYmplY3QtZnVuY3Rpb24iLCJ0byI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYyIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6InVzZXNfZGVmaW5pdGlvbiIsInJlcXVpcmVkIjp0cnVlLCJmcm9tIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoibGF5b3V0X29iamVjdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX0seyJpZCI6InRlc3QtZXhwZXJpbWVudCIsInRvIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZXhwZXJpbWVudCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6ImNoZWNrc19leHBlcmltZW50IiwicmVxdWlyZWQiOnRydWUsImZyb20iOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJ0ZXN0X3Jlc3VsdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX1dLCJyZXByZXNlbnRhdGlvbnMiOlt7ImlkIjoic3lzdGVtX29iamVjdC12MS1vcmlnaW5hbCIsIm93bmVyIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoic3lzdGVtX29iamVjdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6Im9yaWdpbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJzeXN0ZW1fb2JqZWN0In0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoic3lzdGVtX29iamVjdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX19LHsiaWQiOiJkYXRhX3N0cnVjdHVyZS12MS1vcmlnaW5hbCIsIm93bmVyIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZGF0YV9zdHJ1Y3R1cmUifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJvcmlnaW5hbCIsInNvdXJjZXMiOlt7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZGF0YV9zdHJ1Y3R1cmUifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOm51bGwsIm91dHB1dCI6eyJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2UiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJkYXRhX3N0cnVjdHVyZSJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX19LHsiaWQiOiJsYXlvdXQtdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImxheW91dCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6Im9yaWdpbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJsYXlvdXQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOm51bGwsIm91dHB1dCI6eyJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2UiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJsYXlvdXQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoibGF5b3V0X29iamVjdC12MS1vcmlnaW5hbCIsIm93bmVyIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoibGF5b3V0X29iamVjdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6Im9yaWdpbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJsYXlvdXRfb2JqZWN0In0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoibGF5b3V0X29iamVjdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX19LHsiaWQiOiJmdW5jdGlvbl9jb250YWluZXItdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6Im9yaWdpbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOm51bGwsIm91dHB1dCI6eyJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2UiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoiZnVuY3Rpb25fY29udGFpbmVyLXYyLW9yaWdpbmFsIiwib3duZXIiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJvcmlnaW5hbCIsInNvdXJjZXMiOlt7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZnVuY3Rpb25fY29udGFpbmVyIn0sInJldmlzaW9uIjoidjIiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZnVuY3Rpb25fY29udGFpbmVyIn0sInJldmlzaW9uIjoidjIiLCJleHRlcm5hbCI6ZmFsc2V9fX0seyJpZCI6ImRlcGVuZGVuY3ktdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImRlcGVuZGVuY3kifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJvcmlnaW5hbCIsInNvdXJjZXMiOlt7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZGVwZW5kZW5jeSJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfV0sImRlcGVuZHNfb24iOltdLCJ0cmFuc2Zvcm1hdGlvbiI6bnVsbCwib3V0cHV0Ijp7ImtpbmQiOiJvcmlnaW5hbCIsInNvdXJjZSI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImRlcGVuZGVuY3kifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoicmVxdWlyZW1lbnQtdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6InJlcXVpcmVtZW50In0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9LCJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2VzIjpbeyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6InJlcXVpcmVtZW50In0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoicmVxdWlyZW1lbnQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoiZGVjaXNpb24tdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImRlY2lzaW9uIn0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9LCJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2VzIjpbeyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImRlY2lzaW9uIn0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZGVjaXNpb24ifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoiaXNzdWUtdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6Imlzc3VlIn0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9LCJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2VzIjpbeyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6Imlzc3VlIn0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiaXNzdWUifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoiZXhwZXJpbWVudC12MS1vcmlnaW5hbCIsIm93bmVyIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZXhwZXJpbWVudCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6Im9yaWdpbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJleHBlcmltZW50In0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjpudWxsLCJvdXRwdXQiOnsia2luZCI6Im9yaWdpbmFsIiwic291cmNlIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZXhwZXJpbWVudCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX19LHsiaWQiOiJ0ZXN0X3Jlc3VsdC12MS1vcmlnaW5hbCIsIm93bmVyIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoidGVzdF9yZXN1bHQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJvcmlnaW5hbCIsInNvdXJjZXMiOlt7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoidGVzdF9yZXN1bHQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOm51bGwsIm91dHB1dCI6eyJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2UiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJ0ZXN0X3Jlc3VsdCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfX19LHsiaWQiOiJoaXN0b3JpY2FsX2NvbnRleHQtdjEtb3JpZ2luYWwiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6Imhpc3RvcmljYWxfY29udGV4dCJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6Im9yaWdpbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJoaXN0b3JpY2FsX2NvbnRleHQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOm51bGwsIm91dHB1dCI6eyJraW5kIjoib3JpZ2luYWwiLCJzb3VyY2UiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJoaXN0b3JpY2FsX2NvbnRleHQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoicmVjb3JkIiwib3duZXIiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJyZWxhdGlvbmFsIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOnsiaWQiOiJleGFtcGxlLnRyYW5zZm9ybSIsInZlcnNpb24iOiIwLjEiLCJwYXJhbWV0ZXJzX3NoYTI1NiI6IjQ0MTM2ZmEzNTViMzY3OGExMTQ2YWQxNmY3ZTg2NDllOTRmYjRmYzIxZmU3N2U4MzEwYzA2MGY2MWNhYWZmOGEifSwib3V0cHV0Ijp7ImtpbmQiOiJyZWNvcmQiLCJzb3VyY2UiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX19fSx7ImlkIjoiZ3JhcGgiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYyIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6ImdyYXBoIiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJsYXlvdXQifSwicmV2aXNpb24iOiJ2MSIsImV4dGVybmFsIjpmYWxzZX0seyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYyIiwiZXh0ZXJuYWwiOmZhbHNlfV0sImRlcGVuZHNfb24iOltdLCJ0cmFuc2Zvcm1hdGlvbiI6eyJpZCI6ImV4YW1wbGUudHJhbnNmb3JtIiwidmVyc2lvbiI6IjAuMSIsInBhcmFtZXRlcnNfc2hhMjU2IjoiNDQxMzZmYTM1NWIzNjc4YTExNDZhZDE2ZjdlODY0OWU5NGZiNGZjMjFmZTc3ZTgzMTBjMDYwZjYxY2FhZmY4YSJ9LCJvdXRwdXQiOnsia2luZCI6ImdyYXBoIiwicmVsYXRpb25zIjpbeyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZ3JhcGgtZWRnZSJ9XX19LHsiaWQiOiJ2ZWN0b3IiLCJvd25lciI6eyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYyIiwiZXh0ZXJuYWwiOmZhbHNlfSwia2luZCI6InZlY3RvciIsInNvdXJjZXMiOlt7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZnVuY3Rpb25fY29udGFpbmVyIn0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9XSwiZGVwZW5kc19vbiI6W10sInRyYW5zZm9ybWF0aW9uIjp7ImlkIjoiZXhhbXBsZS50cmFuc2Zvcm0iLCJ2ZXJzaW9uIjoiMC4xIiwicGFyYW1ldGVyc19zaGEyNTYiOiI0NDEzNmZhMzU1YjM2NzhhMTE0NmFkMTZmN2U4NjQ5ZTk0ZmI0ZmMyMWZlNzdlODMxMGMwNjBmNjFjYWFmZjhhIn0sIm91dHB1dCI6eyJraW5kIjoidmVjdG9yIiwia2V5Ijp7InN1YmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYxIiwic2VnbWVudCI6ImJvZHkiLCJtb2RlbCI6InB1YmxpYy1zeW50aGV0aWMtdmVjdG9yIiwibW9kZWxfZGlnZXN0IjoiZml4dHVyZS1tb2RlbC1kaWdlc3QiLCJwcmVwcm9jZXNzaW5nIjoiYnl0ZXMvMSJ9fX0seyJpZCI6InRyYWluaW5nIiwib3duZXIiOnsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX0sImtpbmQiOiJ0cmFpbmluZ19kYXRhc2V0Iiwic291cmNlcyI6W3sib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOnsiaWQiOiJleGFtcGxlLnRyYW5zZm9ybSIsInZlcnNpb24iOiIwLjEiLCJwYXJhbWV0ZXJzX3NoYTI1NiI6IjQ0MTM2ZmEzNTViMzY3OGExMTQ2YWQxNmY3ZTg2NDllOTRmYjRmYzIxZmU3N2U4MzEwYzA2MGY2MWNhYWZmOGEifSwib3V0cHV0Ijp7ImtpbmQiOiJ0cmFpbmluZ19kYXRhc2V0Iiwic2hhMjU2IjoiZDIyMTAxODcxNTMzYmFlMzJmYTkwYzlkNTFhZGRkZWQ3NGQyY2E4NThjODAwOGFmY2FjOTQ3NTZjM2JmYTBkOCJ9fSx7ImlkIjoiaGlzdG9yeSIsIm93bmVyIjp7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZnVuY3Rpb25fY29udGFpbmVyIn0sInJldmlzaW9uIjoidjIiLCJleHRlcm5hbCI6ZmFsc2V9LCJraW5kIjoiaGlzdG9yeSIsInNvdXJjZXMiOlt7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZnVuY3Rpb25fY29udGFpbmVyIn0sInJldmlzaW9uIjoidjEiLCJleHRlcm5hbCI6ZmFsc2V9LHsib2JqZWN0Ijp7Im5hbWVzcGFjZSI6ImV4YW1wbGUub3JnL3BsYXRmb3JtIiwic2NvcGUiOiJwdWJsaWMtc3ludGhldGljIiwiaWQiOiJmdW5jdGlvbl9jb250YWluZXIifSwicmV2aXNpb24iOiJ2MiIsImV4dGVybmFsIjpmYWxzZX1dLCJkZXBlbmRzX29uIjpbXSwidHJhbnNmb3JtYXRpb24iOnsiaWQiOiJleGFtcGxlLnRyYW5zZm9ybSIsInZlcnNpb24iOiIwLjEiLCJwYXJhbWV0ZXJzX3NoYTI1NiI6IjQ0MTM2ZmEzNTViMzY3OGExMTQ2YWQxNmY3ZTg2NDllOTRmYjRmYzIxZmU3N2U4MzEwYzA2MGY2MWNhYWZmOGEifSwib3V0cHV0Ijp7ImtpbmQiOiJoaXN0b3J5IiwicmV2aXNpb25zIjpbeyJvYmplY3QiOnsibmFtZXNwYWNlIjoiZXhhbXBsZS5vcmcvcGxhdGZvcm0iLCJzY29wZSI6InB1YmxpYy1zeW50aGV0aWMiLCJpZCI6ImZ1bmN0aW9uX2NvbnRhaW5lciJ9LCJyZXZpc2lvbiI6InYxIiwiZXh0ZXJuYWwiOmZhbHNlfSx7Im9iamVjdCI6eyJuYW1lc3BhY2UiOiJleGFtcGxlLm9yZy9wbGF0Zm9ybSIsInNjb3BlIjoicHVibGljLXN5bnRoZXRpYyIsImlkIjoiZnVuY3Rpb25fY29udGFpbmVyIn0sInJldmlzaW9uIjoidjIiLCJleHRlcm5hbCI6ZmFsc2V9XX19XX0="
+      }
+    }
+  ]
+}

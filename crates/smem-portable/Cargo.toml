@@ -1,0 +1,23 @@
+[package]
+name = "schall-smem-portable"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+license = "Apache-2.0"
+
+[[bin]]
+name = "smem-portable"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+libc = "0.2"
+uuid = { version = "1", features = ["v4"] }
+schall-smem-exchange = { path = "../smem-exchange" }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,13 @@
+{
+  "format": "smem.publication-state/1",
+  "version": "0.1.0-preview.1",
+  "state": "authorized-for-publication",
+  "public_release": false,
+  "repository": "https://github.com/schall-ai/smem",
+  "documentation_origin": "https://schall-ai.github.io/smem/",
+  "organization_decision": "schall-ai organization owned through gofilemaker",
+  "security_contact": "info@gofilemaker.de",
+  "package_registry_publication": false,
+  "external_human_pilot": "pending",
+  "human_translation_review": "not_claimed"
+}

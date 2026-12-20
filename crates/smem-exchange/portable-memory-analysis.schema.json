@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:schall:smem:portable-memory-analysis:1",
+  "title": "Passive typed record analysis; no semantic adoption",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "typed_records",
+    "invalid_records",
+    "opaque_records",
+    "unknown_fields_retained",
+    "identity_conflicts",
+    "references",
+    "references_resolved",
+    "references_missing",
+    "references_ambiguous",
+    "references_external",
+    "diagnostics_omitted",
+    "format",
+    "status",
+    "profile_commit",
+    "inventory_sha256",
+    "manifest_shape_valid",
+    "manifest_coverage_checked",
+    "manifest_scopes_checked",
+    "integrity_validation_performed",
+    "full_schema_validation_performed",
+    "full_semantic_validation_performed",
+    "canonical_validation_performed",
+    "authentication_performed",
+    "source_authority_confirmed",
+    "native_import_allowed",
+    "native_mapping_performed",
+    "lifecycle_applied",
+    "source_writes_performed",
+    "acknowledgement_can_override",
+    "pinned_field_shape_validation_performed",
+    "original_bytes_retained",
+    "conformance_awarded",
+    "gates",
+    "diagnostics",
+    "mapping_limits"
+  ],
+  "properties": {
+    "typed_records": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "invalid_records": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "opaque_records": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "unknown_fields_retained": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "identity_conflicts": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "references": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "references_resolved": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "references_missing": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "references_ambiguous": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "references_external": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "diagnostics_omitted": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "format": {
+      "const": "smem.portable-memory-analysis/1"
+    },
+    "status": {
+      "enum": [
+        "review_required",
+        "blocked"
+      ]
+    },
+    "profile_commit": {
+      "const": "f341f0703d739edfdf94eba58e66a4cc7c925df7"
+    },
+    "inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_shape_valid": {
+      "type": "boolean"
+    },
+    "manifest_coverage_checked": {
+      "type": "boolean"
+    },
+    "manifest_scopes_checked": {
+      "type": "boolean"
+    },
+    "integrity_validation_performed": {
+      "const": false
+    },
+    "full_schema_validation_performed": {
+      "const": false
+    },
+    "full_semantic_validation_performed": {
+      "const": false
+    },
+    "canonical_validation_performed": {
+      "const": false
+    },
+    "authentication_performed": {
+      "const": false
+    },
+    "source_authority_confirmed": {
+      "const": false
+    },
+    "native_import_allowed": {
+      "const": false
+    },
+    "native_mapping_performed": {
+      "const": false
+    },
+    "lifecycle_applied": {
+      "const": false
+    },
+    "source_writes_performed": {
+      "const": false
+    },
+    "acknowledgement_can_override": {
+      "const": false
+    },
+    "pinned_field_shape_validation_performed": {
+      "const": true
+    },
+    "original_bytes_retained": {
+      "const": true
+    },
+    "conformance_awarded": {
+      "type": "null"
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "minItems": 8
+    },
+    "diagnostics": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "field",
+          "locator"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "line"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "mapping_limits": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_kind",
+          "records",
+          "prospective_target",
+          "original_bytes_retained",
+          "semantic_mapping_performed",
+          "blockers"
+        ],
+        "properties": {
+          "source_kind": {
+            "type": "string"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "prospective_target": {
+            "type": "string"
+          },
+          "original_bytes_retained": {
+            "const": true
+          },
+          "semantic_mapping_performed": {
+            "const": false
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 4
+          }
+        }
+      }
+    }
+  }
+}

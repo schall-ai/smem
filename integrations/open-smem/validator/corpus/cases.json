@@ -1,0 +1,930 @@
+{
+  "format": "smem.validator-corpus/1",
+  "public_synthetic": true,
+  "cases": [
+    {
+      "id": "core-valid-rich",
+      "profile": "exchange-json/1",
+      "input": "inputs/core-valid-rich.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "core-empty",
+      "profile": "exchange-json/1",
+      "input": "inputs/core-empty.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "root-extra",
+      "profile": "exchange-json/1",
+      "input": "inputs/root-extra.json",
+      "expected_status": "invalid",
+      "expected_code": "OBJECT_SHAPE"
+    },
+    {
+      "id": "root-missing",
+      "profile": "exchange-json/1",
+      "input": "inputs/root-missing.json",
+      "expected_status": "invalid",
+      "expected_code": "OBJECT_SHAPE"
+    },
+    {
+      "id": "future-core",
+      "profile": "exchange-json/1",
+      "input": "inputs/future-core.json",
+      "expected_status": "unsupported"
+    },
+    {
+      "id": "boolean-version",
+      "profile": "exchange-json/1",
+      "input": "inputs/boolean-version.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "fraction-version",
+      "profile": "exchange-json/1",
+      "input": "inputs/fraction-version.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "duplicate-escaped",
+      "profile": "exchange-json/1",
+      "input": "inputs/duplicate-escaped.json",
+      "expected_status": "invalid",
+      "expected_code": "DUPLICATE_KEY"
+    },
+    {
+      "id": "nan-token",
+      "profile": "exchange-json/1",
+      "input": "inputs/nan-token.json",
+      "expected_status": "invalid",
+      "expected_code": "NONFINITE_JSON"
+    },
+    {
+      "id": "trailing-json",
+      "profile": "exchange-json/1",
+      "input": "inputs/trailing-json.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bom",
+      "profile": "exchange-json/1",
+      "input": "inputs/bom.json",
+      "expected_status": "invalid",
+      "expected_code": "BOM"
+    },
+    {
+      "id": "invalid-utf8",
+      "profile": "exchange-json/1",
+      "input": "inputs/invalid-utf8.json",
+      "expected_status": "invalid",
+      "expected_code": "UTF8"
+    },
+    {
+      "id": "surrogate",
+      "profile": "exchange-json/1",
+      "input": "inputs/surrogate.json",
+      "expected_status": "invalid",
+      "expected_code": "UNICODE_SCALAR"
+    },
+    {
+      "id": "deep-json",
+      "profile": "exchange-json/1",
+      "input": "inputs/deep-json.json",
+      "expected_status": "limit",
+      "expected_code": "JSON_DEPTH"
+    },
+    {
+      "id": "unknown-capability",
+      "profile": "exchange-json/1",
+      "input": "inputs/unknown-capability.json",
+      "expected_status": "unsupported"
+    },
+    {
+      "id": "native-capability",
+      "profile": "exchange-json/1",
+      "input": "inputs/native-capability.json",
+      "expected_status": "unsupported"
+    },
+    {
+      "id": "duplicate-capability",
+      "profile": "exchange-json/1",
+      "input": "inputs/duplicate-capability.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "missing-core-capability",
+      "profile": "exchange-json/1",
+      "input": "inputs/missing-core-capability.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "scope-delete",
+      "profile": "exchange-json/1",
+      "input": "inputs/scope-delete.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "duplicate-scope",
+      "profile": "exchange-json/1",
+      "input": "inputs/duplicate-scope.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "scope-missing",
+      "profile": "exchange-json/1",
+      "input": "inputs/scope-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "empty-identity",
+      "profile": "exchange-json/1",
+      "input": "inputs/empty-identity.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "control-identity",
+      "profile": "exchange-json/1",
+      "input": "inputs/control-identity.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "duplicate-object",
+      "profile": "exchange-json/1",
+      "input": "inputs/duplicate-object.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "unknown-kind",
+      "profile": "exchange-json/1",
+      "input": "inputs/unknown-kind.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "no-revisions",
+      "profile": "exchange-json/1",
+      "input": "inputs/no-revisions.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "duplicate-revision",
+      "profile": "exchange-json/1",
+      "input": "inputs/duplicate-revision.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "unknown-current",
+      "profile": "exchange-json/1",
+      "input": "inputs/unknown-current.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "empty-revision",
+      "profile": "exchange-json/1",
+      "input": "inputs/empty-revision.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "raw-hash",
+      "profile": "exchange-json/1",
+      "input": "inputs/raw-hash.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "raw-base64",
+      "profile": "exchange-json/1",
+      "input": "inputs/raw-base64.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "raw-media",
+      "profile": "exchange-json/1",
+      "input": "inputs/raw-media.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "missing-optional",
+      "profile": "exchange-json/1",
+      "input": "inputs/missing-optional.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "null-explicit",
+      "profile": "exchange-json/1",
+      "input": "inputs/null-explicit.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "null-invalid",
+      "profile": "exchange-json/1",
+      "input": "inputs/null-invalid.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bool-number",
+      "profile": "exchange-json/1",
+      "input": "inputs/bool-number.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "huge-integer",
+      "profile": "exchange-json/1",
+      "input": "inputs/huge-integer.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "integer-fraction",
+      "profile": "exchange-json/1",
+      "input": "inputs/integer-fraction.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "integer-exponent",
+      "profile": "exchange-json/1",
+      "input": "inputs/integer-exponent.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "huge-decimal",
+      "profile": "exchange-json/1",
+      "input": "inputs/huge-decimal.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "negative-zero",
+      "profile": "exchange-json/1",
+      "input": "inputs/negative-zero.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "invalid-decimal",
+      "profile": "exchange-json/1",
+      "input": "inputs/invalid-decimal.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "float-negative-zero",
+      "profile": "exchange-json/1",
+      "input": "inputs/float-negative-zero.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "float-nan",
+      "profile": "exchange-json/1",
+      "input": "inputs/float-nan.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "float-upper",
+      "profile": "exchange-json/1",
+      "input": "inputs/float-upper.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "empty-binary",
+      "profile": "exchange-json/1",
+      "input": "inputs/empty-binary.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "binary-padding",
+      "profile": "exchange-json/1",
+      "input": "inputs/binary-padding.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "unknown-value-type",
+      "profile": "exchange-json/1",
+      "input": "inputs/unknown-value-type.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "typed-depth",
+      "profile": "exchange-json/1",
+      "input": "inputs/typed-depth.json",
+      "expected_status": "limit"
+    },
+    {
+      "id": "bad-time-unit",
+      "profile": "exchange-json/1",
+      "input": "inputs/bad-time-unit.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "non-calendar-time-inert",
+      "profile": "exchange-json/1",
+      "input": "inputs/non-calendar-time-inert.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "asset-size",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-size.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "asset-hash",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-hash.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "asset-presence",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-presence.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "asset-reference",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-reference.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "asset-duplicate",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-duplicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "asset-external-inert",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-external-inert.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "asset-omitted",
+      "profile": "exchange-json/1",
+      "input": "inputs/asset-omitted.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "relation-duplicate",
+      "profile": "exchange-json/1",
+      "input": "inputs/relation-duplicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "relation-id-object-separate",
+      "profile": "exchange-json/1",
+      "input": "inputs/relation-id-object-separate.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "relation-missing",
+      "profile": "exchange-json/1",
+      "input": "inputs/relation-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "relation-unresolved-inert",
+      "profile": "exchange-json/1",
+      "input": "inputs/relation-unresolved-inert.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "empty-predicate",
+      "profile": "exchange-json/1",
+      "input": "inputs/empty-predicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "evidence-missing",
+      "profile": "exchange-json/1",
+      "input": "inputs/evidence-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "evidence-unresolved-inert",
+      "profile": "exchange-json/1",
+      "input": "inputs/evidence-unresolved-inert.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "evidence-revision",
+      "profile": "exchange-json/1",
+      "input": "inputs/evidence-revision.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-subject",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-subject.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-revision",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-revision.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-zero",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-zero.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-over",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-over.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-size",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-size.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-encoding",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-encoding.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-model",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-model.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-digest",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-digest.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-nan",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-nan.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-duplicate",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-duplicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "vector-distinct-preprocessing",
+      "profile": "exchange-json/1",
+      "input": "inputs/vector-distinct-preprocessing.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "extension-required",
+      "profile": "exchange-json/1",
+      "input": "inputs/extension-required.json",
+      "expected_status": "unsupported"
+    },
+    {
+      "id": "extension-duplicate",
+      "profile": "exchange-json/1",
+      "input": "inputs/extension-duplicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "extension-hash",
+      "profile": "exchange-json/1",
+      "input": "inputs/extension-hash.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "extension-unknown-inert",
+      "profile": "exchange-json/1",
+      "input": "inputs/extension-unknown-inert.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "platform-valid",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-valid.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "platform-future",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-future.json",
+      "expected_status": "unsupported"
+    },
+    {
+      "id": "platform-extra",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-extra.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-duplicate-record",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-duplicate-record.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-kind",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-kind.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-ancestry-cycle",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-ancestry-cycle.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-ancestry-missing",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-ancestry-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-ancestry-coverage",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-ancestry-coverage.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-test-binding",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-test-binding.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-test-not-run",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-test-not-run.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "platform-no-tests",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-no-tests.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-dependency-kind",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-dependency-kind.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-dependency-missing",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-dependency-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-dependency-external-inert",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-dependency-external-inert.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "platform-representation-cycle",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-representation-cycle.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-representation-missing",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-representation-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-representation-duplicate",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-representation-duplicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-original-lineage",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-original-lineage.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-vector-binding",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-vector-binding.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-graph-lineage",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-graph-lineage.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-history-duplicate",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-history-duplicate.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-training-missing",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-training-missing.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "platform-unavailable-valid",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-unavailable-valid.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "platform-unsupported-valid",
+      "profile": "platform-source/0",
+      "input": "inputs/platform-unsupported-valid.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "request-valid",
+      "profile": "platform-request/0",
+      "input": "inputs/request-valid.json",
+      "expected_status": "valid",
+      "source": "context/source.json",
+      "source_profile": "platform-source/0"
+    },
+    {
+      "id": "request-empty",
+      "profile": "platform-request/0",
+      "input": "inputs/request-empty.json",
+      "expected_status": "invalid",
+      "source": "context/source.json",
+      "source_profile": "platform-source/0"
+    },
+    {
+      "id": "request-duplicate",
+      "profile": "platform-request/0",
+      "input": "inputs/request-duplicate.json",
+      "expected_status": "invalid",
+      "source": "context/source.json",
+      "source_profile": "platform-source/0"
+    },
+    {
+      "id": "request-future",
+      "profile": "platform-request/0",
+      "input": "inputs/request-future.json",
+      "expected_status": "unsupported",
+      "source": "context/source.json",
+      "source_profile": "platform-source/0"
+    },
+    {
+      "id": "request-unknown-representation",
+      "profile": "platform-request/0",
+      "input": "inputs/request-unknown-representation.json",
+      "expected_status": "invalid",
+      "source": "context/source.json",
+      "source_profile": "platform-source/0"
+    },
+    {
+      "id": "request-external-selection",
+      "profile": "platform-request/0",
+      "input": "inputs/request-external-selection.json",
+      "expected_status": "invalid",
+      "source": "context/source.json",
+      "source_profile": "platform-source/0"
+    },
+    {
+      "id": "foreign-integrity-valid",
+      "profile": "portable-memory-integrity/1",
+      "input": "directories/foreign",
+      "expected_status": "valid"
+    },
+    {
+      "id": "selected-integrity-valid",
+      "profile": "markdown-selection-integrity/1",
+      "input": "directories/selected",
+      "expected_status": "valid"
+    },
+    {
+      "id": "native-rejected",
+      "profile": "exchange-json/1",
+      "input": "inputs/native-rejected.json",
+      "expected_status": "unsupported",
+      "expected_code": "NATIVE_PROFILE_UNSUPPORTED"
+    },
+    {
+      "id": "sdk-carrier-json",
+      "profile": "exchange-json/1",
+      "input": "generated/carrier.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "sdk-carrier-markdown",
+      "profile": "exchange-markdown/1",
+      "input": "generated/carrier.markdown",
+      "expected_status": "valid"
+    },
+    {
+      "id": "sdk-carrier-jsonl",
+      "profile": "exchange-jsonl/1",
+      "input": "generated/carrier.jsonl",
+      "expected_status": "valid"
+    },
+    {
+      "id": "sdk-directory",
+      "profile": "smem-directory/1",
+      "input": "generated/directory",
+      "expected_status": "valid"
+    },
+    {
+      "id": "sdk-platform-exchange",
+      "profile": "platform-exchange/0",
+      "input": "generated/platform-exchange.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-full",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-full.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-text",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-text.json",
+      "source": "generated-context/plan-text-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-text-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-subset-blocked",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-subset-blocked.json",
+      "source": "generated-context/plan-subset-blocked-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-subset-blocked-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-ancestors",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-ancestors.json",
+      "source": "generated-context/plan-ancestors-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-ancestors-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-stale-transitive",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-stale-transitive.json",
+      "source": "generated-context/plan-stale-transitive-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-stale-transitive-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-missing-dataset",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-missing-dataset.json",
+      "source": "generated-context/plan-missing-dataset-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-missing-dataset-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "plan-unresolved-graph",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-unresolved-graph.json",
+      "source": "generated-context/plan-unresolved-graph-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-unresolved-graph-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "bad-plan-native-flag",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-native-flag.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-privacy-flag",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-privacy-flag.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-badge",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-badge.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-losses",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-losses.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-findings",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-findings.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-hash",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-hash.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-request",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-request.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-id",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-id.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-status",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-status.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-bool-as-number",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-bool-as-number.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-plan-extra",
+      "profile": "platform-plan/0",
+      "input": "generated/bad-plan-extra.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "plan-member-order",
+      "profile": "platform-plan/0",
+      "input": "generated/plan-reordered.json",
+      "source": "generated-context/plan-full-source.json",
+      "source_profile": "platform-source/0",
+      "request": "generated-context/plan-full-request.json",
+      "expected_status": "valid"
+    },
+    {
+      "id": "bad-markdown-framing",
+      "profile": "exchange-markdown/1",
+      "input": "generated/bad-markdown.dat",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "bad-jsonl-framing",
+      "profile": "exchange-jsonl/1",
+      "input": "generated/bad-jsonl.dat",
+      "expected_status": "invalid"
+    },
+    {
+      "id": "jsonl-bad-prefix",
+      "profile": "exchange-jsonl/1",
+      "input": "generated/bad-prefix.jsonl",
+      "expected_status": "invalid"
+    }
+  ]
+}

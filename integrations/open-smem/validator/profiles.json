@@ -1,0 +1,43 @@
+{
+  "format": "smem.validator-contract-pins/1",
+  "runtime_schema_fetch": false,
+  "runtime_reference_sdk_called": false,
+  "contract_sources": [
+    {
+      "path": "docs/open-smem/specification/semantic-exchange-v1.md",
+      "sha256": "ae54ff7b3fae72ad3b73bbfc612c337bc0aa6746a4059108df223c227d7ba0d5"
+    },
+    {
+      "path": "docs/open-smem/specification/semantic-exchange-v1.schema.json",
+      "sha256": "5b238150fb9dace13086d0252d66dc91bd739a74fe73407b91ef97924f8e1957"
+    },
+    {
+      "path": "docs/open-smem/specification/jsonl-directory-adapters-v1.md",
+      "sha256": "09958c89979faefe1267c0e3802fd0ce4f666b6867d7d65b0d02644fb8bc5325"
+    },
+    {
+      "path": "docs/open-smem/specification/platform-memory-projection-v0.md",
+      "sha256": "5f92b369c803ad9115402a19cff1e99772973c82ac3939758d50c7df82ce1a08"
+    },
+    {
+      "path": "crates/smem-exchange/platform.schema.json",
+      "sha256": "8f6b2f08b0a1bd112324c72ede93879c7f041cf9c4bece5b6d62ea4b09275769"
+    },
+    {
+      "path": "integrations/open-smem/profiles/macpaw-portable-memory/1.1.0-f341f0703d73/pin.json",
+      "sha256": "c2ee6b62e2185b34571b1b725a417a74a6a47ee4babf7a1e6d3e3b6fa8ec4c78"
+    },
+    {
+      "path": "docs/open-smem/specification/portable-single-file-v1.md",
+      "sha256": "034f9a02a81742b872cf37eb1e0f52514c8d30df0233dbd7899e73ffeec1bcae"
+    }
+  ],
+  "plan_origin_support": [
+    "file/source-json",
+    "file/exchange-json"
+  ],
+  "foreign_integrity_only": true,
+  "native_semantics_supported": false,
+  "conformance_awarded": null,
+  "portable_file": "smem.portable/1"
+}

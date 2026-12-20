@@ -1,0 +1,51 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_portable / portable_memory_view.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>portable_memory_view.rs</h1><pre><code><span id="L1">   1  //! One bounded read snapshot, then a passive typed analysis of those exact bytes.</span>
+<span id="L2">   2  use anyhow::{Result, ensure};</span>
+<span id="L3">   3  use schall_smem_exchange::{</span>
+<span id="L4">   4      Limits,</span>
+<span id="L5">   5      portable_memory::{self, AnalysisReport, Archive},</span>
+<span id="L6">   6  };</span>
+<span id="L7">   7  use serde::Serialize;</span>
+<span id="L8">   8  use std::{</span>
+<span id="L9">   9      path::Path,</span>
+<span id="L10">  10      time::{Duration, Instant},</span>
+<span id="L11">  11  };</span>
+<span id="L12">  12  pub struct View {</span>
+<span id="L13">  13      pub inspection: crate::portable_memory::Report,</span>
+<span id="L14">  14      pub archive: Archive,</span>
+<span id="L15">  15  }</span>
+<span id="L16">  16  #[derive(Serialize)]</span>
+<span id="L17">  17  #[serde(deny_unknown_fields)]</span>
+<span id="L18">  18  pub struct Report&lt;&#x27;a&gt; {</span>
+<span id="L19">  19      pub format: &amp;&#x27;static str,</span>
+<span id="L20">  20      pub inspection: &amp;&#x27;a crate::portable_memory::Report,</span>
+<span id="L21">  21      pub analysis: &amp;&#x27;a AnalysisReport,</span>
+<span id="L22">  22  }</span>
+<span id="L23">  23  impl View {</span>
+<span id="L24">  24      pub fn report(&amp;self) -&gt; Report&lt;&#x27;_&gt; {</span>
+<span id="L25">  25          Report {</span>
+<span id="L26">  26              format: &quot;smem.portable-memory-view/1&quot;,</span>
+<span id="L27">  27              inspection: &amp;self.inspection,</span>
+<span id="L28">  28              analysis: &amp;self.archive.report,</span>
+<span id="L29">  29          }</span>
+<span id="L30">  30      }</span>
+<span id="L31">  31  }</span>
+<span id="L32">  32  pub fn read(root: &amp;Path, limits: &amp;Limits) -&gt; Result&lt;View&gt; {</span>
+<span id="L33">  33      let start = Instant::now();</span>
+<span id="L34">  34      let (inspection, files) = crate::portable_memory::read_snapshot(root, limits)?;</span>
+<span id="L35">  35      let mut l = limits.clone();</span>
+<span id="L36">  36      l.duration = l</span>
+<span id="L37">  37          .duration</span>
+<span id="L38">  38          .min(Duration::from_secs(30))</span>
+<span id="L39">  39          .checked_sub(start.elapsed())</span>
+<span id="L40">  40          .ok_or_else(|| anyhow::anyhow!(&quot;PM_VIEW_DEADLINE&quot;))?;</span>
+<span id="L41">  41      let archive = portable_memory::analyze(files, &amp;l)?;</span>
+<span id="L42">  42      ensure!(</span>
+<span id="L43">  43          archive.report.inventory_sha256 == inspection.inventory_sha256,</span>
+<span id="L44">  44          &quot;PM_VIEW_SNAPSHOT_BINDING&quot;</span>
+<span id="L45">  45      );</span>
+<span id="L46">  46      Ok(View {</span>
+<span id="L47">  47          inspection,</span>
+<span id="L48">  48          archive,</span>
+<span id="L49">  49      })</span>
+<span id="L50">  50  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>

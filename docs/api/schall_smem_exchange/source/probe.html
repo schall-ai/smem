@@ -1,0 +1,614 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>schall_smem_exchange / probe.rs</title><link rel="stylesheet" href="../../../assets/style.css"></head><body><header><p>SMEM · 0.1.0-preview.1</p><nav><a href="../index.html">API</a></nav></header><main><h1>probe.rs</h1><pre><code><span id="L1">   1  //! Bounded built-in recognition only. Never calls adapter readers or chooses an import.</span>
+<span id="L2">   2  use crate::{Limits, Value, lexical, sha256};</span>
+<span id="L3">   3  use anyhow::{Result, ensure};</span>
+<span id="L4">   4  use serde::{Deserialize, Serialize};</span>
+<span id="L5">   5  use std::{</span>
+<span id="L6">   6      collections::BTreeSet,</span>
+<span id="L7">   7      time::{Duration, Instant},</span>
+<span id="L8">   8  };</span>
+<span id="L9">   9  pub const MAX_SAMPLE: usize = 64 * 1024;</span>
+<span id="L10">  10  const MAX_LINES: usize = 32;</span>
+<span id="L11">  11  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L12">  12  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L13">  13  pub enum Status {</span>
+<span id="L14">  14      Unknown,</span>
+<span id="L15">  15      Recognized,</span>
+<span id="L16">  16      Ambiguous,</span>
+<span id="L17">  17      Incomplete,</span>
+<span id="L18">  18      Blocked,</span>
+<span id="L19">  19      Unsupported,</span>
+<span id="L20">  20  }</span>
+<span id="L21">  21  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L22">  22  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L23">  23  pub enum Support {</span>
+<span id="L24">  24      Supported,</span>
+<span id="L25">  25      Unconfirmed,</span>
+<span id="L26">  26      UnsupportedVersion,</span>
+<span id="L27">  27  }</span>
+<span id="L28">  28  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L29">  29  #[serde(rename_all = &quot;snake_case&quot;)]</span>
+<span id="L30">  30  pub enum Strength {</span>
+<span id="L31">  31      Hint,</span>
+<span id="L32">  32      Syntax,</span>
+<span id="L33">  33      Claim,</span>
+<span id="L34">  34      Signature,</span>
+<span id="L35">  35  }</span>
+<span id="L36">  36  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L37">  37  #[serde(deny_unknown_fields)]</span>
+<span id="L38">  38  pub struct Candidate {</span>
+<span id="L39">  39      pub format: String,</span>
+<span id="L40">  40      pub required_input: String,</span>
+<span id="L41">  41      pub strength: Strength,</span>
+<span id="L42">  42      pub support: Support,</span>
+<span id="L43">  43      pub evidence: Vec&lt;String&gt;,</span>
+<span id="L44">  44  }</span>
+<span id="L45">  45  #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]</span>
+<span id="L46">  46  #[serde(deny_unknown_fields)]</span>
+<span id="L47">  47  pub struct Report {</span>
+<span id="L48">  48      pub format: String,</span>
+<span id="L49">  49      pub version: u32,</span>
+<span id="L50">  50      pub input_kind: String,</span>
+<span id="L51">  51      pub sampled_bytes: usize,</span>
+<span id="L52">  52      pub total_bytes: u64,</span>
+<span id="L53">  53      pub truncated: bool,</span>
+<span id="L54">  54      pub sample_sha256: String,</span>
+<span id="L55">  55      pub status: Status,</span>
+<span id="L56">  56      pub candidates: Vec&lt;Candidate&gt;,</span>
+<span id="L57">  57      pub hint_conflict: bool,</span>
+<span id="L58">  58      pub selected_format: Option&lt;String&gt;,</span>
+<span id="L59">  59      pub auto_import: bool,</span>
+<span id="L60">  60      pub full_validation_performed: bool,</span>
+<span id="L61">  61      pub authentication_performed: bool,</span>
+<span id="L62">  62      pub required_action: String,</span>
+<span id="L63">  63      pub notices: Vec&lt;String&gt;,</span>
+<span id="L64">  64  }</span>
+<span id="L65">  65  pub struct Input&lt;&#x27;a&gt; {</span>
+<span id="L66">  66      pub prefix: &amp;&#x27;a [u8],</span>
+<span id="L67">  67      pub total_bytes: u64,</span>
+<span id="L68">  68      pub extension: Option&lt;&amp;&#x27;a str&gt;,</span>
+<span id="L69">  69      pub media_type: Option&lt;&amp;&#x27;a str&gt;,</span>
+<span id="L70">  70  }</span>
+<span id="L71">  71  pub fn limits(l: &amp;Limits) -&gt; Limits {</span>
+<span id="L72">  72      let mut p = l.clone();</span>
+<span id="L73">  73      p.input_bytes = MAX_SAMPLE;</span>
+<span id="L74">  74      p.decoded_bytes = MAX_SAMPLE;</span>
+<span id="L75">  75      p.nodes = p.nodes.min(4096);</span>
+<span id="L76">  76      p.depth = p.depth.min(16);</span>
+<span id="L77">  77      p.string_bytes = p.string_bytes.min(MAX_SAMPLE);</span>
+<span id="L78">  78      p.duration = p.duration.min(Duration::from_secs(2));</span>
+<span id="L79">  79      p</span>
+<span id="L80">  80  }</span>
+<span id="L81">  81  fn candidate(</span>
+<span id="L82">  82      format: &amp;str,</span>
+<span id="L83">  83      input: &amp;str,</span>
+<span id="L84">  84      strength: Strength,</span>
+<span id="L85">  85      support: Support,</span>
+<span id="L86">  86      code: &amp;str,</span>
+<span id="L87">  87  ) -&gt; Candidate {</span>
+<span id="L88">  88      Candidate {</span>
+<span id="L89">  89          format: format.into(),</span>
+<span id="L90">  90          required_input: input.into(),</span>
+<span id="L91">  91          strength,</span>
+<span id="L92">  92          support,</span>
+<span id="L93">  93          evidence: vec![code.into()],</span>
+<span id="L94">  94      }</span>
+<span id="L95">  95  }</span>
+<span id="L96">  96  /// Upper-bound header projection. Full lexical validation always takes precedence for complete inputs.</span>
+<span id="L97">  97  #[derive(Default)]</span>
+<span id="L98">  98  struct Claim {</span>
+<span id="L99">  99      format: Option&lt;String&gt;,</span>
+<span id="L100"> 100      version: Option&lt;u32&gt;,</span>
+<span id="L101"> 101  }</span>
+<span id="L102"> 102  fn ws(raw: &amp;[u8], p: &amp;mut usize) {</span>
+<span id="L103"> 103      while raw</span>
+<span id="L104"> 104          .get(*p)</span>
+<span id="L105"> 105          .is_some_and(|c| matches!(c, b&#x27; &#x27; | b&#x27;\n&#x27; | b&#x27;\r&#x27; | b&#x27;\t&#x27;))</span>
+<span id="L106"> 106      {</span>
+<span id="L107"> 107          *p += 1;</span>
+<span id="L108"> 108      }</span>
+<span id="L109"> 109  }</span>
+<span id="L110"> 110  fn token&lt;&#x27;a&gt;(raw: &amp;&#x27;a [u8], p: &amp;mut usize) -&gt; Option&lt;&amp;&#x27;a [u8]&gt; {</span>
+<span id="L111"> 111      ws(raw, p);</span>
+<span id="L112"> 112      let begin = *p;</span>
+<span id="L113"> 113      let first = *raw.get(*p)?;</span>
+<span id="L114"> 114      let mut quoted = false;</span>
+<span id="L115"> 115      let mut escape = false;</span>
+<span id="L116"> 116      let mut stack = Vec::new();</span>
+<span id="L117"> 117      if first == b&#x27;&quot;&#x27; {</span>
+<span id="L118"> 118          *p += 1;</span>
+<span id="L119"> 119          while let Some(c) = raw.get(*p) {</span>
+<span id="L120"> 120              *p += 1;</span>
+<span id="L121"> 121              if escape {</span>
+<span id="L122"> 122                  escape = false;</span>
+<span id="L123"> 123              } else if *c == b&#x27;\\&#x27; {</span>
+<span id="L124"> 124                  escape = true;</span>
+<span id="L125"> 125              } else if *c == b&#x27;&quot;&#x27; {</span>
+<span id="L126"> 126                  return Some(&amp;raw[begin..*p]);</span>
+<span id="L127"> 127              }</span>
+<span id="L128"> 128          }</span>
+<span id="L129"> 129          return None;</span>
+<span id="L130"> 130      }</span>
+<span id="L131"> 131      if matches!(first, b&#x27;{&#x27; | b&#x27;[&#x27;) {</span>
+<span id="L132"> 132          while let Some(c) = raw.get(*p) {</span>
+<span id="L133"> 133              *p += 1;</span>
+<span id="L134"> 134              if quoted {</span>
+<span id="L135"> 135                  if escape {</span>
+<span id="L136"> 136                      escape = false;</span>
+<span id="L137"> 137                  } else if *c == b&#x27;\\&#x27; {</span>
+<span id="L138"> 138                      escape = true;</span>
+<span id="L139"> 139                  } else if *c == b&#x27;&quot;&#x27; {</span>
+<span id="L140"> 140                      quoted = false;</span>
+<span id="L141"> 141                  }</span>
+<span id="L142"> 142              } else {</span>
+<span id="L143"> 143                  match c {</span>
+<span id="L144"> 144                      b&#x27;&quot;&#x27; =&gt; quoted = true,</span>
+<span id="L145"> 145                      b&#x27;{&#x27; | b&#x27;[&#x27; =&gt; {</span>
+<span id="L146"> 146                          stack.push(*c);</span>
+<span id="L147"> 147                          if stack.len() &gt; 16 {</span>
+<span id="L148"> 148                              return None;</span>
+<span id="L149"> 149                          }</span>
+<span id="L150"> 150                      }</span>
+<span id="L151"> 151                      b&#x27;}&#x27; | b&#x27;]&#x27; =&gt; {</span>
+<span id="L152"> 152                          let old = stack.pop()?;</span>
+<span id="L153"> 153                          if (old == b&#x27;{&#x27; &amp;&amp; *c != b&#x27;}&#x27;) || (old == b&#x27;[&#x27; &amp;&amp; *c != b&#x27;]&#x27;) {</span>
+<span id="L154"> 154                              return None;</span>
+<span id="L155"> 155                          }</span>
+<span id="L156"> 156                          if stack.is_empty() {</span>
+<span id="L157"> 157                              return Some(&amp;raw[begin..*p]);</span>
+<span id="L158"> 158                          }</span>
+<span id="L159"> 159                      }</span>
+<span id="L160"> 160                      _ =&gt; {}</span>
+<span id="L161"> 161                  }</span>
+<span id="L162"> 162              }</span>
+<span id="L163"> 163          }</span>
+<span id="L164"> 164          return None;</span>
+<span id="L165"> 165      }</span>
+<span id="L166"> 166      while let Some(c) = raw.get(*p) {</span>
+<span id="L167"> 167          if matches!(c, b&#x27; &#x27; | b&#x27;\n&#x27; | b&#x27;\r&#x27; | b&#x27;\t&#x27; | b&#x27;,&#x27; | b&#x27;}&#x27; | b&#x27;]&#x27;) {</span>
+<span id="L168"> 168              return (*p &gt; begin).then_some(&amp;raw[begin..*p]);</span>
+<span id="L169"> 169          }</span>
+<span id="L170"> 170          *p += 1;</span>
+<span id="L171"> 171      }</span>
+<span id="L172"> 172      None</span>
+<span id="L173"> 173  }</span>
+<span id="L174"> 174  fn claim(raw: &amp;[u8], l: &amp;Limits) -&gt; Option&lt;Claim&gt; {</span>
+<span id="L175"> 175      fn root(raw: &amp;[u8], p: &amp;mut usize, l: &amp;Limits, depth: usize) -&gt; Option&lt;Claim&gt; {</span>
+<span id="L176"> 176          if depth &gt; 1 {</span>
+<span id="L177"> 177              return None;</span>
+<span id="L178"> 178          }</span>
+<span id="L179"> 179          ws(raw, p);</span>
+<span id="L180"> 180          if raw.get(*p) != Some(&amp;b&#x27;{&#x27;) {</span>
+<span id="L181"> 181              return None;</span>
+<span id="L182"> 182          }</span>
+<span id="L183"> 183          *p += 1;</span>
+<span id="L184"> 184          let mut c = Claim::default();</span>
+<span id="L185"> 185          let mut record = false;</span>
+<span id="L186"> 186          let mut seen = BTreeSet::new();</span>
+<span id="L187"> 187          let mut version_seen = false;</span>
+<span id="L188"> 188          loop {</span>
+<span id="L189"> 189              ws(raw, p);</span>
+<span id="L190"> 190              if raw.get(*p) == Some(&amp;b&#x27;}&#x27;) {</span>
+<span id="L191"> 191                  return Some(c);</span>
+<span id="L192"> 192              }</span>
+<span id="L193"> 193              let key = token(raw, p)?;</span>
+<span id="L194"> 194              let Value::Text(key) = lexical::parse(key, l).ok()? else {</span>
+<span id="L195"> 195                  return None;</span>
+<span id="L196"> 196              };</span>
+<span id="L197"> 197              if key.len() &gt; 128 || seen.len() &gt;= 32 || !seen.insert(key.clone()) {</span>
+<span id="L198"> 198                  return None;</span>
+<span id="L199"> 199              }</span>
+<span id="L200"> 200              ws(raw, p);</span>
+<span id="L201"> 201              if raw.get(*p) != Some(&amp;b&#x27;:&#x27;) {</span>
+<span id="L202"> 202                  return None;</span>
+<span id="L203"> 203              }</span>
+<span id="L204"> 204              *p += 1;</span>
+<span id="L205"> 205              if key == &quot;data&quot; &amp;&amp; record {</span>
+<span id="L206"> 206                  return root(raw, p, l, depth + 1);</span>
+<span id="L207"> 207              }</span>
+<span id="L208"> 208              let value = token(raw, p)?;</span>
+<span id="L209"> 209              match key.as_str() {</span>
+<span id="L210"> 210                  &quot;format&quot; =&gt; {</span>
+<span id="L211"> 211                      let Value::Text(v) = lexical::parse(value, l).ok()? else {</span>
+<span id="L212"> 212                          return None;</span>
+<span id="L213"> 213                      };</span>
+<span id="L214"> 214                      if v.len() &gt; 128 {</span>
+<span id="L215"> 215                          return None;</span>
+<span id="L216"> 216                      }</span>
+<span id="L217"> 217                      c.format = Some(v);</span>
+<span id="L218"> 218                  }</span>
+<span id="L219"> 219                  &quot;version&quot; =&gt; {</span>
+<span id="L220"> 220                      version_seen = true;</span>
+<span id="L221"> 221                      c.version = match lexical::parse(value, l).ok()? {</span>
+<span id="L222"> 222                          Value::Integer(n) =&gt; n.parse().ok(),</span>
+<span id="L223"> 223                          _ =&gt; None,</span>
+<span id="L224"> 224                      };</span>
+<span id="L225"> 225                  }</span>
+<span id="L226"> 226                  &quot;record&quot; =&gt; {</span>
+<span id="L227"> 227                      record = matches!(lexical::parse(value,l).ok()?,Value::Text(v) if v==&quot;header&quot;)</span>
+<span id="L228"> 228                  }</span>
+<span id="L229"> 229                  _ =&gt; {}</span>
+<span id="L230"> 230              }</span>
+<span id="L231"> 231              if c.format.is_some() &amp;&amp; version_seen {</span>
+<span id="L232"> 232                  return Some(c);</span>
+<span id="L233"> 233              }</span>
+<span id="L234"> 234              ws(raw, p);</span>
+<span id="L235"> 235              match raw.get(*p) {</span>
+<span id="L236"> 236                  Some(b&#x27;,&#x27;) =&gt; *p += 1,</span>
+<span id="L237"> 237                  Some(b&#x27;}&#x27;) =&gt; return Some(c),</span>
+<span id="L238"> 238                  _ =&gt; return None,</span>
+<span id="L239"> 239              }</span>
+<span id="L240"> 240          }</span>
+<span id="L241"> 241      }</span>
+<span id="L242"> 242      root(raw, &amp;mut 0, l, 0)</span>
+<span id="L243"> 243  }</span>
+<span id="L244"> 244  fn full_claim(v: &amp;Value) -&gt; Option&lt;Claim&gt; {</span>
+<span id="L245"> 245      let Value::Object(m) = v else {</span>
+<span id="L246"> 246          return None;</span>
+<span id="L247"> 247      };</span>
+<span id="L248"> 248      if matches!(m.get(&quot;record&quot;),Some(Value::Text(s)) if s==&quot;header&quot;) {</span>
+<span id="L249"> 249          return full_claim(m.get(&quot;data&quot;)?);</span>
+<span id="L250"> 250      }</span>
+<span id="L251"> 251      let Value::Text(format) = m.get(&quot;format&quot;)? else {</span>
+<span id="L252"> 252          return None;</span>
+<span id="L253"> 253      };</span>
+<span id="L254"> 254      if format.len() &gt; 128 {</span>
+<span id="L255"> 255          return None;</span>
+<span id="L256"> 256      }</span>
+<span id="L257"> 257      let version = match m.get(&quot;version&quot;) {</span>
+<span id="L258"> 258          Some(Value::Integer(s)) =&gt; s.parse().ok(),</span>
+<span id="L259"> 259          _ =&gt; None,</span>
+<span id="L260"> 260      };</span>
+<span id="L261"> 261      Some(Claim {</span>
+<span id="L262"> 262          format: Some(format.clone()),</span>
+<span id="L263"> 263          version,</span>
+<span id="L264"> 264      })</span>
+<span id="L265"> 265  }</span>
+<span id="L266"> 266  fn budget_error(e: &amp;anyhow::Error) -&gt; bool {</span>
+<span id="L267"> 267      let s = e.to_string();</span>
+<span id="L268"> 268      s.contains(&quot;_LIMIT&quot;) || s.contains(&quot;EXCHANGE_DEPTH&quot;)</span>
+<span id="L269"> 269  }</span>
+<span id="L270"> 270  fn markdown_claim(text: &amp;str) -&gt; bool {</span>
+<span id="L271"> 271      let trimmed = text.trim_start();</span>
+<span id="L272"> 272      text.starts_with(&quot;# S-Mem semantic Markdown\n\nProfile: smem.markdown/&quot;)</span>
+<span id="L273"> 273          || text.contains(&quot;\n&lt;!-- smem.markdown/&quot;)</span>
+<span id="L274"> 274          || trimmed.starts_with(&quot;&lt;!-- smem.markdown/&quot;)</span>
+<span id="L275"> 275  }</span>
+<span id="L276"> 276  fn own(c: &amp;Claim) -&gt; Option&lt;(&amp;&#x27;static str, &amp;&#x27;static str, bool)&gt; {</span>
+<span id="L277"> 277      let s = c.format.as_deref()?;</span>
+<span id="L278"> 278      let (family, id, input) = if s.starts_with(&quot;smem.exchange/&quot;) {</span>
+<span id="L279"> 279          (&quot;smem.exchange/&quot;, &quot;json&quot;, &quot;file&quot;)</span>
+<span id="L280"> 280      } else if s.starts_with(&quot;smem.jsonl/&quot;) {</span>
+<span id="L281"> 281          (&quot;smem.jsonl/&quot;, &quot;jsonl&quot;, &quot;file&quot;)</span>
+<span id="L282"> 282      } else if s.starts_with(&quot;smem.directory/&quot;) {</span>
+<span id="L283"> 283          (&quot;smem.directory/&quot;, &quot;directory&quot;, &quot;directory&quot;)</span>
+<span id="L284"> 284      } else if s.starts_with(&quot;smem.markdown-directory/&quot;) {</span>
+<span id="L285"> 285          (</span>
+<span id="L286"> 286              &quot;smem.markdown-directory/&quot;,</span>
+<span id="L287"> 287              &quot;markdown-directory&quot;,</span>
+<span id="L288"> 288              &quot;directory&quot;,</span>
+<span id="L289"> 289          )</span>
+<span id="L290"> 290      } else if s.starts_with(&quot;smem.&quot;) || s.starts_with(&quot;smem/&quot;) {</span>
+<span id="L291"> 291          return Some((&quot;unknown-smem&quot;, &quot;file&quot;, false));</span>
+<span id="L292"> 292      } else {</span>
+<span id="L293"> 293          return None;</span>
+<span id="L294"> 294      };</span>
+<span id="L295"> 295      Some((id, input, s == format!(&quot;{family}1&quot;) &amp;&amp; c.version == Some(1)))</span>
+<span id="L296"> 296  }</span>
+<span id="L297"> 297  fn hint_formats(extension: Option&lt;&amp;str&gt;, mime: Option&lt;&amp;str&gt;) -&gt; Result&lt;BTreeSet&lt;String&gt;&gt; {</span>
+<span id="L298"> 298      let mut set = BTreeSet::new();</span>
+<span id="L299"> 299      if let Some(e) = extension {</span>
+<span id="L300"> 300          ensure!(</span>
+<span id="L301"> 301              e.len() &lt;= 32 &amp;&amp; e.is_ascii() &amp;&amp; !e.chars().any(char::is_control),</span>
+<span id="L302"> 302              &quot;PROBE_HINT_LIMIT&quot;</span>
+<span id="L303"> 303          );</span>
+<span id="L304"> 304          let ids: &amp;[&amp;str] = match e.trim_start_matches(&#x27;.&#x27;).to_ascii_lowercase().as_str() {</span>
+<span id="L305"> 305              &quot;json&quot; =&gt; &amp;[&quot;json&quot;, &quot;json-document&quot;],</span>
+<span id="L306"> 306              &quot;jsonl&quot; | &quot;ndjson&quot; =&gt; &amp;[&quot;jsonl&quot;, &quot;jsonl-document&quot;],</span>
+<span id="L307"> 307              &quot;md&quot; | &quot;markdown&quot; =&gt; &amp;[&quot;markdown&quot;],</span>
+<span id="L308"> 308              &quot;smem&quot; =&gt; &amp;[&quot;native&quot;],</span>
+<span id="L309"> 309              _ =&gt; &amp;[],</span>
+<span id="L310"> 310          };</span>
+<span id="L311"> 311          set.extend(ids.iter().map(|s| s.to_string()));</span>
+<span id="L312"> 312      }</span>
+<span id="L313"> 313      if let Some(m) = mime {</span>
+<span id="L314"> 314          ensure!(</span>
+<span id="L315"> 315              m.len() &lt;= 128 &amp;&amp; m.is_ascii() &amp;&amp; !m.chars().any(char::is_control),</span>
+<span id="L316"> 316              &quot;PROBE_HINT_LIMIT&quot;</span>
+<span id="L317"> 317          );</span>
+<span id="L318"> 318          let ids: &amp;[&amp;str] = match m</span>
+<span id="L319"> 319              .split(&#x27;;&#x27;)</span>
+<span id="L320"> 320              .next()</span>
+<span id="L321"> 321              .unwrap_or(&quot;&quot;)</span>
+<span id="L322"> 322              .trim()</span>
+<span id="L323"> 323              .to_ascii_lowercase()</span>
+<span id="L324"> 324              .as_str()</span>
+<span id="L325"> 325          {</span>
+<span id="L326"> 326              &quot;application/vnd.smem.exchange+json&quot; =&gt; &amp;[&quot;json&quot;],</span>
+<span id="L327"> 327              &quot;application/json&quot; =&gt; &amp;[&quot;json&quot;, &quot;json-document&quot;],</span>
+<span id="L328"> 328              &quot;application/vnd.smem.exchange+jsonl&quot; =&gt; &amp;[&quot;jsonl&quot;],</span>
+<span id="L329"> 329              &quot;application/x-ndjson&quot; =&gt; &amp;[&quot;jsonl-document&quot;],</span>
+<span id="L330"> 330              &quot;text/markdown&quot; =&gt; &amp;[&quot;markdown&quot;],</span>
+<span id="L331"> 331              _ =&gt; &amp;[],</span>
+<span id="L332"> 332          };</span>
+<span id="L333"> 333          set.extend(ids.iter().map(|s| s.to_string()));</span>
+<span id="L334"> 334      }</span>
+<span id="L335"> 335      Ok(set)</span>
+<span id="L336"> 336  }</span>
+<span id="L337"> 337  pub fn finish(r: &amp;mut Report) {</span>
+<span id="L338"> 338      r.candidates.sort_by(|a, b| a.format.cmp(&amp;b.format));</span>
+<span id="L339"> 339      let strong: Vec&lt;_&gt; = r</span>
+<span id="L340"> 340          .candidates</span>
+<span id="L341"> 341          .iter()</span>
+<span id="L342"> 342          .filter(|c| c.strength != Strength::Hint)</span>
+<span id="L343"> 343          .collect();</span>
+<span id="L344"> 344      if !matches!(</span>
+<span id="L345"> 345          r.status,</span>
+<span id="L346"> 346          Status::Blocked | Status::Unsupported | Status::Incomplete</span>
+<span id="L347"> 347      ) {</span>
+<span id="L348"> 348          r.status = if strong.len() &gt; 1 {</span>
+<span id="L349"> 349              Status::Ambiguous</span>
+<span id="L350"> 350          } else if strong.len() == 1 {</span>
+<span id="L351"> 351              Status::Recognized</span>
+<span id="L352"> 352          } else if r.truncated {</span>
+<span id="L353"> 353              Status::Incomplete</span>
+<span id="L354"> 354          } else {</span>
+<span id="L355"> 355              Status::Unknown</span>
+<span id="L356"> 356          };</span>
+<span id="L357"> 357      }</span>
+<span id="L358"> 358  }</span>
+<span id="L359"> 359  pub fn inspect(input: Input&lt;&#x27;_&gt;, l: &amp;Limits) -&gt; Result&lt;Report&gt; {</span>
+<span id="L360"> 360      let start = Instant::now();</span>
+<span id="L361"> 361      let p = limits(l);</span>
+<span id="L362"> 362      p.check(start)?;</span>
+<span id="L363"> 363      ensure!(</span>
+<span id="L364"> 364          input.prefix.len() &lt;= MAX_SAMPLE &amp;&amp; (input.prefix.len() as u64) &lt;= input.total_bytes,</span>
+<span id="L365"> 365          &quot;PROBE_SAMPLE_LIMIT&quot;</span>
+<span id="L366"> 366      );</span>
+<span id="L367"> 367      let ext_hints = hint_formats(input.extension, None)?;</span>
+<span id="L368"> 368      let mime_hints = hint_formats(None, input.media_type)?;</span>
+<span id="L369"> 369      let hints: BTreeSet&lt;_&gt; = ext_hints.union(&amp;mime_hints).cloned().collect();</span>
+<span id="L370"> 370      let mut r = Report {</span>
+<span id="L371"> 371          format: &quot;smem.probe/1&quot;.into(),</span>
+<span id="L372"> 372          version: 1,</span>
+<span id="L373"> 373          input_kind: &quot;file&quot;.into(),</span>
+<span id="L374"> 374          sampled_bytes: input.prefix.len(),</span>
+<span id="L375"> 375          total_bytes: input.total_bytes,</span>
+<span id="L376"> 376          truncated: input.total_bytes &gt; input.prefix.len() as u64,</span>
+<span id="L377"> 377          sample_sha256: sha256(input.prefix),</span>
+<span id="L378"> 378          status: Status::Unknown,</span>
+<span id="L379"> 379          candidates: vec![],</span>
+<span id="L380"> 380          hint_conflict: false,</span>
+<span id="L381"> 381          selected_format: None,</span>
+<span id="L382"> 382          auto_import: false,</span>
+<span id="L383"> 383          full_validation_performed: false,</span>
+<span id="L384"> 384          authentication_performed: false,</span>
+<span id="L385"> 385          required_action: &quot;explicit_format_then_full_validation&quot;.into(),</span>
+<span id="L386"> 386          notices: vec![&quot;RECOGNITION_IS_NOT_VALIDATION_OR_AUTHENTICATION&quot;.into()],</span>
+<span id="L387"> 387      };</span>
+<span id="L388"> 388      if r.truncated {</span>
+<span id="L389"> 389          r.notices.push(&quot;UNSAMPLED_SUFFIX_NOT_VALIDATED&quot;.into());</span>
+<span id="L390"> 390      }</span>
+<span id="L391"> 391      let raw = input.prefix;</span>
+<span id="L392"> 392      if raw.starts_with(b&quot;SMEM&quot;) {</span>
+<span id="L393"> 393          let supported = raw.starts_with(b&quot;SMEMV1\0\0&quot;);</span>
+<span id="L394"> 394          r.candidates.push(candidate(</span>
+<span id="L395"> 395              &quot;native&quot;,</span>
+<span id="L396"> 396              &quot;file&quot;,</span>
+<span id="L397"> 397              Strength::Signature,</span>
+<span id="L398"> 398              if supported {</span>
+<span id="L399"> 399                  Support::Supported</span>
+<span id="L400"> 400              } else {</span>
+<span id="L401"> 401                  Support::UnsupportedVersion</span>
+<span id="L402"> 402              },</span>
+<span id="L403"> 403              &quot;NATIVE_FAMILY_SIGNATURE&quot;,</span>
+<span id="L404"> 404          ));</span>
+<span id="L405"> 405          if !supported {</span>
+<span id="L406"> 406              r.status = Status::Unsupported;</span>
+<span id="L407"> 407          }</span>
+<span id="L408"> 408          r.notices</span>
+<span id="L409"> 409              .push(&quot;PASSPHRASE_AND_NATIVE_READER_REQUIRED_NO_DECRYPTION&quot;.into());</span>
+<span id="L410"> 410      } else if raw.starts_with(b&quot;\xef\xbb\xbf&quot;) {</span>
+<span id="L411"> 411          r.status = Status::Blocked;</span>
+<span id="L412"> 412          r.notices</span>
+<span id="L413"> 413              .push(&quot;BOM_NOT_SUPPORTED_BY_CURRENT_PROFILES&quot;.into());</span>
+<span id="L414"> 414      } else if !raw.contains(&amp;0) {</span>
+<span id="L415"> 415          let utf = std::str::from_utf8(raw);</span>
+<span id="L416"> 416          let text = match utf {</span>
+<span id="L417"> 417              Ok(t) =&gt; Some(t),</span>
+<span id="L418"> 418              Err(e) if r.truncated &amp;&amp; e.error_len().is_none() =&gt; {</span>
+<span id="L419"> 419                  std::str::from_utf8(&amp;raw[..e.valid_up_to()]).ok()</span>
+<span id="L420"> 420              }</span>
+<span id="L421"> 421              Err(_) =&gt; None,</span>
+<span id="L422"> 422          };</span>
+<span id="L423"> 423          if let Some(text) = text {</span>
+<span id="L424"> 424              let whole_result = if !r.truncated {</span>
+<span id="L425"> 425                  Some(lexical::parse(raw, &amp;p))</span>
+<span id="L426"> 426              } else {</span>
+<span id="L427"> 427                  None</span>
+<span id="L428"> 428              };</span>
+<span id="L429"> 429              let limited = whole_result</span>
+<span id="L430"> 430                  .as_ref()</span>
+<span id="L431"> 431                  .and_then(|v| v.as_ref().err())</span>
+<span id="L432"> 432                  .is_some_and(budget_error);</span>
+<span id="L433"> 433              let whole = whole_result.and_then(Result::ok);</span>
+<span id="L434"> 434              p.check(start)?;</span>
+<span id="L435"> 435              if limited {</span>
+<span id="L436"> 436                  r.status = Status::Incomplete;</span>
+<span id="L437"> 437                  r.notices.push(&quot;PROBE_SYNTAX_BUDGET_EXHAUSTED&quot;.into());</span>
+<span id="L438"> 438              }</span>
+<span id="L439"> 439              let first = raw.split_inclusive(|c| *c == b&#x27;\n&#x27;).next().unwrap_or(raw);</span>
+<span id="L440"> 440              let first_complete = first.ends_with(b&quot;\n&quot;) || !r.truncated;</span>
+<span id="L441"> 441              let projected = whole</span>
+<span id="L442"> 442                  .as_ref()</span>
+<span id="L443"> 443                  .and_then(full_claim)</span>
+<span id="L444"> 444                  .or_else(|| claim(raw, &amp;p));</span>
+<span id="L445"> 445              let owned = projected.as_ref().and_then(own);</span>
+<span id="L446"> 446              if let Some((id, kind, supported)) = owned {</span>
+<span id="L447"> 447                  r.candidates.push(candidate(</span>
+<span id="L448"> 448                      id,</span>
+<span id="L449"> 449                      kind,</span>
+<span id="L450"> 450                      Strength::Claim,</span>
+<span id="L451"> 451                      if supported {</span>
+<span id="L452"> 452                          Support::Supported</span>
+<span id="L453"> 453                      } else {</span>
+<span id="L454"> 454                          Support::UnsupportedVersion</span>
+<span id="L455"> 455                      },</span>
+<span id="L456"> 456                      &quot;RESERVED_PROFILE_HEADER_CLAIM&quot;,</span>
+<span id="L457"> 457                  ));</span>
+<span id="L458"> 458                  if !supported {</span>
+<span id="L459"> 459                      r.status = Status::Unsupported;</span>
+<span id="L460"> 460                  } else if !r.truncated &amp;&amp; !limited &amp;&amp; whole.is_none() &amp;&amp; id != &quot;jsonl&quot; {</span>
+<span id="L461"> 461                      r.status = Status::Blocked;</span>
+<span id="L462"> 462                      r.notices.push(&quot;CLAIMED_JSON_SYNTAX_NOT_CONFIRMED&quot;.into());</span>
+<span id="L463"> 463                  } else if id == &quot;jsonl&quot;</span>
+<span id="L464"> 464                      &amp;&amp; first_complete</span>
+<span id="L465"> 465                      &amp;&amp; let Err(e) = lexical::parse(first, &amp;p)</span>
+<span id="L466"> 466                  {</span>
+<span id="L467"> 467                      if budget_error(&amp;e) {</span>
+<span id="L468"> 468                          r.status = Status::Incomplete;</span>
+<span id="L469"> 469                          r.notices.push(&quot;PROBE_SYNTAX_BUDGET_EXHAUSTED&quot;.into());</span>
+<span id="L470"> 470                      } else {</span>
+<span id="L471"> 471                          r.status = Status::Blocked;</span>
+<span id="L472"> 472                          r.notices</span>
+<span id="L473"> 473                              .push(&quot;CLAIMED_JSONL_HEADER_SYNTAX_NOT_CONFIRMED&quot;.into());</span>
+<span id="L474"> 474                      }</span>
+<span id="L475"> 475                  }</span>
+<span id="L476"> 476                  r.notices</span>
+<span id="L477"> 477                      .push(&quot;RESERVED_PROFILE_NO_AUTOMATIC_GENERIC_FALLBACK&quot;.into());</span>
+<span id="L478"> 478              } else if markdown_claim(text) {</span>
+<span id="L479"> 479                  let supported = text</span>
+<span id="L480"> 480                      .starts_with(&quot;# S-Mem semantic Markdown\n\nProfile: smem.markdown/1.&quot;)</span>
+<span id="L481"> 481                      || text.contains(&quot;\n&lt;!-- smem.markdown/1\n&quot;);</span>
+<span id="L482"> 482                  r.candidates.push(candidate(</span>
+<span id="L483"> 483                      &quot;markdown&quot;,</span>
+<span id="L484"> 484                      &quot;file&quot;,</span>
+<span id="L485"> 485                      Strength::Claim,</span>
+<span id="L486"> 486                      if supported {</span>
+<span id="L487"> 487                          Support::Supported</span>
+<span id="L488"> 488                      } else {</span>
+<span id="L489"> 489                          Support::UnsupportedVersion</span>
+<span id="L490"> 490                      },</span>
+<span id="L491"> 491                      &quot;RESERVED_MARKDOWN_CARRIER_CLAIM&quot;,</span>
+<span id="L492"> 492                  ));</span>
+<span id="L493"> 493                  if !supported {</span>
+<span id="L494"> 494                      r.status = Status::Unsupported;</span>
+<span id="L495"> 495                  }</span>
+<span id="L496"> 496                  r.notices.push(&quot;CARRIER_HASH_AND_MODEL_NOT_CHECKED&quot;.into());</span>
+<span id="L497"> 497              } else {</span>
+<span id="L498"> 498                  if whole.is_some() {</span>
+<span id="L499"> 499                      r.candidates.push(candidate(</span>
+<span id="L500"> 500                          &quot;json-document&quot;,</span>
+<span id="L501"> 501                          &quot;file&quot;,</span>
+<span id="L502"> 502                          Strength::Syntax,</span>
+<span id="L503"> 503                          Support::Supported,</span>
+<span id="L504"> 504                          &quot;COMPLETE_JSON_VALUE_WITHIN_SAMPLE&quot;,</span>
+<span id="L505"> 505                      ));</span>
+<span id="L506"> 506                  }</span>
+<span id="L507"> 507                  let mut lines = 0usize;</span>
+<span id="L508"> 508                  let mut valid = true;</span>
+<span id="L509"> 509                  let mut all = true;</span>
+<span id="L510"> 510                  for line in raw.split_inclusive(|c| *c == b&#x27;\n&#x27;) {</span>
+<span id="L511"> 511                      p.check(start)?;</span>
+<span id="L512"> 512                      if lines == MAX_LINES {</span>
+<span id="L513"> 513                          all = false;</span>
+<span id="L514"> 514                          break;</span>
+<span id="L515"> 515                      }</span>
+<span id="L516"> 516                      if !line.ends_with(b&quot;\n&quot;) &amp;&amp; r.truncated {</span>
+<span id="L517"> 517                          all = false;</span>
+<span id="L518"> 518                          break;</span>
+<span id="L519"> 519                      }</span>
+<span id="L520"> 520                      if let Err(e) = lexical::parse(line, &amp;p) {</span>
+<span id="L521"> 521                          if budget_error(&amp;e) {</span>
+<span id="L522"> 522                              r.status = Status::Incomplete;</span>
+<span id="L523"> 523                              r.notices.push(&quot;PROBE_SYNTAX_BUDGET_EXHAUSTED&quot;.into());</span>
+<span id="L524"> 524                          }</span>
+<span id="L525"> 525                          valid = false;</span>
+<span id="L526"> 526                          break;</span>
+<span id="L527"> 527                      }</span>
+<span id="L528"> 528                      lines += 1;</span>
+<span id="L529"> 529                  }</span>
+<span id="L530"> 530                  if valid &amp;&amp; lines &gt; 0 {</span>
+<span id="L531"> 531                      r.candidates.push(candidate(</span>
+<span id="L532"> 532                          &quot;jsonl-document&quot;,</span>
+<span id="L533"> 533                          &quot;file&quot;,</span>
+<span id="L534"> 534                          Strength::Syntax,</span>
+<span id="L535"> 535                          Support::Supported,</span>
+<span id="L536"> 536                          if all &amp;&amp; !r.truncated {</span>
+<span id="L537"> 537                              &quot;ALL_PHYSICAL_JSON_LINES_WITHIN_SAMPLE&quot;</span>
+<span id="L538"> 538                          } else {</span>
+<span id="L539"> 539                              &quot;JSON_LINE_PREFIX_ONLY&quot;</span>
+<span id="L540"> 540                          },</span>
+<span id="L541"> 541                      ));</span>
+<span id="L542"> 542                  }</span>
+<span id="L543"> 543                  if lines == MAX_LINES &amp;&amp; !all {</span>
+<span id="L544"> 544                      r.notices.push(&quot;JSON_LINE_PROBE_LIMIT_32&quot;.into());</span>
+<span id="L545"> 545                  }</span>
+<span id="L546"> 546                  let trim = text.trim_start();</span>
+<span id="L547"> 547                  if trim.starts_with(&quot;# &quot;)</span>
+<span id="L548"> 548                      || trim.starts_with(&quot;## &quot;)</span>
+<span id="L549"> 549                      || trim.starts_with(&quot;---\n&quot;)</span>
+<span id="L550"> 550                      || trim.starts_with(&quot;---\r\n&quot;)</span>
+<span id="L551"> 551                      || trim.starts_with(&quot;```&quot;)</span>
+<span id="L552"> 552                      || trim.starts_with(&quot;~~~&quot;)</span>
+<span id="L553"> 553                  {</span>
+<span id="L554"> 554                      r.candidates.push(candidate(</span>
+<span id="L555"> 555                          &quot;markdown&quot;,</span>
+<span id="L556"> 556                          &quot;file&quot;,</span>
+<span id="L557"> 557                          Strength::Syntax,</span>
+<span id="L558"> 558                          Support::Supported,</span>
+<span id="L559"> 559                          &quot;MARKDOWN_TEXT_MARKERS_ONLY&quot;,</span>
+<span id="L560"> 560                      ));</span>
+<span id="L561"> 561                  }</span>
+<span id="L562"> 562                  if r.candidates.is_empty() {</span>
+<span id="L563"> 563                      r.notices.push(</span>
+<span id="L564"> 564                          if r.truncated {</span>
+<span id="L565"> 565                              &quot;PREFIX_INSUFFICIENT_OR_SYNTAX_BUDGET&quot;</span>
+<span id="L566"> 566                          } else {</span>
+<span id="L567"> 567                              &quot;NO_CONFIRMED_BUILTIN_SYNTAX&quot;</span>
+<span id="L568"> 568                          }</span>
+<span id="L569"> 569                          .into(),</span>
+<span id="L570"> 570                      );</span>
+<span id="L571"> 571                  }</span>
+<span id="L572"> 572              }</span>
+<span id="L573"> 573          } else {</span>
+<span id="L574"> 574              r.notices.push(&quot;NON_UTF8_SAMPLE_NO_TEXT_GUESS&quot;.into());</span>
+<span id="L575"> 575          }</span>
+<span id="L576"> 576      } else {</span>
+<span id="L577"> 577          r.notices.push(&quot;BINARY_SAMPLE_NO_TEXT_GUESS&quot;.into());</span>
+<span id="L578"> 578      }</span>
+<span id="L579"> 579      let detected: BTreeSet&lt;_&gt; = r</span>
+<span id="L580"> 580          .candidates</span>
+<span id="L581"> 581          .iter()</span>
+<span id="L582"> 582          .filter(|c| c.strength != Strength::Hint)</span>
+<span id="L583"> 583          .map(|c| c.format.clone())</span>
+<span id="L584"> 584          .collect();</span>
+<span id="L585"> 585      r.hint_conflict =</span>
+<span id="L586"> 586          (!ext_hints.is_empty() &amp;&amp; !mime_hints.is_empty() &amp;&amp; ext_hints.is_disjoint(&amp;mime_hints))</span>
+<span id="L587"> 587              || (!detected.is_empty()</span>
+<span id="L588"> 588                  &amp;&amp; [&amp;ext_hints, &amp;mime_hints]</span>
+<span id="L589"> 589                      .iter()</span>
+<span id="L590"> 590                      .any(|h| !h.is_empty() &amp;&amp; h.is_disjoint(&amp;detected)));</span>
+<span id="L591"> 591      if r.hint_conflict {</span>
+<span id="L592"> 592          r.notices.push(&quot;HINT_CONTENT_CONFLICT&quot;.into());</span>
+<span id="L593"> 593      }</span>
+<span id="L594"> 594      for id in hints {</span>
+<span id="L595"> 595          if !r.candidates.iter().any(|c| c.format == id) {</span>
+<span id="L596"> 596              let kind = if id == &quot;directory&quot; || id == &quot;markdown-directory&quot; {</span>
+<span id="L597"> 597                  &quot;directory&quot;</span>
+<span id="L598"> 598              } else {</span>
+<span id="L599"> 599                  &quot;file&quot;</span>
+<span id="L600"> 600              };</span>
+<span id="L601"> 601              r.candidates.push(candidate(</span>
+<span id="L602"> 602                  &amp;id,</span>
+<span id="L603"> 603                  kind,</span>
+<span id="L604"> 604                  Strength::Hint,</span>
+<span id="L605"> 605                  Support::Unconfirmed,</span>
+<span id="L606"> 606                  &quot;ADVISORY_EXTENSION_OR_MIME_ONLY&quot;,</span>
+<span id="L607"> 607              ));</span>
+<span id="L608"> 608          }</span>
+<span id="L609"> 609      }</span>
+<span id="L610"> 610      finish(&amp;mut r);</span>
+<span id="L611"> 611      p.check(start)?;</span>
+<span id="L612"> 612      Ok(r)</span>
+<span id="L613"> 613  }</span>
+</code></pre></main><footer>Apache-2.0 code · CC-BY-4.0 documentation · CC0-1.0 own synthetic data. English normative. Preview; human translation review not claimed.</footer></body></html>
